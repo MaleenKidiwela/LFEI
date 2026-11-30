@@ -5,7 +5,7 @@
 set -euo pipefail
 SRC=/home/seismic/LFE
 DST=${1:-/home/seismic/LFEI_repo}
-mkdir -p "$DST"/{scripts,docs,data/stations,data/locations,data/families,data/catalogs,data/relocations,data/patches,results,tools/spotl}
+mkdir -p "$DST"/{scripts,docs,data/stations,data/locations,data/families,data/relocations,data/patches,results,tools/spotl}
 rsync -a --delete --exclude '__pycache__' --exclude '*.pyc' "$SRC/scripts/" "$DST/scripts/"
 # lab notebook, minus the line naming another user of the shared machine
 grep -v 'Machine context: user' "$SRC/NOTES.md" > "$DST/docs/NOTES.md"
@@ -13,7 +13,7 @@ cp "$SRC/report/index.html" "$DST/docs/report.html" 2>/dev/null || true
 rsync -a "$SRC/data/stations/" "$DST/data/stations/"
 rsync -a "$SRC/data/locations/" "$DST/data/locations/"
 rsync -a "$SRC/data/families/" "$DST/data/families/"
-rsync -a --exclude "ncedc_picks_raw/" --exclude "ncedc_picks_studybox.csv" "$SRC/data/catalogs/" "$DST/data/catalogs/"
+# data/catalogs holds raw catalogue downloads (NCEDC, ComCat): never pushed (user 2026-11-30)
 cp "$SRC/data/relocations/station_split_AB.json" "$DST/data/relocations/"
 rsync -a "$SRC/data/patches/" "$DST/data/patches/"
 # small result summaries (json) from each science investigation
