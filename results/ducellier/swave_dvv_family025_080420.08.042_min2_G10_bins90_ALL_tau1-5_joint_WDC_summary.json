@@ -1,0 +1,1 @@
+{"station": "WDC", "chans": ["WDC_BHE", "WDC_BHN", "WDC_BHZ"], "trend_pct_yr": 0.01058218647972528, "trend_err_pct_yr": 0.07940444131650587, "std_pct": 0.5010530655610722, "median_cc": 0.8212313566952287, "weaver_pct": 0.5136843791799687, "n_indep": 9.0}

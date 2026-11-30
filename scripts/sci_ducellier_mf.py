@@ -41,6 +41,11 @@ DT = 0.05
 FILT = (1.5, 9.0)
 PAD = 120.0        # s of data before/after the day (template length + taper)
 NET = {}           # station -> network
+# fixed 'core' stations (data in >= 22 of 23 probed years 2004-2026; data/sci/ducellier/availability_probe.csv):
+# a second, network-size-independent strength is computed on these channels only (review 2026-11-25)
+CORE = {'GBB', 'HATC', 'JCC', 'KBN', 'KCR', 'KCT', 'KHBB', 'KHMB', 'KIP', 'KMPB', 'KMR', 'KOM', 'KRP', 'KSXB', 'LBF', 'LBK',
+        'LBP', 'LDB', 'LGP', 'LPG', 'LRB', 'LRR', 'LSF', 'LSH', 'LTC', 'LVR', 'YBH'}
+_INV = {}          # (net, sta) -> Inventory, parsed once per process (stable objects for the response cache)
 
 
 def station_table():
@@ -67,12 +72,15 @@ def load_templates(template, stations):
 
 
 def get_inventory(net, sta):
+    if (net, sta) in _INV:
+        return _INV[(net, sta)]
     f = f"{RESP}/{net}_{sta}.xml"
     if not os.path.exists(f):
         r = requests.get(ST_URL, params=dict(net=net, sta=sta, level="response", format="xml"), timeout=300)
         r.raise_for_status()
         open(f, "wb").write(r.content)
-    return read_inventory(f)
+    _INV[(net, sta)] = read_inventory(f)
+    return _INV[(net, sta)]
 
 
 _RCACHE = {}
@@ -114,18 +122,24 @@ def fetch_station_day(net, sta, chans, day, tries=3):
     lines = "\n".join(f"{net} {sta} * {c} {t0.strftime('%Y-%m-%dT%H:%M:%S')} {t1.strftime('%Y-%m-%dT%H:%M:%S')}" for c in chans)
     tic = time.time()
     st = None
+    info = dict(status="fail", http=None, ids=[], native_sr=[], frac_present=None, rms=None)
     for a in range(tries):
         try:
             r = requests.post(DS_URL, data=lines, timeout=900)
-            if r.status_code == 204:
-                return Stream(), time.time() - tic
+            info["http"] = r.status_code
+            if r.status_code in (204, 404):
+                info["status"] = "nodata"
+                return Stream(), time.time() - tic, info
+            if r.status_code in (429, 503):
+                time.sleep(60 * (a + 1)); continue
             r.raise_for_status()
             st = read(io.BytesIO(r.content))
             break
-        except Exception:
+        except Exception as e:
+            info["err"] = repr(e)[:200]
             time.sleep(20)
     if st is None:
-        return None, time.time() - tic
+        return None, time.time() - tic, info
     tdl = time.time() - tic
     inv = get_inventory(net, sta)
     # keep one location code per channel (most samples)
@@ -138,7 +152,22 @@ def fetch_station_day(net, sta, chans, day, tries=3):
         loc = max(locs, key=locs.get)
         keep += sub.select(location=loc)
     st = keep
-    st.merge(method=1, fill_value=None)
+    merged = Stream()
+    for tid in sorted(set(tr.id for tr in st)):
+        sub = st.select(id=tid)
+        try:
+            sub.merge(method=1, fill_value=None)
+        except Exception:
+            rates = {}
+            for tr in sub:
+                rates[tr.stats.sampling_rate] = rates.get(tr.stats.sampling_rate, 0) + tr.stats.npts
+            keep_sr = max(rates, key=rates.get)
+            print("merge conflict", tid, rates, "-> keep", keep_sr, flush=True)
+            info.setdefault("merge_conflict", []).append(f"{tid}:{rates}")
+            sub = Stream([tr for tr in sub if tr.stats.sampling_rate == keep_sr]); sub.merge(method=1, fill_value=None)
+        merged += sub
+    st = merged
+    info["ids"] = [tr.id for tr in st]; info["native_sr"] = [tr.stats.sampling_rate for tr in st]
     out = Stream()
     for tr in st:
         try:
@@ -186,7 +215,17 @@ def fetch_station_day(net, sta, chans, day, tries=3):
                 out += pp
         except Exception as e:
             print("proc fail", tr.id, e, flush=True)
-    return out, tdl
+            info.setdefault("proc_fail", []).append(f"{tr.id}:{e!r}"[:200])
+    if len(out):
+        x = np.concatenate([tr.data for tr in out]); nz = np.count_nonzero(x)
+        info["frac_present"] = float(nz / max(len(x), 1))
+        info["rms"] = float(np.sqrt(np.mean(x[x != 0] ** 2))) if nz else 0.0
+        info["status"] = "ok"
+    else:
+        info["status"] = "nodata" if info["status"] != "fail" else "fail"
+        if st is not None and info["status"] == "fail":
+            info["status"] = "nodata"
+    return out, tdl, info
 
 
 def rotate_to_template(st, sta, tmpl):
@@ -202,7 +241,8 @@ def rotate_to_template(st, sta, tmpl):
         cand = [c for c in comps if c[-1] == ch[-1]]
         if ch[-1] in "Z":
             if cand:
-                res[key] = comps[cand[0]].data.astype(np.float64), comps[cand[0]].stats.starttime
+                best = max(cand, key=lambda c: np.count_nonzero(comps[c].data))   # most data when several Z codes coexist
+                res[key] = comps[best].data.astype(np.float64), comps[best].stats.starttime
             continue
         pair = {"E": "N", "N": "E", "1": "2", "2": "1"}
         c1 = cand[0] if cand else None
@@ -252,10 +292,10 @@ def ncc(tpl, data, ckey=None):
 
 
 def detect_family(fam_row, tmpl, chdata, day, mad_mult=8.0, freq0=1.0):
-    """hourly Ducellier detection; chdata: key -> (array, starttime). returns DataFrame"""
+    """hourly Ducellier detection; chdata: key -> (array, starttime).
+    returns (detections, hourly exposure table, scrambled-moveout null detections)"""
     T0 = UTCDateTime(day)
     dur = fam_row.duration
-    rows = []
     # full-day cc per channel on a common grid starting at T0
     ccs = {}
     for key, (ttr, ang) in tmpl.items():
@@ -275,9 +315,16 @@ def detect_family(fam_row, tmpl, chdata, day, mad_mult=8.0, freq0=1.0):
         cc = ncc(tpl, seg, ckey=(key, round(float(ang["azimuth"]), 2), len(seg)))
         ccs[key] = (cc, seg)
     if not ccs:
-        return pd.DataFrame()
+        return pd.DataFrame(), pd.DataFrame(), pd.DataFrame()
     keys = list(ccs)
-    nh = int(dur / DT)
+    rows, hrs, nul = [], [], []
+    # scrambled-moveout null: each STATION's cc rows rolled by a fixed pseudo-random shift of 5-30 s (same detection rule)
+    import zlib
+    rs = np.random.default_rng(zlib.crc32(f'{fam_row.template}|{day}'.encode()))   # reproducible across processes
+    shift = {}
+    for st_ in sorted(set(k.split("_")[0] for k in keys)):
+        shift[st_] = int(rs.choice([-1, 1]) * rs.uniform(5, 30) / DT)
+    gsep = int(1.0 / (DT * freq0))
     for h in range(24):
         a = int(h * 3600 / DT)
         b = a + int(3600 / DT) + 1
@@ -286,22 +333,38 @@ def detect_family(fam_row, tmpl, chdata, day, mad_mult=8.0, freq0=1.0):
             seg = ccs[k][1][a:a + int((3600 + dur) / DT) + 1]
             if np.count_nonzero(seg) > 0.999 * len(seg):   # complete hour (their npts check)
                 good.append(k)
+        core = [k for k in good if k.split("_")[0] in CORE]
         if not good:
+            hrs.append(dict(template=fam_row.template, hour=h, nchannel=0, n_core=0, mad=np.nan, mad_core=np.nan, chans=""))
             continue
         M = np.vstack([ccs[k][0][a:b] for k in good])
         mcc = M.mean(0)
         mad = np.median(np.abs(mcc - np.mean(mcc)))
+        ci = [good.index(k) for k in core]
+        mcc_c = M[ci].mean(0) if ci else None
+        mad_c = float(np.median(np.abs(mcc_c - np.mean(mcc_c)))) if ci else np.nan
+        hrs.append(dict(template=fam_row.template, hour=h, nchannel=len(good), n_core=len(core), mad=float(mad), mad_core=mad_c,
+                        std=float(np.std(mcc)), chans=",".join(good)))
         idx = np.where(mcc >= mad_mult * mad)[0]
-        if len(idx) == 0:
-            continue
-        # group within 1 s, take max
-        groups = np.split(idx, np.where(np.diff(idx) > int(1.0 / (DT * freq0)))[0] + 1)
-        for g in groups:
-            i = g[np.argmax(mcc[g])]
-            rows.append(dict(template=fam_row.template, time=(T0 + (a + i) * DT).datetime, cc=float(mcc[i]),
-                             nchannel=len(good), mad=float(mad), thr_perm=float(fam_row.thr_perm),
-                             chans=",".join(good)))
-    return pd.DataFrame(rows)
+        if len(idx):
+            groups = np.split(idx, np.where(np.diff(idx) > gsep)[0] + 1)
+            for g in groups:
+                i = g[np.argmax(mcc[g])]
+                rows.append(dict(template=fam_row.template, time=(T0 + (a + i) * DT).datetime, cc=float(mcc[i]),
+                                 nchannel=len(good), mad=float(mad), thr_perm=float(fam_row.thr_perm),
+                                 cc_core=float(mcc_c[i]) if ci else np.nan, n_core=len(core), mad_core=mad_c,
+                                 chans=",".join(good), cc_ch=";".join(f"{v:.3f}" for v in M[:, i])))
+        # null: same statistic with station-scrambled moveout
+        Mn = np.vstack([np.roll(ccs[k][0][a:b], shift[k.split("_")[0]]) for k in good])
+        mn = Mn.mean(0)
+        madn = np.median(np.abs(mn - np.mean(mn)))
+        idn = np.where(mn >= mad_mult * madn)[0]
+        if len(idn):
+            for g in np.split(idn, np.where(np.diff(idn) > gsep)[0] + 1):
+                i = g[np.argmax(mn[g])]
+                nul.append(dict(template=fam_row.template, time=(T0 + (a + i) * DT).datetime, cc=float(mn[i]),
+                                nchannel=len(good), mad=float(madn), thr_perm=float(fam_row.thr_perm)))
+    return pd.DataFrame(rows), pd.DataFrame(hrs), pd.DataFrame(nul)
 
 
 def build_requests(fams, stab, station_subset=None):
@@ -317,9 +380,11 @@ def build_requests(fams, stab, station_subset=None):
         net = stab.loc[sta, "network"]
         ch = stab.loc[sta, "channels"].split(",")
         if all(c[:2] == "SH" for c in ch):
-            ch = ["SHZ", "EHZ"]
+            ch = ["SHZ", "EHZ", "HHZ"]
         elif ch[0][:2] == "EH" and net == "PB":
             ch = ["EH1", "EH2", "EHZ"]
+        elif ch[0][:2] == "EH":                      # NC short-period EH stations (GBB, GHM, GRO; review fix)
+            ch = ["EHZ", "SHZ", "HHZ"]
         elif ch[0][:2] == "BH":
             ch = ["BHE", "BHN", "BHZ", "BH1", "BH2"]
         else:
@@ -328,7 +393,7 @@ def build_requests(fams, stab, station_subset=None):
     return req
 
 
-WIN_PRE, WIN_POST, MAX_WIN = 10.0, 70.0, 40
+WIN_PRE, WIN_POST, MAX_WIN, WIN_FRAC = 10.0, 70.0, 100, 0.7   # windows for cc*nch >= 0.7*thr (review)
 
 
 def run_day(day, fams, stab, outdir, station_subset=None, save_windows=True):
@@ -336,17 +401,25 @@ def run_day(day, fams, stab, outdir, station_subset=None, save_windows=True):
     tic = time.time()
     os.makedirs(outdir, exist_ok=True)
     req = build_requests(fams, stab, station_subset)
-    data, tdl = {}, {}
+    data, tdl, stat = {}, {}, {}
+    T0d = UTCDateTime(day)
     for sta in req:
         net, ch = req[sta]
-        st, t = fetch_station_day(net, sta, ch, day)
-        tdl[sta] = t
+        try:   # skip stations with no channel epoch covering the day (ended / not yet installed)
+            inv = get_inventory(net, sta)
+            if len(inv.select(starttime=T0d - PAD, endtime=T0d + 86400 + PAD)) == 0 or \
+               not any(len(inv.select(channel=c, starttime=T0d - PAD, endtime=T0d + 86400 + PAD)) for c in ch):
+                stat[sta] = dict(status="no_epoch"); continue
+        except Exception as e:
+            stat[sta] = dict(status="inv_fail", err=repr(e)[:200])
+        st, t, info = fetch_station_day(net, sta, ch, day)
+        tdl[sta] = t; stat[sta] = info
         if st is not None and len(st):
             data[sta] = st
     t_dl = time.time() - tic
     _SDC.clear()
     t_proc = time.time()
-    dets, wins, widx = [], {}, []
+    dets, wins, widx, hours, nulls = [], {}, [], [], []
     for fr in fams.itertuples():
         stas = [x for x in fr.stations.split(",") if x in data]
         if not stas:
@@ -355,11 +428,12 @@ def run_day(day, fams, stab, outdir, station_subset=None, save_windows=True):
         chdata = {}
         for x in stas:
             chdata.update(rotate_to_template(data[x], x, tmpl))
-        d = detect_family(fr, tmpl, chdata, day)
+        d, hr, nu = detect_family(fr, tmpl, chdata, day)
+        hours.append(hr); nulls.append(nu)
         if len(d):
             dets.append(d)
             if save_windows:
-                g = d[d.cc * d.nchannel >= d.thr_perm].sort_values("cc", ascending=False).head(MAX_WIN)
+                g = d[d.cc * d.nchannel >= WIN_FRAC * d.thr_perm].sort_values("cc", ascending=False).head(MAX_WIN)
                 keys = sorted(chdata)
                 for r in g.itertuples():
                     t0 = UTCDateTime(r.time) - WIN_PRE
@@ -374,14 +448,22 @@ def run_day(day, fams, stab, outdir, station_subset=None, save_windows=True):
                     wins[wid] = arr
                     widx.append(dict(wid=wid, template=fr.template, time=r.time, cc=r.cc, nchannel=r.nchannel,
                                      chans=",".join(keys)))
-    det = pd.concat(dets, ignore_index=True) if dets else pd.DataFrame(columns=["template", "time", "cc", "nchannel", "mad", "thr_perm", "chans"])
+    det = pd.concat(dets, ignore_index=True) if dets else pd.DataFrame(columns=["template", "time", "cc", "nchannel", "mad", "thr_perm",
+                                                                                "cc_core", "n_core", "mad_core", "chans", "cc_ch"])
+    pd.concat(hours, ignore_index=True).to_csv(f"{outdir}/hours_{day}.csv.gz", index=False) if hours else None
+    nul = pd.concat(nulls, ignore_index=True) if nulls else pd.DataFrame()
+    nul.to_csv(f"{outdir}/null_{day}.csv", index=False)
     if wins:
         np.savez_compressed(f"{outdir}/win_{day}.npz", **wins)
         pd.DataFrame(widx).to_csv(f"{outdir}/winidx_{day}.csv", index=False)
+    failed = sorted(k for k, v in stat.items() if v.get("status") == "fail")
     log = dict(day=day, n_sta=len(data), stations=sorted(data), t_download_s=t_dl, t_detect_s=time.time() - t_proc, t_total_s=time.time() - tic,
-               per_station_s=tdl, n_det=int(len(det)), n_win=len(widx))
+               per_station_s=tdl, station_status=stat, failed=failed, n_det=int(len(det)), n_win=len(widx), n_null=int(len(nul)))
     json.dump(log, open(f"{outdir}/log_{day}.json", "w"), indent=1, default=str)
-    det.to_csv(f"{outdir}/det_{day}.csv", index=False)   # written last = day complete
+    if failed:   # a download failed: keep results but do NOT mark the day complete, so it is retried
+        det.to_csv(f"{outdir}/det_{day}.partial.csv", index=False)
+    else:
+        det.to_csv(f"{outdir}/det_{day}.csv", index=False)   # written last = day complete
     return det, log
 
 
@@ -396,7 +478,8 @@ def _worker(args):
     fams = fams[(fams.thr_perm > 0) & ~fams.template.str.startswith(("080326", "080328"))]   # subduction families only
     try:
         det, log = run_day(day, fams, station_table(), outdir, sub)
-        return day, dict(n_sta=log["n_sta"], n_det=log["n_det"], n_win=log["n_win"], t=round(log["t_total_s"]))
+        return day, dict(n_sta=log["n_sta"], n_det=log["n_det"], n_null=log["n_null"], n_win=log["n_win"], failed=log["failed"],
+                         t=round(log["t_total_s"]))
     except Exception as e:
         return day, f"ERROR {e!r}"
 

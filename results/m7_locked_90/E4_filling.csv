@@ -1,0 +1,9 @@
+run,seg,n_events,in_fam3,frac_fam3,n_fam3,fams_repeating_after_1yr
+old,W1,11,0,0.0,0,0
+old,R_hyp,38,4,0.10526315789473684,2,1
+old,R_peak,35,7,0.2,3,1
+old,R_fade,12,2,0.16666666666666666,1,1
+old,E_creep,30,2,0.06666666666666667,1,0
+west,W1,13,1,0.07692307692307693,1,1
+west,R_hyp,39,3,0.07692307692307693,2,1
+west,R_peak,16,4,0.25,1,0

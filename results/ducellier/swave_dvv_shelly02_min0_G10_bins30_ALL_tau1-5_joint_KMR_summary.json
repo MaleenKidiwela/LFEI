@@ -1,0 +1,1 @@
+{"station": "KMR", "chans": ["KMR_HHE", "KMR_HHN", "KMR_HHZ"], "trend_pct_yr": 0.011684461427363861, "trend_err_pct_yr": 0.009138736822871295, "std_pct": 0.6111424910054908, "median_cc": 0.6818037000943318, "weaver_pct": 0.5194457051325834, "n_indep": 200.0}

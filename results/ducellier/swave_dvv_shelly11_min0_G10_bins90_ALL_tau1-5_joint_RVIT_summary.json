@@ -1,0 +1,1 @@
+{"station": "RVIT", "chans": ["RVIT_HHE", "RVIT_HHN"], "trend_pct_yr": -0.029533268109581342, "trend_err_pct_yr": 0.06794009228740637, "std_pct": 0.7211417614966854, "median_cc": 0.7858661418626971, "weaver_pct": Infinity, "n_indep": 27.0}

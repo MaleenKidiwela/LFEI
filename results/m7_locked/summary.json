@@ -1,0 +1,93 @@
+{
+ "E1_blocks": {
+  "block_km": 10,
+  "edges": [
+   -125.2,
+   -125.082,
+   -124.964,
+   -124.846,
+   -124.728,
+   -124.61,
+   -124.492,
+   -124.374
+  ],
+  "frac": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.32,
+   0.152
+  ],
+  "slip": [
+   0.038,
+   0.214,
+   1.062,
+   0.943,
+   0.249,
+   0.018,
+   0.0
+  ],
+  "r_obs": -0.48669158354446623,
+  "r_shifts": [
+   -0.259,
+   0.502,
+   0.927,
+   0.176,
+   -0.372,
+   -0.487
+  ],
+  "P_le": 0.2857142857142857,
+  "note": "p floor = 1/n_blocks; negative r = repeaters where slip is low"
+ },
+ "E1_ends": {
+  "ffm_slip_ge20pct_east_end_lon": -124.69,
+  "aftershocks_3d_lon_p95": -124.4782501322395,
+  "aftershocks_3d_lon_p05": -125.0895865030905,
+  "n_aftershocks_3d": 180,
+  "creeping_strip_west_edge_lon": -124.65
+ },
+ "E7_template": {
+  "segment": "E_creep (124.65-124.45 W), old run",
+  "n": 108,
+  "frac": 0.25,
+  "note": "west run linking recall ~55 % (NOTES): its expected values are upper bounds"
+ },
+ "E6_window": {
+  "window": "2024-04-12 .. +7 weeks (chosen after seeing it)",
+  "observed": 4,
+  "max_other_windows": 2,
+  "frac_other_ge": 0.0,
+  "n_windows": 630,
+  "note": "family events incl. families defined by post-M7 partners"
+ },
+ "E6_swarm": {
+  "n": 14,
+  "largest": 3.99,
+  "largest_rank_in_time": 5,
+  "moment_total_over_largest": 1.4396570457577422,
+  "lon_first_half": -125.1968333,
+  "lon_second_half": -125.22366666667
+ },
+ "E6_hindsight": [
+  {
+   "run": "old",
+   "n_pre_events": 114,
+   "n_gaining_only_post_partners": 4,
+   "of_which_last_year": 2,
+   "n_last_year": 8,
+   "of_which_last_week": 1,
+   "n_last_week": 1
+  },
+  {
+   "run": "west",
+   "n_pre_events": 114,
+   "n_gaining_only_post_partners": 8,
+   "of_which_last_year": 3,
+   "n_last_year": 8,
+   "of_which_last_week": 1,
+   "n_last_week": 1
+  }
+ ]
+}

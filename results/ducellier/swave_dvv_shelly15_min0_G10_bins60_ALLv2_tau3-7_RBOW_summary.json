@@ -1,0 +1,1 @@
+{"station": "RBOW", "chans": ["RBOW_HHE", "RBOW_HHN", "RBOW_HHZ"], "trend_pct_yr": -0.006234894049249865, "trend_err_pct_yr": 0.018443152144278045, "std_pct": 0.22958529120223115, "median_cc": 0.5451916651163405, "weaver_pct": Infinity, "n_indep": 40.0}

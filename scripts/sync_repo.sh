@@ -13,7 +13,7 @@ cp "$SRC/report/index.html" "$DST/docs/report.html" 2>/dev/null || true
 rsync -a "$SRC/data/stations/" "$DST/data/stations/"
 rsync -a "$SRC/data/locations/" "$DST/data/locations/"
 rsync -a "$SRC/data/families/" "$DST/data/families/"
-rsync -a "$SRC/data/catalogs/" "$DST/data/catalogs/"
+rsync -a --exclude "ncedc_picks_raw/" --exclude "ncedc_picks_studybox.csv" "$SRC/data/catalogs/" "$DST/data/catalogs/"
 cp "$SRC/data/relocations/station_split_AB.json" "$DST/data/relocations/"
 rsync -a "$SRC/data/patches/" "$DST/data/patches/"
 # small result summaries (json) from each science investigation
@@ -82,3 +82,14 @@ for n in dvv_3d/stage3 lfe_vs_noise repeater_tides; do
 done
 mkdir -p "$DST/docs/dvv_model"; cp "$SRC"/report/dvv_model/* "$DST/docs/dvv_model/"
 cp "$SRC"/figures/sci_dvv_3d_s3_*.png "$SRC"/figures/sci_lfe_vs_noise_*.png "$SRC"/figures/sci_ducellier_tides_time.png "$DST/docs/figures/" 2>/dev/null || true
+# 2026-11-29/30 manuscript page "Dynamics before large earthquake rupture", slip atlas, publication figures, literature notes
+mkdir -p "$DST/docs/dynamics" "$DST/docs/slip_atlas" "$DST/docs/paper_figures"
+rsync -a --delete "$SRC/web/dynamics/" "$DST/docs/dynamics/"
+rsync -a --delete "$SRC/web/slip_atlas/" "$DST/docs/slip_atlas/"
+rsync -a --delete "$SRC/figures/paper/" "$DST/docs/paper_figures/"
+cp "$SRC"/papers/lit_creep_repeaters_MTJ_2026-11-29.md "$DST/docs/" 2>/dev/null || true
+for n in pre2021_buildup doublet_after radiate m7_locked m7_locked_90 repeater_tides_v2; do
+  [ -d "$SRC/data/sci/$n" ] || continue; mkdir -p "$DST/results/$n"
+  find "$SRC/data/sci/$n" -maxdepth 1 -type f \( -name '*.csv' -o -name '*.json' \) -size -2M -exec cp {} "$DST/results/$n/" \;
+done
+echo "added dynamics page, atlas, paper figures"; du -sh "$DST" --exclude=.git

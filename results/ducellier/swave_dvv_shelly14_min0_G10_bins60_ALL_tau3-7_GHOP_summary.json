@@ -1,0 +1,1 @@
+{"station": "GHOP", "chans": ["GHOP_HHE", "GHOP_HHZ"], "trend_pct_yr": -0.04607269170344968, "trend_err_pct_yr": 0.031036876164507985, "std_pct": 0.19558808722049634, "median_cc": 0.664877817495196, "weaver_pct": Infinity, "n_indep": 26.0}

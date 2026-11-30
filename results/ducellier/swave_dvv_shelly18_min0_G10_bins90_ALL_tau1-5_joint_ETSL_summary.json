@@ -1,0 +1,1 @@
+{"station": "ETSL", "chans": ["ETSL_HHE", "ETSL_HHN", "ETSL_HHZ"], "trend_pct_yr": -0.22301932055742205, "trend_err_pct_yr": 0.2436701744998022, "std_pct": 0.39545309233821785, "median_cc": 0.7492540320959168, "weaver_pct": Infinity, "n_indep": 9.0}

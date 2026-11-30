@@ -1,0 +1,1 @@
+{"station": "HAYF", "chans": ["HAYF_HHE", "HAYF_HHN", "HAYF_HHZ"], "trend_pct_yr": 0.05318331431008715, "trend_err_pct_yr": 0.1310930120475738, "std_pct": 0.9131658999327713, "median_cc": 0.4655461097117917, "weaver_pct": Infinity, "n_indep": 23.0}

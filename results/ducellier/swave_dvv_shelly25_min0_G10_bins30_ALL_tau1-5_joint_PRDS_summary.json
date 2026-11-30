@@ -1,0 +1,1 @@
+{"station": "PRDS", "chans": ["PRDS_HHE", "PRDS_HHN", "PRDS_HHZ"], "trend_pct_yr": -0.09001728409708853, "trend_err_pct_yr": 0.07079481637290289, "std_pct": 0.5570267770273166, "median_cc": 0.7960697156356535, "weaver_pct": Infinity, "n_indep": 46.0}

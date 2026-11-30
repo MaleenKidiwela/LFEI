@@ -1,0 +1,1 @@
+{"station": "GASB", "chans": ["GASB_BHE", "GASB_BHN", "GASB_BHZ"], "trend_pct_yr": 0.026449538589840737, "trend_err_pct_yr": 0.02783533662460075, "std_pct": 0.4842659196820096, "median_cc": 0.8514463483661248, "weaver_pct": 0.17600173027034502, "n_indep": 21.0}

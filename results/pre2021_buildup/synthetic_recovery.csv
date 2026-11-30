@@ -1,0 +1,13 @@
+data,shape,factor,n,power_step_P,power_ramp_P,power_R5_P,power_drop_P
+allM,step,1.5,200,0.28,0.04,0.625,
+allM,step,2.0,200,0.9,0.035,0.995,
+allM,ramp,2.0,200,0.29,0.53,0.66,
+allM,ramp,3.0,200,0.89,0.9,0.99,
+allM,drop,0.5,400,,,,0.385
+allM,drop,0.25,400,,,,0.7675
+floor2.2,step,1.5,200,0.2,0.045,0.51,
+floor2.2,step,2.0,200,0.715,0.075,0.915,
+floor2.2,ramp,2.0,200,0.175,0.445,0.475,
+floor2.2,ramp,3.0,200,0.725,0.765,0.91,
+floor2.2,drop,0.5,400,,,,0.265
+floor2.2,drop,0.25,400,,,,0.5975

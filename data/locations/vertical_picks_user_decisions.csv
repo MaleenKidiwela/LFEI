@@ -1,0 +1,5 @@
+channel,decision,note
+KBU.01.EHZ,drop,continuous narrow-band ringing (user 2026-11-27)
+KCR.03.EHZ,keep,P good S weak but maybe useful (user 2026-11-27)
+KKP..SHZ,keep,P and S good (user 2026-11-27)
+KKP..EHZ,keep,looks good on the fixed template (user 2026-11-27)

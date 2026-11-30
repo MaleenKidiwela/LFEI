@@ -1,0 +1,534 @@
+{
+ "n_events_doublet_to_M64": 494,
+ "n_events_M>=2": 361,
+ "background_quiet": {
+  "years": [
+   2012,
+   2013,
+   2017,
+   2018,
+   2019
+  ],
+  "n_M2": 981,
+  "median_dist": 14.51983142075591,
+  "median_depth": 19.813
+ },
+ "excess_until_d": {
+  "S": 30.0,
+  "D": 30.0
+ },
+ "excess_rule": "last bin with Poisson P(observed >= n | background) < 0.01 (M >= 3 below 1 d, M >= 2.5 after)",
+ "pooled_30_200d_S": {
+  "n_obs": 21,
+  "n_exp": 26.62,
+  "P": 0.8854621780410905
+ },
+ "pooled_30_200d_D": {
+  "n_obs": 29,
+  "n_exp": 15.540000000000001,
+  "P": 0.0014456390032539413
+ },
+ "front_synthetic_median": [
+  [
+   "D",
+   0.05,
+   7.06,
+   6.87
+  ],
+  [
+   "D",
+   0.3,
+   7.06,
+   6.87
+  ],
+  [
+   "D",
+   1.0,
+   7.97,
+   7.86
+  ],
+  [
+   "D",
+   3.0,
+   8.69,
+   8.12
+  ],
+  [
+   "D",
+   10.0,
+   8.57,
+   7.72
+  ],
+  [
+   "D",
+   30.0,
+   12.2,
+   8.36
+  ],
+  [
+   "D",
+   100.0,
+   12.0,
+   8.07
+  ],
+  [
+   "D",
+   200.0,
+   14.11,
+   11.0
+  ],
+  [
+   "S",
+   0.05,
+   13.57,
+   NaN
+  ],
+  [
+   "S",
+   0.3,
+   6.77,
+   NaN
+  ],
+  [
+   "S",
+   1.0,
+   8.37,
+   8.49
+  ],
+  [
+   "S",
+   3.0,
+   6.96,
+   6.43
+  ],
+  [
+   "S",
+   10.0,
+   7.87,
+   5.75
+  ],
+  [
+   "S",
+   30.0,
+   14.76,
+   9.7
+  ],
+  [
+   "S",
+   100.0,
+   17.85,
+   14.15
+  ],
+  [
+   "S",
+   200.0,
+   17.35,
+   12.2
+  ]
+ ],
+ "front_synthetic_vs_observed": {
+  "cols": [
+   "cluster",
+   "a_d",
+   "observed_excess_d50",
+   "synth_p05",
+   "synth_p95",
+   "frac_synth_ge_obs"
+  ],
+  "rows": [
+   [
+    "D",
+    0.05,
+    6.87,
+    5.62,
+    11.25,
+    0.785
+   ],
+   [
+    "D",
+    0.3,
+    6.87,
+    5.62,
+    11.24,
+    0.695
+   ],
+   [
+    "D",
+    1.0,
+    9.29,
+    4.27,
+    11.82,
+    0.25
+   ],
+   [
+    "D",
+    3.0,
+    5.91,
+    4.63,
+    11.67,
+    0.86
+   ],
+   [
+    "D",
+    10.0,
+    8.65,
+    5.16,
+    11.2,
+    0.28
+   ],
+   [
+    "D",
+    30.0,
+    3.79,
+    3.64,
+    14.11,
+    0.815
+   ],
+   [
+    "D",
+    100.0,
+    10.2,
+    4.16,
+    14.21,
+    0.265
+   ],
+   [
+    "D",
+    200.0,
+    null,
+    4.11,
+    21.41,
+    null
+   ],
+   [
+    "S",
+    0.05,
+    null,
+    NaN,
+    NaN,
+    null
+   ],
+   [
+    "S",
+    0.3,
+    null,
+    NaN,
+    NaN,
+    null
+   ],
+   [
+    "S",
+    1.0,
+    null,
+    3.17,
+    35.67,
+    null
+   ],
+   [
+    "S",
+    3.0,
+    6.73,
+    3.9,
+    11.92,
+    0.475
+   ],
+   [
+    "S",
+    10.0,
+    12.87,
+    3.26,
+    12.57,
+    0.04
+   ],
+   [
+    "S",
+    30.0,
+    null,
+    2.13,
+    35.14,
+    null
+   ],
+   [
+    "S",
+    100.0,
+    null,
+    3.21,
+    54.07,
+    null
+   ],
+   [
+    "S",
+    200.0,
+    null,
+    3.39,
+    39.34,
+    null
+   ]
+  ]
+ },
+ "spearman_distance_vs_logt_0.05_30d": {
+  "S": {
+   "n": 43,
+   "rho": 0.12654787073391727,
+   "P": 0.4187246782351335
+  },
+  "D": {
+   "n": 50,
+   "rho": 0.023673469387755098,
+   "P": 0.8703723399762502
+  }
+ },
+ "DD_coverage_note": "NCEDC DD extract covers the old repeater box only (39.8-40.8 N, 125.2-123.2 W) and is sparse after the doublet (no S-cluster events until 200 d; M>=2.5 counts fall from 77/yr in 2013 to 20-49/yr in 2020-22): uninformative",
+ "front_jitter_range": [
+  [
+   "D",
+   0.05,
+   6.24,
+   6.87,
+   11.25
+  ],
+  [
+   "D",
+   0.3,
+   5.62,
+   6.87,
+   8.74
+  ],
+  [
+   "D",
+   1.0,
+   7.02,
+   9.29,
+   11.21
+  ],
+  [
+   "D",
+   3.0,
+   3.92,
+   5.91,
+   8.12
+  ],
+  [
+   "D",
+   10.0,
+   7.72,
+   9.16,
+   11.69
+  ],
+  [
+   "D",
+   30.0,
+   1.99,
+   4.23,
+   9.08
+  ],
+  [
+   "D",
+   100.0,
+   9.06,
+   10.68,
+   12.98
+  ],
+  [
+   "D",
+   200.0,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   "S",
+   0.05,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   "S",
+   0.3,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   "S",
+   1.0,
+   13.68,
+   13.68,
+   13.68
+  ],
+  [
+   "S",
+   3.0,
+   5.04,
+   6.64,
+   8.2
+  ],
+  [
+   "S",
+   10.0,
+   10.16,
+   12.79,
+   13.55
+  ],
+  [
+   "S",
+   30.0,
+   1.38,
+   3.37,
+   3.73
+  ],
+  [
+   "S",
+   100.0,
+   NaN,
+   NaN,
+   NaN
+  ],
+  [
+   "S",
+   200.0,
+   NaN,
+   NaN,
+   NaN
+  ]
+ ],
+ "new_family_fraction": {
+  "obs": 0.3684210526315789,
+  "n_new": 14,
+  "n_fams": 38,
+  "null_median": 0.3798076923076923,
+  "null_p90": 0.6121099050203528,
+  "frac_null_ge": 0.5181818181818182,
+  "n_dates": 110,
+  "note": "random-date windows of the same length 2012..doublet; post-quake periods included (they also make new families); null windows have 4-13 yr of look-back against 14 yr for the observed, so the null new fraction is biased high"
+ },
+ "new_families_ring_around_D": {
+  "radius_km": 18.4,
+  "az_M64_deg": 325.0,
+  "counts_by_azimuth": [
+   [
+    0,
+    5
+   ],
+   [
+    30,
+    5
+   ],
+   [
+    60,
+    1
+   ],
+   [
+    90,
+    0
+   ],
+   [
+    120,
+    0
+   ],
+   [
+    150,
+    0
+   ],
+   [
+    180,
+    2
+   ],
+   [
+    210,
+    4
+   ],
+   [
+    240,
+    6
+   ],
+   [
+    270,
+    6
+   ],
+   [
+    300,
+    3
+   ],
+   [
+    330,
+    5
+   ]
+  ],
+  "births_within15_of_D_window": 7,
+  "births_within15_of_D_year_before": 6
+ },
+ "new_families_M64_zone": {
+  "obs": 5,
+  "null_median": 0.5,
+  "null_p90": 2.0,
+  "null_max": 3,
+  "frac_null_ge": 0.0,
+  "n_dates": 110,
+  "n_independent": 10,
+  "birth_days_after_doublet": [
+   2.0,
+   11.0,
+   22.0,
+   70.0,
+   151.0
+  ],
+  "families": [
+   4676,
+   4725,
+   4749,
+   4815,
+   4878
+  ],
+  "note": "family centre within 15 km of the 2022 M6.4 hypocentre; windows of the same length every 30 d 2012..doublet; all also within ~10 km of the Mw 6.2"
+ },
+ "S_vs_D_timing": {
+  "M2.5": {
+   "n_S": 33,
+   "n_D": 47,
+   "median_S_d": 4.824676157439683,
+   "median_D_d": 2.304535185196812,
+   "P_two_sided": 0.1400052049009126
+  },
+  "M3.0": {
+   "n_S": 2,
+   "n_D": 11,
+   "median_S_d": 2.3224468171542867,
+   "median_D_d": 0.7540967592401557,
+   "P_two_sided": 0.5128205128205128
+  }
+ },
+ "repeaters_after_by_region": [
+  [
+   "D (Mw 6.2) zone",
+   9,
+   2,
+   908.3292508829024
+  ],
+  [
+   "M6.4 zone",
+   5,
+   5,
+   601.8799477997073
+  ],
+  [
+   "S (ML 5.65) zone",
+   7,
+   1,
+   789.6830177316479
+  ],
+  [
+   "S patch",
+   9,
+   4,
+   612.4239910326354
+  ],
+  [
+   "other",
+   8,
+   2,
+   753.4199085036079
+  ]
+ ]
+}

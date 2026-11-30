@@ -1,0 +1,13 @@
+window,length_d,measure,obs,null_median,null_p90,frac_null_ge,n_dates,n_independent,use
+doublet+30d..M6.4,334.6,within15,27,18.0,26.0,0.08641975308641975,243,7,not evidence: dominated by Mw 6.2 aftershocks (zone within 18 km of D)
+doublet+30d..M6.4,334.6,within15_outside_D15,9,11.0,15.0,0.6954732510288066,243,7,evidence
+doublet+30d..M6.4,334.6,within5,2,1.0,3.0,0.48559670781893005,243,7,evidence
+doublet+100d..M6.4,264.6,within15,19,13.0,21.0,0.21673003802281368,263,9,not evidence: dominated by Mw 6.2 aftershocks (zone within 18 km of D)
+doublet+100d..M6.4,264.6,within15_outside_D15,7,8.0,12.0,0.779467680608365,263,9,evidence
+doublet+100d..M6.4,264.6,within5,1,1.0,2.8000000000000114,0.7034220532319392,263,9,evidence
+last 65 d,65.0,within15,3,3.0,7.0,0.5548780487804879,328,38,evidence
+last 65 d,65.0,within15_outside_D15,3,1.0,4.0,0.2774390243902439,328,38,evidence
+last 65 d,65.0,within5,0,0.0,1.0,1.0,328,38,evidence
+last 30 d,30.0,within15,1,1.0,4.0,0.6647230320699709,343,82,evidence
+last 30 d,30.0,within15_outside_D15,1,0.0,3.0,0.45481049562682213,343,82,evidence
+last 30 d,30.0,within5,0,0.0,0.0,1.0,343,82,evidence

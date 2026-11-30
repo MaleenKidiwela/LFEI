@@ -25,7 +25,7 @@ from scipy.signal import butter, sosfiltfilt
 from scipy.spatial import cKDTree
 
 ROOT = '/home/seismic/LFE'
-OUT = f'{ROOT}/data/sci/dvv_deep_shallow/rep'
+OUT = os.environ.get('REP_OUT', f'{ROOT}/data/sci/dvv_deep_shallow/rep')
 sys.path.insert(0, f'{ROOT}/scripts')
 STAS = {'NC.KMR': (40.202175, -123.708633), 'NC.KMPB': (40.417194, -124.120758), 'PB.B045': (40.436001, -123.996498),
         'PB.B046': (40.321972, -124.284302), 'PB.B047': (40.249933, -124.169848), 'PB.B049': (40.237499, -123.819702),

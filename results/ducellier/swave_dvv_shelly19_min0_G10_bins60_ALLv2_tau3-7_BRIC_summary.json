@@ -1,0 +1,1 @@
+{"station": "BRIC", "chans": ["BRIC_HHE", "BRIC_HHN", "BRIC_HHZ"], "trend_pct_yr": -0.040464056461528716, "trend_err_pct_yr": 0.013921240021797872, "std_pct": 0.39278415480907514, "median_cc": 0.8536389517201226, "weaver_pct": Infinity, "n_indep": 48.0}

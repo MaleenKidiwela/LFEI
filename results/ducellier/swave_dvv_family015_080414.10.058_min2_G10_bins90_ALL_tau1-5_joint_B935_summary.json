@@ -1,0 +1,1 @@
+{"station": "B935", "chans": ["B935_EH1", "B935_EH2", "B935_EHZ"], "trend_pct_yr": 0.0410750963862856, "trend_err_pct_yr": 0.18123097404027702, "std_pct": 0.19158842601468384, "median_cc": 0.834938613537287, "weaver_pct": Infinity, "n_indep": 5.0}

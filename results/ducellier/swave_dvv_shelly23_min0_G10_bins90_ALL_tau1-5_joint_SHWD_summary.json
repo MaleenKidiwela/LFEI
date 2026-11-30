@@ -1,0 +1,1 @@
+{"station": "SHWD", "chans": ["SHWD_HHE", "SHWD_HHN", "SHWD_HHZ"], "trend_pct_yr": 0.19804914278725969, "trend_err_pct_yr": 0.15505075208906785, "std_pct": 0.6192007387739878, "median_cc": 0.7061326739922897, "weaver_pct": Infinity, "n_indep": 15.0}

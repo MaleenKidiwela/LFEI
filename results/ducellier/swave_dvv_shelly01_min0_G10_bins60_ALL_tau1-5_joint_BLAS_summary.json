@@ -1,0 +1,1 @@
+{"station": "BLAS", "chans": ["BLAS_HHE", "BLAS_HHN", "BLAS_HHZ"], "trend_pct_yr": -0.04083816836385256, "trend_err_pct_yr": 0.056619686597875224, "std_pct": 0.37061113354986513, "median_cc": 0.7806014615400763, "weaver_pct": Infinity, "n_indep": 25.0}

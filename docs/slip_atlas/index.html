@@ -1,0 +1,648 @@
+<title>MTJ Slip Atlas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: full-bleed three.js scene; floating title/readout (top-left), view + layers (top-right), legend (bottom-left);
+   docked timeline with a brushable window is the primary control. Colour = depth class. */
+:root {
+  --bg: #f4f6f6; --panel: rgba(250,252,252,.92); --ink: #18242a; --muted: #5b6a71; --line: #cdd6d9; --grey: #6b7a80; --edge: #3a4a52; --fss: #1f6f8b; --fth: #8c3b1f; --fno: #6a4c93;
+  --d1: #e6a100; --d2: #d9541e; --d3: #a12a8c; --d4: #4338b0; --ffm: #c8321e; --lfe: #12a594;
+  --gorda: #4f86d1; --pioneer: #b06ab3; --mfz: #b5651d; --coast: #2b3a40; --accent: #0f6c8a;
+  --f-head: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1518; --panel: rgba(23,32,37,.92); --ink: #dfe7ea; --muted: #8fa0a7; --line: #2c3a40; --grey: #9fb0b7; --edge: #b9c7cc; --fss: #7cc4dc; --fth: #e8a15c; --fno: #b79ad6;
+  --d1: #ffc94a; --d2: #ff7a45; --d3: #d667c9; --d4: #8f8cff; --ffm: #ff6b50; --lfe: #2fd0bd;
+  --gorda: #6ea8ff; --pioneer: #d08ad3; --mfz: #f0a35e; --coast: #b9c7cc; --accent: #4fb3d1; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1518; --panel: rgba(23,32,37,.92); --ink: #dfe7ea; --muted: #8fa0a7; --line: #2c3a40; --grey: #9fb0b7; --edge: #b9c7cc; --fss: #7cc4dc; --fth: #e8a15c; --fno: #b79ad6;
+  --d1: #ffc94a; --d2: #ff7a45; --d3: #d667c9; --d4: #8f8cff; --ffm: #ff6b50; --lfe: #2fd0bd;
+  --gorda: #6ea8ff; --pioneer: #d08ad3; --mfz: #f0a35e; --coast: #b9c7cc; --accent: #4fb3d1; color-scheme: dark }
+html, body { height: 100% }
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--ink); font: 13px/1.4 var(--f-body); margin: 0; overflow: hidden;
+  padding-left: max(0px, env(safe-area-inset-left, 0px)); padding-right: max(0px, env(safe-area-inset-right, 0px)) }
+.app { display: flex; flex-direction: column; height: 100% }
+.scene { position: relative; flex: 1 1 auto; min-height: 0 }
+#gl, #ov, #un { position: absolute; inset: 0; width: 100%; height: 100% }
+#un { pointer-events: none }
+#ov { pointer-events: none }
+.float { position: absolute; z-index: 3 }
+.tl { top: 12px; left: max(16px, env(safe-area-inset-left, 0px)); max-width: min(420px, calc(100% - 32px)) }
+.tl .name { font: 600 .8rem var(--f-head); letter-spacing: .1em; text-transform: uppercase; color: var(--muted) }
+.tl .date { font: 500 1.9rem/1.1 var(--f-mono); font-variant-numeric: tabular-nums; letter-spacing: -.02em }
+.tl .live { font: 12px var(--f-mono); color: var(--muted); font-variant-numeric: tabular-nums }
+.tr { top: 12px; right: max(16px, env(safe-area-inset-right, 0px)); display: flex; gap: 6px; align-items: start; flex-wrap: wrap; justify-content: end }
+.seg { display: flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; background: var(--panel) }
+.seg button { border: 0; border-radius: 0; background: none }
+.seg button + button { border-left: 1px solid var(--line) }
+button, select { font: 12px var(--f-body); color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 7px; padding: 5px 10px; cursor: pointer }
+button[aria-pressed="true"] { background: var(--ink); color: var(--bg) }
+button:hover { border-color: var(--accent) }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+details.pop { position: relative }
+details.pop > summary { list-style: none; cursor: pointer; font: 12px var(--f-body); padding: 5px 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel) }
+details.pop > summary::-webkit-details-marker { display: none }
+.layers { position: absolute; right: 0; top: calc(100% + 6px); width: 250px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px;
+  display: grid; gap: 6px; box-shadow: 0 6px 24px rgba(0,0,0,.15) }
+.layers label { display: flex; gap: 8px; align-items: center; cursor: pointer }
+.layers .row { display: flex; gap: 8px; align-items: center; justify-content: space-between }
+.layers hr { border: 0; border-top: 1px solid var(--line); margin: 2px 0 }
+.legend { left: max(16px, env(safe-area-inset-left, 0px)); bottom: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; max-width: 300px }
+.legend summary { cursor: pointer; font: 600 11px var(--f-head); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+.legend .items { display: grid; grid-template-columns: 22px 1fr; gap: 4px 8px; align-items: center; margin-top: 6px; font-size: 12px }
+.legend .depth { display: flex; gap: 3px } .legend .depth i { width: 18px; height: 10px; border-radius: 2px; display: block }
+.about { right: max(16px, env(safe-area-inset-right, 0px)); bottom: 12px; max-width: min(440px, calc(100% - 32px)) }
+.about summary { cursor: pointer; text-align: right; font: 12px var(--f-body); color: var(--muted) }
+.about div { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-top: 6px; max-height: 50vh; overflow: auto; font-size: 12px; color: var(--muted) }
+.about b { color: var(--ink); font-weight: 500 }
+.selp { top: 56px; right: max(16px, env(safe-area-inset-right, 0px)); width: min(380px, calc(100% - 32px)); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 8px; padding: 8px 10px; max-height: 46vh; overflow: auto; font: 11.5px/1.45 var(--f-mono); box-shadow: 0 6px 24px rgba(0,0,0,.12) }
+.selp .hd { display: flex; gap: 6px; align-items: center; justify-content: space-between; font: 600 12px var(--f-head); margin-bottom: 4px; position: sticky; top: -8px; background: var(--panel); padding-top: 2px }
+.selp .hd button { font-size: 11px; padding: 3px 8px }
+.selp h4 { font: 600 11px var(--f-head); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 6px 0 2px }
+.selp .it { display: flex; gap: 6px; justify-content: space-between } .selp .it button { border: 0; background: none; padding: 0 2px; color: var(--muted) }
+.selhint { position: absolute; z-index: 3; left: 50%; transform: translateX(-50%); top: 12px; background: var(--ink); color: var(--bg); border-radius: 6px; padding: 4px 10px; font-size: 12px }
+#tip { position: absolute; z-index: 4; pointer-events: none; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px;
+  font: 11.5px/1.4 var(--f-mono); max-width: 260px; box-shadow: 0 4px 16px rgba(0,0,0,.15) }
+.label { position: absolute; z-index: 2; pointer-events: none; font: 600 12px var(--f-head); letter-spacing: .02em; white-space: nowrap;
+  text-shadow: 0 0 3px var(--bg), 0 0 3px var(--bg), 0 0 6px var(--bg) }
+.dock { flex: 0 0 auto; border-top: 1px solid var(--line); background: var(--bg);
+  padding: 6px max(16px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)) }
+.dock .bar { display: flex; gap: 8px; align-items: center; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px }
+.dock .bar::-webkit-scrollbar { height: 0 }
+.chip { white-space: nowrap; font: 12px var(--f-mono) }
+.sep { width: 1px; height: 20px; background: var(--line); flex: 0 0 auto }
+#tlc { display: block; width: 100%; height: 150px; touch-action: none; cursor: grab }
+.nogl { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); padding: 24px; text-align: center }
+@media (max-width: 700px) { #tlc { height: 110px } .tl .date { font-size: 1.25rem } .legend { display: none } .about { display: none }
+  .tr { top: auto; bottom: 10px } .layers { top: auto; bottom: calc(100% + 6px) } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }
+</style>
+
+<div class="app">
+  <div class="scene" id="scene">
+    <canvas id="un" aria-hidden="true"></canvas>
+    <canvas id="gl" aria-label="3-D view of earthquakes, repeating earthquakes and plate structure at the Mendocino Triple Junction"></canvas>
+    <canvas id="ov" aria-hidden="true"></canvas>
+    <div class="float tl">
+      <div class="name">MTJ Slip Atlas</div>
+      <div class="date" id="date">—</div>
+      <div class="live" id="live">loading…</div>
+    </div>
+    <div class="float tr">
+      <div class="seg" role="group" aria-label="View">
+        <button id="v3d" aria-pressed="true">3D</button><button id="vmap" aria-pressed="false">Map</button><button id="vsec" aria-pressed="false">Section</button>
+      </div>
+      <button id="vall" title="Reset the camera to the whole region">Whole region</button>
+      <button id="vsel" aria-pressed="false" title="Drag a box to select everything inside it; click any point to select it">Select area</button>
+      <details class="pop" id="layers"><summary>Layers</summary>
+        <div class="layers">
+          <label><input type="checkbox" id="lCat" checked> Earthquakes (catalog)</label>
+          <div class="row"><span>catalog M ≥</span><select id="mmin" aria-label="Minimum catalog magnitude"><option>0</option><option selected>1.5</option><option>2</option><option>2.5</option><option>3</option></select></div>
+          <label><input type="checkbox" id="lRep" checked> Repeats</label>
+          <label><input type="checkbox" id="lFirst" checked> First events of families</label>
+          <label><input type="checkbox" id="lQuiet"> Quiet families</label>
+          <label title="Draw every event of a repeater family at the family centre (median catalog location). Off = each event at its own catalog location."><input type="checkbox" id="lCentre"> Families at their centre</label>
+          <label><input type="checkbox" id="lLfe" checked> LFE families</label>
+          <div class="row"><span>LFE activity over</span><select id="lfew" aria-label="LFE activity window"><option value="1">last 1 d</option><option value="3" selected>last 3 d</option><option value="7">last 7 d</option></select></div>
+          <label><input type="checkbox" id="lFfm" checked> Finite-fault slip (1 yr)</label>
+          <hr>
+          <label><input type="checkbox" id="lPlates" checked> Plate surfaces</label>
+          <label><input type="checkbox" id="lFaults" checked> Quaternary faults (surface traces)</label>
+          <label><input type="checkbox" id="lFsurf" checked> Major fault surfaces (assumed dip)</label>
+          <div class="row"><span>Vp slice</span><select id="vp" aria-label="Velocity slice"><option value="">none</option><option value="10.25">10 km</option><option value="17.25">17 km</option><option value="22.25">22 km</option><option value="27.25">27 km</option></select></div>
+          <div class="row"><span>depth exaggeration</span><select id="vex" aria-label="Vertical exaggeration"><option>1</option><option selected>2</option><option>3</option></select></div>
+        </div>
+      </details>
+    </div>
+    <details class="float legend" id="legend" open><summary>Key</summary>
+      <div class="items">
+        <span style="grid-column:1/-1;font-weight:500">Repeat colour = depth of the repeat</span>
+        <i style="display:block;width:14px;height:10px;border-radius:2px;background:var(--d1);margin-left:3px"></i><span>shallower than 10 km</span>
+        <i style="display:block;width:14px;height:10px;border-radius:2px;background:var(--d2);margin-left:3px"></i><span>10 – 17.5 km</span>
+        <i style="display:block;width:14px;height:10px;border-radius:2px;background:var(--d3);margin-left:3px"></i><span>17.5 – 25 km</span>
+        <i style="display:block;width:14px;height:10px;border-radius:2px;background:var(--d4);margin-left:3px"></i><span>deeper than 25 km</span>
+        <svg width="20" height="12" aria-hidden="true"><circle cx="10" cy="6" r="3" fill="var(--grey)" opacity=".6"/></svg><span>earthquake (size = M, fades with age)</span>
+        <svg width="20" height="12" aria-hidden="true"><circle cx="10" cy="6" r="4" fill="var(--d2)" stroke="var(--ink)"/></svg><span>repeat in a family</span>
+        <svg width="20" height="14" aria-hidden="true"><polygon points="10,1 12,5.5 17,5.5 13,8.5 14.5,13 10,10.3 5.5,13 7,8.5 3,5.5 8,5.5" fill="var(--ink)"/></svg><span>M ≥ 5 (stem to sea level)</span>
+        <svg width="20" height="12" aria-hidden="true"><rect x="6" y="2" width="8" height="8" transform="rotate(45 10 6)" fill="var(--lfe)"/></svg><span>LFE family: filled = active in the last days (size vs its normal rate), hollow = silent</span>
+        <svg width="20" height="12" aria-hidden="true"><rect x="2" y="2" width="7" height="8" fill="var(--gorda)" opacity=".6"/><rect x="11" y="2" width="7" height="8" fill="var(--pioneer)" opacity=".6"/></svg><span>Gorda slab · Pioneer Fragment</span>
+        <svg width="20" height="12" aria-hidden="true"><rect x="5" y="2" width="10" height="8" fill="var(--ffm)" opacity=".5"/></svg><span>finite-fault slip, first year</span>
+        <svg width="20" height="12" aria-hidden="true"><path d="M1 6 H19" stroke="var(--fss)" stroke-width="2"/></svg><span>strike-slip fault (surface trace)</span>
+        <svg width="20" height="12" aria-hidden="true"><path d="M1 8 H19" stroke="var(--fth)" stroke-width="2"/><path d="M5 8 L7.5 3.5 L10 8 Z M12 8 L14.5 3.5 L17 8 Z" fill="var(--fth)"/></svg><span>thrust (teeth on the upper plate); dashed = assumed base of a major fault</span>
+      </div></details>
+    <details class="float about"><summary>About this map</summary><div>
+      <p><b>What it shows.</b> USGS ComCat earthquakes 2008–2026 and repeating-earthquake families (95-level catalog, all magnitudes). A repeat re-ruptures the same small patch; each one marks aseismic slip around it (Nadeau &amp; Johnson 1998 scaling; hover for its slip). Colour is the repeat's depth. The timeline rows are monthly repeat slip per depth class (events above each zone's completeness magnitude) and monthly LFE counts; stems are M ≥ 5 earthquakes.</p>
+      <p><b>Plates</b> after Shelly et al. (2026, Science): the Gorda slab subducts northeast; south of its edge a former Farallon slab fragment (the Pioneer Fragment), captured by the Pacific plate, moves north beneath North America. The LFEs slip on the Pacific–Gorda boundary, an eastward extension of the Mendocino transform under land. Surfaces: McCrory et al. (2012) interface, split at the Gorda edge (offshore the Mendocino transform seismicity; onshore its extension to the LFE array, bearing 110°, matching Shelly's 293° strike; schematic east of the array). Vp slices: Furlong et al. (2024).</p>
+      <p><b>Faults.</b> All USGS Quaternary fault traces are drawn at the surface, coloured by slip sense (blue right-lateral, brown thrust with teeth, purple normal, grey unspecified). <b>The surfaces at depth are assumed, not mapped:</b> only nine major zones get one, built from the median centreline of their mapped strands (Bartlett Springs, Maacama, Garberville-Briceland, Eaton Roughs, Grogan right-lateral at 88°; Little Salmon, Mad River, Bald Mountain-Big Lagoon, King Range thrusts at 30° toward the NE). Each reaches the local depth above which 90 % of onshore crustal earthquakes occur (about 22 km south of 40.2° N, 17 km at 40.2–40.6° N, 17.5 km north of 40.6° N), never below 1 km above the McCrory interface; the dashed line is that assumed base. Map view shows traces and the thrust bases only.</p>
+      <p><b>Locations.</b> Points are routine USGS ComCat (NCSN) locations, uncertain by about 1 km offshore and several km in the M7.0 zone and far west. Events of one repeater family re-rupture the same patch (within a few hundred metres, from waveform similarity), so their spread on the map is mostly location error. Layers → "Families at their centre" draws every family event at the family's median location; switch it on and off to check that a pattern is not location scatter.</p>
+      <p><b>Limits.</b> Only the Mendocino fault 10–25 km zones are well constrained for creep rates; land families are bursts of neighbouring patches. Offshore locations are uncertain by 1.5–7 km. LFE counts depend on a detection network that changed over time. Data: data/sci/slip_history (README.md).</p>
+      <p>Keys: space = play/pause, ←/→ = one month, S = select the item under the tooltip. Select area: drag a box; Copy list puts the IDs on the clipboard.</p></div></details>
+    <div id="tip" hidden></div>
+    <div class="float selp" id="selp" hidden></div>
+    <div class="selhint" id="selhint" hidden>Drag a box around a cluster · click a point to add or remove it · Esc to finish</div>
+    <div id="labels"></div>
+  </div>
+  <div class="dock">
+    <div class="bar">
+      <button id="play" aria-pressed="false" title="Play / pause (space)">▶ Play</button>
+      <select id="speed" aria-label="Playback speed"><option value="30">30 d/s</option><option value="60" selected>60 d/s</option><option value="180">180 d/s</option></select>
+      <div class="seg" role="group" aria-label="Window length">
+        <button data-w="0.2464">90 d</button><button data-w="1" aria-pressed="true">1 yr</button><button data-w="3">3 yr</button><button data-w="all">all</button>
+      </div>
+      <span class="sep"></span>
+      <span style="color:var(--muted);font-size:12px;white-space:nowrap">year after:</span>
+      <button class="chip" data-q="nc72182046">2014 M6.8</button><button class="chip" data-q="us20007z6r">2016 M6.6</button>
+      <button class="chip" data-q="nc73666231">2021 M6.2</button><button class="chip" data-q="nc73821036">2022 M6.4</button><button class="chip" data-q="nc75095651">2024 M7.0</button>
+    </div>
+    <canvas id="tlc" aria-label="Timeline: drag the window, or its edges; click to move"></canvas>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js" integrity="sha384-vV17nr/rMaJqmeZkFUzXLpHdQ+ME5QHKdydaqqN+3Ga39RJlNrTatJxHwGV4ml2C" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js" integrity="sha384-I0DMsfimAPIqWT8lF+oA997gRgdUi3jhidoTq3fN0zmn35smXZukD01FLnsPRU9i" crossorigin="anonymous"></script>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const UNITS = ['Far west','M7.0 zone (MFZ)','North (2014 M6.8)','Gorda offshore','MFZ east < 10 km','MFZ east 10–17.5 km','MFZ east 17.5–25 km','MFZ east > 25 km','Offshore south','Petrolia / TJ land','Land north','Land east'];
+const COAST = [[-123.79,39.6],[-124.07,40.02],[-124.20,40.13],[-124.35,40.25],[-124.41,40.44],[-124.39,40.52],[-124.31,40.64],[-124.24,40.77],[-124.15,41.06],[-124.07,41.29]];
+const T0 = 2008.0, T1 = 2026.92, DAY = 1 / 365.25;
+const S = { famCentre: false, lfeWin: 3, lfeOn: true, t: 2025.9265, win: 1, speed: 60, mmin: 1.5, vex: 2, view: '3d', playing: false };
+const D = {};
+// km coordinates: x east, y north, z up (depth negative); vertical exaggeration on the world group's z scale
+const X = lon => (lon + 124.6) * 84.7, Y = lat => (lat - 40.35) * 111.2;
+const dclass = z => z < 10 ? 0 : z < 17.5 ? 1 : z < 25 ? 2 : 3;
+function ydate(y) { return new Date(Date.UTC(1970, 0, 1) + (y - 1970) * 365.25 * 864e5); }
+function fmt(y) { const d = ydate(y), p = n => String(n).padStart(2, '0'); return `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())}`; }
+
+if (!window.THREE || !THREE.OrbitControls) { $('scene').insertAdjacentHTML('beforeend', '<div class="nogl">The 3-D library did not load. Reload the page; it needs WebGL and cdn.jsdelivr.net.</div>'); return; }
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, alpha: true }); } catch (e) {
+  $('scene').insertAdjacentHTML('beforeend', '<div class="nogl">This browser cannot draw WebGL, which the 3-D view needs.</div>'); return; }
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+const scene = new THREE.Scene(); const world = new THREE.Group(); scene.add(world);
+scene.add(new THREE.AmbientLight(0xffffff, 0.75)); const sun = new THREE.DirectionalLight(0xffffff, 0.45); sun.position.set(-200, -300, 400); scene.add(sun);
+const persp = new THREE.PerspectiveCamera(35, 1, 1, 5000); persp.up.set(0, 0, 1);
+const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, -5000, 5000);
+let cam = persp, controls = null;
+const ov = $('ov'), octx = ov.getContext('2d');
+
+// ------------------------------------------------------------------ point layers (shader: time window, fade, screen-px size)
+const VS = `attribute float aTime; attribute float aSize; attribute vec3 aColor; attribute float aMag;
+  uniform float uT, uWin, uMmin, uPR, uAlpha; uniform int uMode; varying vec3 vC; varying float vA;
+  void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv;
+    float age = uT - aTime; float a = 0.0;
+    if (uMode == 0) { if (age >= 0.0 && age <= uWin && aMag >= uMmin) a = 1.0 - 0.85 * age / max(uWin, 1e-6); }
+    else if (uMode == 1) { if (age >= 0.0) a = 1.0; }
+    else if (uMode == 2) { if (age >= 0.0 && age <= 1.0) a = 0.15 + 0.45 * aMag; }
+    else if (uMode == 3) { float h = 14.0 / 365.25; if (age >= 0.0 && age <= h && age <= uWin) a = 0.5 * (1.0 - age / h); }
+    vA = a * uAlpha; vC = aColor; gl_PointSize = a > 0.0 ? aSize * uPR : 0.0; }`;
+const FS = `uniform int uShape; uniform vec3 uOutline; varying vec3 vC; varying float vA;
+  void main(){ vec2 p = gl_PointCoord * 2.0 - 1.0; float r = length(p); vec3 c = vC; float a = vA;
+    if (uShape == 0) { if (r > 1.0) discard; }
+    else if (uShape == 1) { if (r > 1.0) discard; if (r > 0.62) c = uOutline; }
+    else if (uShape == 2) { if (r > 1.0 || r < 0.78) discard; }
+    else if (uShape == 3) { if (abs(p.x) + abs(p.y) > 1.0) discard; }
+    else if (uShape == 4) { }
+    if (a <= 0.0) discard; gl_FragColor = vec4(c, a); }`;
+const layers = {};
+function pointLayer(name, rows, f, mode, shape, alpha) {
+  const n = rows.length, pos = new Float32Array(3 * n), tm = new Float32Array(n), sz = new Float32Array(n), col = new Float32Array(3 * n), mg = new Float32Array(n);
+  rows.forEach((r, i) => { const o = f(r); pos.set([X(o.lon), Y(o.lat), -o.z], 3 * i); tm[i] = o.t; sz[i] = o.size; mg[i] = o.mag ?? 9; col.set(o.color, 3 * i); });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aTime', new THREE.BufferAttribute(tm, 1));
+  g.setAttribute('aSize', new THREE.BufferAttribute(sz, 1)); g.setAttribute('aColor', new THREE.BufferAttribute(col, 3)); g.setAttribute('aMag', new THREE.BufferAttribute(mg, 1));
+  const m = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, transparent: true, depthWrite: false,
+    uniforms: { uT: { value: S.t }, uWin: { value: S.win }, uMmin: { value: S.mmin }, uPR: { value: renderer.getPixelRatio() }, uAlpha: { value: alpha },
+                uMode: { value: mode }, uShape: { value: shape }, uOutline: { value: new THREE.Color(css('--ink')) } } });
+  const p = new THREE.Points(g, m); p.frustumCulled = false; world.add(p); layers[name] = { obj: p, rows, f, mat: m }; return p;
+}
+const C3 = v => { const c = new THREE.Color(v); return [c.r, c.g, c.b]; };
+function depthColors() { return ['--d1', '--d2', '--d3', '--d4'].map(n => C3(css(n))); }
+
+// ------------------------------------------------------------------ structure meshes
+const struct = new THREE.Group(); world.add(struct); let vpMesh = null;
+const fsFill = new THREE.Group(), fsLines = new THREE.Group(), fsBaseSS = new THREE.Group(), fsBaseTh = new THREE.Group(); [fsFill, fsLines, fsBaseSS, fsBaseTh].forEach(g => world.add(g));
+const FLT = { traces: true, surf: true };
+function faultVis() { const v = S.view, on = FLT.surf; fsFill.visible = on && v === '3d'; fsLines.visible = on && v !== 'map'; fsBaseSS.visible = on && v !== 'map'; fsBaseTh.visible = on;
+  if (M.fthB) M.fthB.opacity = v === 'map' ? 0.4 : 0.7; }
+const lineMat = (col, op) => new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: op, depthWrite: false });
+function polyline(pts, mat, z = p => p[2] ?? 0) { const g = new THREE.BufferGeometry().setFromPoints(pts.map(p => new THREE.Vector3(X(p[0]), Y(p[1]), -z(p)))); return new THREE.Line(g, mat); }
+const M = {};   // materials needing theme updates
+function buildStructure() {
+  const st = D.structure, G = st.mc_grid, nx = G.lons.length, ny = G.lats.length;
+  M.gorda = new THREE.MeshLambertMaterial({ color: css('--gorda'), transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false });
+  M.pioneer = new THREE.MeshLambertMaterial({ color: css('--pioneer'), transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false });
+  // split the interface exactly along the Gorda edge: s = lat - edgeLat(lon); triangles that straddle s = 0 are clipped
+  const E = st.edge, edgeLat = lon => { if (lon <= E[0][0]) return E[0][1]; for (let k = 1; k < E.length; k++) if (lon <= E[k][0]) {
+      const f = (lon - E[k - 1][0]) / (E[k][0] - E[k - 1][0]); return E[k - 1][1] + f * (E[k][1] - E[k - 1][1]); } return E[E.length - 1][1]; };
+  const node = (i, j) => G.depth[j][i] == null ? null : { p: [X(G.lons[i]), Y(G.lats[j]), -G.depth[j][i]], s: G.lats[j] - edgeLat(G.lons[i]) };
+  const side = { g: [], p: [] }, fan = (poly, out) => { for (let k = 1; k + 1 < poly.length; k++) out.push(...poly[0], ...poly[k], ...poly[k + 1]); };
+  const clip = tri => { const pos = [], neg = [];
+    for (let k = 0; k < 3; k++) { const a = tri[k], b = tri[(k + 1) % 3]; (a.s >= 0 ? pos : neg).push(a.p);
+      if ((a.s >= 0) !== (b.s >= 0)) { const t = a.s / (a.s - b.s), q = a.p.map((v, m) => v + t * (b.p[m] - v)); pos.push(q); neg.push(q); } }
+    if (pos.length >= 3) fan(pos, side.g); if (neg.length >= 3) fan(neg, side.p); };
+  for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+    const a = node(i, j), b = node(i + 1, j), c = node(i, j + 1), d = node(i + 1, j + 1);
+    if (a && b && c) clip([a, b, c]); if (b && d && c) clip([b, d, c]); }
+  for (const [arr, mat] of [[side.g, M.gorda], [side.p, M.pioneer]]) { const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3)); g.computeVertexNormals(); struct.add(new THREE.Mesh(g, mat)); }
+  M.contour = lineMat(css('--muted'), 0.5);
+  for (const c of st.contours) struct.add(polyline(c, M.contour));
+  // Gorda / Pioneer edge on the interface (tube) where the interface model has a depth
+  M.edge = lineMat(css('--edge'), 0.8);                                   // Gorda / Pioneer edge on the interface, east of the coast only
+  struct.add(polyline(st.edge3d.filter(p => p[2] != null && p[0] > -124.4), M.edge));
+  // Mendocino transform: trace + faint vertical curtain 0-25 km; extension under land dashed (at 20 -> 27 -> 30 km)
+  M.mfz = lineMat(css('--mfz'), 0.95); struct.add(polyline(st.mfz, M.mfz, () => 0));
+  const cpos = [], mfzc = st.mfz.filter(([lo]) => lo >= -125.6); mfzc.forEach(([lo, la], i) => { if (i) { const [a, b] = mfzc[i - 1];
+    cpos.push(X(a), Y(b), 0, X(lo), Y(la), 0, X(lo), Y(la), -25, X(a), Y(b), 0, X(lo), Y(la), -25, X(a), Y(b), -25); } });
+  const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.Float32BufferAttribute(cpos, 3));
+  M.curtain = new THREE.MeshBasicMaterial({ color: css('--mfz'), transparent: true, opacity: 0.05, side: THREE.DoubleSide, depthWrite: false });
+  struct.add(new THREE.Mesh(cg, M.curtain));
+  const n = st.mfz.length, ext = [[...st.edge[n - 1], 20], [...st.lfe_centroid], [...st.edge[st.edge.length - 1], 30]];
+  M.ext = new THREE.LineDashedMaterial({ color: css('--mfz'), dashSize: 4, gapSize: 3, transparent: true, opacity: 0.9 });
+  const el = polyline(ext, M.ext); el.computeLineDistances(); struct.add(el);
+  // LFE fault plane
+  const q = st.lfe_plane.map(p => new THREE.Vector3(X(p[0]), Y(p[1]), -p[2])); const pg = new THREE.BufferGeometry().setFromPoints([q[0], q[1], q[2], q[0], q[2], q[3]]);
+  M.plane = new THREE.MeshBasicMaterial({ color: 0xe3b505, transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false }); struct.add(new THREE.Mesh(pg, M.plane));
+  // coast, faint land, faults (sea level)
+  M.coast = lineMat(css('--coast'), 1); world.add(polyline(COAST, M.coast, () => 0));
+  const sh = new THREE.Shape(COAST.map(([lo, la]) => new THREE.Vector2(X(lo), Y(la))).concat([new THREE.Vector2(X(-122.9), Y(41.29)), new THREE.Vector2(X(-122.9), Y(39.6))]));
+  M.land = new THREE.MeshBasicMaterial({ color: css('--ink'), transparent: true, opacity: 0.03, depthWrite: false, side: THREE.DoubleSide }); world.add(new THREE.Mesh(new THREE.ShapeGeometry(sh), M.land));
+  // major fault zones (assumed geometry): faint fill, top edge, dashed base, end edges, dip lines every ~10 km
+  M.fssF = new THREE.MeshBasicMaterial({ color: css('--fss'), transparent: true, opacity: 0.07, side: THREE.DoubleSide, depthWrite: false });
+  M.fthF = new THREE.MeshBasicMaterial({ color: css('--fth'), transparent: true, opacity: 0.10, side: THREE.DoubleSide, depthWrite: false });
+  M.fssL = lineMat(css('--fss'), 0.9); M.fthL = lineMat(css('--fth'), 0.9); M.fssD = lineMat(css('--fss'), 0.25); M.fthD = lineMat(css('--fth'), 0.25);
+  M.fssB = new THREE.LineDashedMaterial({ color: css('--fss'), dashSize: 3, gapSize: 2, transparent: true, opacity: 0.7 });
+  M.fthB = new THREE.LineDashedMaterial({ color: css('--fth'), dashSize: 3, gapSize: 2, transparent: true, opacity: 0.7 });
+  for (const z of st.fault_zones) {
+    const th = z.kind === 1, T = z.top.map(([lo, la]) => [lo, la, 0]), B = z.bot, fill = [];
+    for (let i = 1; i < T.length; i++) { const a = [X(T[i - 1][0]), Y(T[i - 1][1]), 0], b = [X(T[i][0]), Y(T[i][1]), 0], c = [X(B[i][0]), Y(B[i][1]), -B[i][2]], d = [X(B[i - 1][0]), Y(B[i - 1][1]), -B[i - 1][2]];
+      fill.push(...a, ...b, ...c, ...a, ...c, ...d); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(fill, 3)); fsFill.add(new THREE.Mesh(g, th ? M.fthF : M.fssF));
+    fsLines.add(polyline(T, th ? M.fthL : M.fssL));
+    for (const k of [0, T.length - 1]) fsLines.add(polyline([T[k], B[k]], th ? M.fthL : M.fssL));
+    for (let k = 2; k < T.length - 1; k += 2) fsLines.add(polyline([T[k], B[k]], th ? M.fthD : M.fssD));
+    const base = polyline(B, th ? M.fthB : M.fssB); base.computeLineDistances(); (th ? fsBaseTh : fsBaseSS).add(base); }
+}
+const VPST = [[0, [178, 24, 43]], [0.3, [239, 138, 98]], [0.5, [240, 240, 240]], [0.7, [103, 169, 207]], [1, [33, 102, 172]]];
+function buildVp(key) {
+  if (vpMesh) { world.remove(vpMesh); vpMesh.geometry.dispose(); vpMesh = null; } if (!key) return;
+  const cells = D.structure.vp[key], [dx, dy] = D.structure.vp_step, z = -(+key), vs = cells.map(c => c[2]).sort((a, b) => a - b);
+  const lo = vs[Math.floor(.05 * vs.length)], hi = vs[Math.floor(.95 * vs.length)], pos = [], col = [];
+  for (const [ln, la, v] of cells) { const u = Math.max(0, Math.min(1, (v - lo) / (hi - lo))); let i = 0; while (i < VPST.length - 2 && u > VPST[i + 1][0]) i++;
+    const [a, ca] = VPST[i], [b, cb] = VPST[i + 1], f = (u - a) / (b - a), rgb = ca.map((x, k) => (x + f * (cb[k] - x)) / 255);
+    const x0 = X(ln - dx / 2), x1 = X(ln + dx / 2), y0 = Y(la - dy / 2), y1 = Y(la + dy / 2);
+    pos.push(x0, y0, z, x1, y0, z, x1, y1, z, x0, y0, z, x1, y1, z, x0, y1, z); for (let k = 0; k < 6; k++) col.push(...rgb); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  vpMesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false })); world.add(vpMesh);
+  D.vpNote = `Vp ${(+key).toFixed(0)} km: ${lo.toFixed(1)}–${hi.toFixed(1)} km/s`;
+}
+
+// ------------------------------------------------------------------ mainshock stems (3-D) and stars (overlay)
+const stems = [];
+function buildStems() { M.stem = lineMat(css('--ink'), 0.5);
+  for (const q of D.quakes) { const l = polyline([[q[2], q[1], q[3]], [q[2], q[1], 0]], M.stem); l.visible = false; world.add(l); stems.push([q, l]); } }
+
+// ------------------------------------------------------------------ build all
+function build() {
+  const dc = depthColors(), grey = C3(css('--grey'));
+  pointLayer('cat', D.catalog, r => ({ t: r[0], lat: r[1], lon: r[2], z: r[3], mag: r[4], size: Math.max(2.5, Math.min(10, 2.5 + 1.2 * (r[4] - 1.5))), color: grey }), 0, 0, 0.5);
+  const reps = D.repeaters.filter(r => r[6] === 1), firsts = D.repeaters.filter(r => r[6] === 0);
+  pointLayer('first', firsts, r => ({ t: r[0], lat: r[1], lon: r[2], z: r[3], size: 3, color: dc[dclass(r[3])] }), 0, 0, 0.9);
+  pointLayer('rep', reps, r => ({ t: r[0], lat: r[1], lon: r[2], z: r[3], size: 6, color: dc[dclass(r[3])] }), 0, 1, 1.0);
+  pointLayer('halo', reps, r => ({ t: r[0], lat: r[1], lon: r[2], z: r[3], size: 12, color: dc[dclass(r[3])] }), 3, 2, 1.0);
+  pointLayer('quiet', D.families, f => ({ t: f[6], lat: f[1], lon: f[2], z: f[3], size: 5, color: dc[dclass(f[3])] }), 1, 2, 0.6);
+  pointLayer('lfe', D.lfe, r => ({ t: 0, lat: r[1], lon: r[2], z: r[3], size: 7, color: C3(css('--lfe')) }), 1, 3, 1.0);
+  const ffm = []; for (const q of D.quakes) { const ff = D.ffm[q[5]]; if (!ff) continue; const mx = Math.max(...ff.map(v => v[2])); for (const v of ff) ffm.push([q[0], v[0], v[1], v[3], v[2] / mx]); }
+  pointLayer('ffm', ffm, r => ({ t: r[0], lat: r[1], lon: r[2], z: r[3], mag: r[4], size: 7, color: C3(css('--ffm')) }), 2, 4, 1.0);
+  buildStructure(); buildStems();
+  layers.quiet.obj.visible = false; layers.lfe.obj.visible = false;   // LFEs are drawn on the overlay with their live activity
+}
+
+// ------------------------------------------------------------------ cameras / views
+const TARGET = new THREE.Vector3(0, 0, -15 * S.vex);
+function setControls(c, rotate) { if (controls) controls.dispose(); controls = new THREE.OrbitControls(c, $('gl')); controls.enableDamping = true; controls.dampingFactor = 0.08;
+  controls.enableRotate = rotate; controls.minDistance = 60; controls.maxDistance = 900; controls.maxPolarAngle = THREE.MathUtils.degToRad(88);
+  controls.screenSpacePanning = true; controls.addEventListener('change', requestDraw); }
+function view3d(whole) { cam = persp; const tgt = whole ? new THREE.Vector3(X(-125.25), Y(40.5), -20 * S.vex) : new THREE.Vector3(0, 0, -15 * S.vex);
+  const narrow = $('gl').clientWidth < 700; persp.fov = narrow ? 45 : 35; persp.updateProjectionMatrix(); if (narrow && !whole) tgt.y -= 20;
+  const b = THREE.MathUtils.degToRad(200), e = THREE.MathUtils.degToRad(narrow ? 38 : 28), d = whole ? 560 : narrow ? 420 : 270;
+  persp.position.set(tgt.x + d * Math.cos(e) * Math.sin(b), tgt.y + d * Math.cos(e) * Math.cos(b), tgt.z + d * Math.sin(e)); persp.lookAt(tgt);
+  setControls(persp, true); controls.target.copy(tgt); controls.update(); }
+function viewMap() { cam = ortho; ortho.up.set(0, 1, 0); ortho.position.set(X(-124.7), Y(40.4), 2000); ortho.lookAt(X(-124.7), Y(40.4), 0);
+  fitOrtho(X(-125.85), X(-123.55), Y(39.8), Y(41.0)); setControls(ortho, false); controls.target.set(X(-124.7), Y(40.4), 0); controls.update(); }
+function viewSection() { cam = ortho; ortho.up.set(0, 0, 1); ortho.position.set(X(-125.25), -2000, -25 * S.vex); ortho.lookAt(X(-125.25), 0, -25 * S.vex);
+  fitOrtho(X(-127.5), X(-123.0), -55 * S.vex, 5 * S.vex); setControls(ortho, false); controls.target.set(X(-125.25), 0, -25 * S.vex); controls.update(); }
+function fitOrtho(a, b, c, d) { const w = $('gl').clientWidth, h = $('gl').clientHeight, cx = (a + b) / 2, cy = (c + d) / 2;
+  let hw = (b - a) / 2 * 1.08, hh = (d - c) / 2 * 1.08; if (hw / hh > w / h) hh = hw * h / w; else hw = hh * w / h;
+  ortho.left = -hw; ortho.right = hw; ortho.top = hh; ortho.bottom = -hh; ortho.zoom = 1; ortho.updateProjectionMatrix(); ortho.userData.c = [cx, cy]; }
+function setView(v) { S.view = v; faultVis(); if (M.gorda) { const op = v === 'map' ? 0.06 : 0.22; M.gorda.opacity = op; M.pioneer.opacity = op; } for (const [id, k] of [['v3d', '3d'], ['vmap', 'map'], ['vsec', 'sec']]) $(id).setAttribute('aria-pressed', v === k);
+  if (v === '3d') view3d(false); else if (v === 'map') viewMap(); else viewSection(); requestDraw(); }
+
+// ------------------------------------------------------------------ per-frame
+function resize() { const el = $('gl'), w = el.clientWidth, h = el.clientHeight; renderer.setSize(w, h, false); persp.aspect = w / h; persp.updateProjectionMatrix();
+  const pr = Math.min(2, window.devicePixelRatio || 1); ov.width = w * pr; ov.height = h * pr; octx.setTransform(pr, 0, 0, pr, 0, 0);
+  if (S.view !== '3d') setView(S.view); drawTL(); requestDraw(); }
+function uniforms() { for (const k in layers) { const u = layers[k].mat.uniforms; u.uT.value = S.t; u.uWin.value = S.win === 'all' ? 100 : S.win; u.uMmin.value = S.mmin; } }
+const proj = (lon, lat, z) => { const v = new THREE.Vector3(X(lon), Y(lat), -z * S.vex).project(cam); const el = $('gl');
+  return [(v.x + 1) / 2 * el.clientWidth, (1 - v.y) / 2 * el.clientHeight, v.z]; };
+function star(c, x, y, r) { c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; c.lineTo(x + rr * Math.cos(a), y + rr * Math.sin(a)); } c.closePath(); }
+const un = $('un'), uctx = un.getContext('2d');
+function drawUnder() {   // fault traces on a 2-D canvas behind the WebGL scene (wide, never cover earthquakes)
+  const el = $('gl'), w = el.clientWidth, h = el.clientHeight, pr = Math.min(2, window.devicePixelRatio || 1);
+  if (un.width !== Math.round(w * pr)) { un.width = w * pr; un.height = h * pr; } uctx.setTransform(pr, 0, 0, pr, 0, 0); uctx.clearRect(0, 0, w, h);
+  if (!FLT.traces || !D.structure) return; const map = S.view === 'map', col = [css('--fss'), css('--fth'), css('--fno'), css('--muted')];
+  uctx.lineJoin = 'round'; uctx.lineCap = 'round';
+  for (const [k, zi, pts] of D.structure.fault_traces) { const major = zi >= 0;
+    uctx.strokeStyle = col[k]; uctx.globalAlpha = major ? 0.85 : 0.55; uctx.lineWidth = major ? (map ? 2 : 1.6) : (map ? 1.2 : 1);
+    uctx.beginPath(); let ok = false;
+    pts.forEach(([lo, la], i) => { const [x, y, zc] = proj(lo, la, 0); if (zc > 1) return; i && ok ? uctx.lineTo(x, y) : uctx.moveTo(x, y); ok = true; }); uctx.stroke(); }
+  uctx.globalAlpha = 1;
+  // thrust teeth on the hanging-wall (dip) side, every 40 px along the merged centrelines (Map and 3D)
+  if (S.view !== 'sec') for (const z of D.structure.fault_zones) { if (z.kind !== 1) continue; uctx.fillStyle = css('--fth');
+    const P = z.top.map(([lo, la]) => proj(lo, la, 0)), Q = z.top.map(([lo, la]) => proj(lo + 0.02, la + 0.02, 0));   // NE offset gives the dip side on screen
+    let acc = 20; for (let i = 1; i < P.length; i++) { const [x0, y0] = P[i - 1], [x1, y1] = P[i], L = Math.hypot(x1 - x0, y1 - y0); if (!L) continue;
+      const ux = (x1 - x0) / L, uy = (y1 - y0) / L; let nx = -uy, ny = ux; const [qx, qy] = Q[i]; if ((qx - x1) * nx + (qy - y1) * ny < 0) { nx = -nx; ny = -ny; }
+      for (let d = acc; d < L; d += 40) { const cx = x0 + ux * d, cy = y0 + uy * d; uctx.beginPath(); uctx.moveTo(cx - ux * 3, cy - uy * 3);
+        uctx.lineTo(cx + nx * 5, cy + ny * 5); uctx.lineTo(cx + ux * 3, cy + uy * 3); uctx.closePath(); uctx.fill(); }
+      acc = (acc - L) % 40; if (acc < 0) acc += 40; } }
+}
+function scaleBar() {   // horizontal scale: exact in Map/Section (orthographic); in 3D measured at the camera target ("at view centre")
+  if (!controls) return; const el = $('gl'), w = el.clientWidth, h = el.clientHeight;
+  const t = controls.target, a = t.clone().project(cam), b = t.clone().add(new THREE.Vector3(10, 0, 0)).project(cam);
+  const pxPerKm = Math.hypot((b.x - a.x) * w / 2, (b.y - a.y) * h / 2) / 10; if (!(pxPerKm > 0)) return;
+  const nice = [1, 2, 5, 10, 20, 25, 50, 100, 200]; let L = nice[0]; for (const n of nice) if (n * pxPerKm <= 150) L = n;
+  const len = L * pxPerKm, x1 = w - 18, x0 = x1 - len, y = h - 46;
+  const note = S.view === '3d' ? ' (at view centre)' : S.view === 'sec' ? ` · depth ×${S.vex}` : '';
+  octx.font = '11px ' + css('--f-mono'); const label = `${L} km${note}`, tw = octx.measureText(label).width;
+  octx.fillStyle = css('--bg'); octx.globalAlpha = 0.75; octx.fillRect(Math.min(x0, x1 - tw) - 6, y - 16, Math.max(len, tw) + 12, 26); octx.globalAlpha = 1;
+  octx.strokeStyle = css('--ink'); octx.lineWidth = 1.5; octx.beginPath(); octx.moveTo(x0, y - 4); octx.lineTo(x0, y + 4); octx.moveTo(x0, y); octx.lineTo(x1, y);
+  octx.moveTo(x1, y - 4); octx.lineTo(x1, y + 4); octx.moveTo((x0 + x1) / 2, y - 2.5); octx.lineTo((x0 + x1) / 2, y + 2.5); octx.stroke();
+  octx.fillStyle = css('--ink'); octx.textAlign = 'right'; octx.fillText(label, x1, y - 7); octx.textAlign = 'left';
+}
+function faultLabels() {
+  if (!FLT.traces || !D.structure || S.view === 'sec') return; octx.font = '600 11px ' + css('--f-head');
+  for (const z of D.structure.fault_zones) { const P = z.top.map(([lo, la]) => proj(lo, la, 0)); let L = 0; for (let i = 1; i < P.length; i++) L += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]);
+    if (L < 60) continue; const [x, y, zc] = P[Math.floor(P.length / 2)]; if (zc > 1) continue;
+    octx.lineWidth = 3; octx.strokeStyle = css('--bg'); octx.strokeText(z.name, x + 6, y - 6); octx.fillStyle = css(z.kind === 1 ? '--fth' : '--fss'); octx.fillText(z.name, x + 6, y - 6); }
+}
+let hover = null;
+function lfeActivity(k) {   // LFE count of family k in the S.lfeWin days ending at S.t; null outside the catalog (2009-01 .. 2026-06)
+  const L = D.lfe_daily, i = Math.floor((S.t - L.start_yr) * 365.25 + 1e-9); if (i < 0 || i >= L.ndays) return null;
+  let n = 0; for (let d = Math.max(0, i - S.lfeWin + 1); d <= i; d++) n += D.lfeC[k][d]; return n;
+}
+function diamond(c, x, y, r) { c.beginPath(); c.moveTo(x, y - r); c.lineTo(x + r, y); c.lineTo(x, y + r); c.lineTo(x - r, y); c.closePath(); }
+function overlay() {
+  const el = $('gl'), w = el.clientWidth, h = el.clientHeight; octx.clearRect(0, 0, w, h);
+  if (S.lfeOn && D.lfe_daily) { const L = D.lfe_daily, col = css('--lfe');
+    L.fam.forEach((f, k) => { const loc = D.lfeById[f]; if (!loc) return; const [x, y, zc] = proj(loc[2], loc[1], loc[3]); if (zc > 1) return;
+      const n = lfeActivity(k), norm = Math.max(0.05, L.mean[k] * S.lfeWin);
+      if (n === null) { diamond(octx, x, y, 3); octx.globalAlpha = 0.3; octx.strokeStyle = css('--muted'); octx.lineWidth = 1; octx.stroke(); octx.globalAlpha = 1; return; }
+      if (n === 0) { diamond(octx, x, y, 3.5); octx.globalAlpha = 0.55; octx.strokeStyle = col; octx.lineWidth = 1.2; octx.stroke(); octx.globalAlpha = 1; return; }
+      const r = 3.5 + 4 * Math.sqrt(Math.min(4, n / norm)); diamond(octx, x, y, r); octx.fillStyle = col; octx.fill(); octx.strokeStyle = css('--ink'); octx.lineWidth = 0.6; octx.stroke(); }); }
+  const wy = S.win === 'all' ? 100 : S.win;
+  for (const [q, l] of stems) { const on = q[0] <= S.t, inw = on && q[0] >= S.t - wy; l.visible = inw && S.view !== 'map'; if (!on) continue;
+    const [x, y, zc] = proj(q[2], q[1], q[3]); if (zc > 1) continue; const recent = inw, r = inw ? 5.5 + 4.5 * (q[4] - 5.0) : 4.5;
+    octx.globalAlpha = inw ? 1 : 0.35; star(octx, x, y, r); octx.fillStyle = inw ? css('--ink') : 'transparent'; octx.fill(); octx.strokeStyle = css('--ink'); octx.lineWidth = 1.2; octx.stroke(); octx.globalAlpha = 1;
+    if (recent && q[4] >= 6) { octx.font = '600 11px ' + css('--f-head'); octx.fillStyle = css('--ink'); octx.lineWidth = 3; octx.strokeStyle = css('--bg');
+      octx.strokeText(q[6], x + r + 3, y - r); octx.fillText(q[6], x + r + 3, y - r); } }
+  if (hover) { const [x, y] = proj(hover.lon, hover.lat, hover.z), [xs, ys] = proj(hover.lon, hover.lat, 0);
+    octx.strokeStyle = css('--ink'); octx.setLineDash([3, 3]); octx.lineWidth = 1; octx.beginPath(); octx.moveTo(x, y); octx.lineTo(xs, ys); octx.stroke(); octx.setLineDash([]);
+    octx.beginPath(); octx.arc(x, y, 7, 0, 7); octx.stroke(); }
+  // labels (plates on)
+  const L = $('labels'); L.innerHTML = '';
+  if (!layers.lfe || !struct.visible || S.view === 'sec') return;
+  const narrow = w < 700, defs = [[-124.0, 40.78, 22, 'Gorda slab', '--gorda'], [-123.75, 39.92, 32, 'Pioneer Fragment', '--pioneer'],
+    [-123.6, 40.95, 0, 'North American plate', '--muted'], [-126.4, 40.45, 0, 'Mendocino transform', '--mfz']].slice(0, narrow ? 2 : 4);
+  for (const [lo, la, z, t, c] of defs) { const [x, y, zc] = proj(lo, la, z); if (zc > 1 || x < 0 || x > w - 60 || y < 70 || y > h - 10) continue;
+    L.insertAdjacentHTML('beforeend', `<div class="label" style="left:${x}px;top:${y}px;color:var(${c})">${t}</div>`); }
+}
+let pending = false, selStamp = '';
+function renderSelLazy() { const k = S.t.toFixed(4) + S.win; if (k !== selStamp) { selStamp = k; renderSel(); } }   // repeat counts follow the window
+function requestDraw() { if (!pending) { pending = true; requestAnimationFrame(frame); } }
+function frame(ts) { pending = false; if (controls) controls.update(); uniforms(); world.scale.z = S.vex; drawUnder(); renderer.render(scene, cam); overlay(); faultLabels(); drawSel(); scaleBar(); readout(); if (SEL.size) renderSelLazy();
+  if (S.playing) { tick(ts); requestAnimationFrame(frame); pending = true; } }
+let lastTs = 0;
+function tick(ts) { const dt = lastTs ? Math.min(0.1, (ts - lastTs) / 1000) : 0; lastTs = ts; S.t += dt * S.speed / 365.25;
+  if (S.t >= T1) { S.t = T1; setPlay(false); } drawTL(); }
+function setPlay(on) { S.playing = on; $('play').setAttribute('aria-pressed', on); $('play').textContent = on ? '❚❚ Pause' : '▶ Play';
+  if (on) { if (S.t >= T1 - 0.01) S.t = T0 + (S.win === 'all' ? 0.5 : S.win); lastTs = 0; requestDraw(); } }
+
+function inWin(t) { const w = S.win === 'all' ? 100 : S.win; return t <= S.t && t >= S.t - w; }
+function readout() {
+  $('date').textContent = (S.win === 'all' ? '2008 → ' : fmt(Math.max(T0, S.t - S.win)) + ' → ') + fmt(S.t);
+  let n = 0, nr = 0; const fam = {}; for (const e of D.catalog) if (inWin(e[0]) && e[4] >= S.mmin) n++;
+  for (const r of D.repeaters) if (r[6] === 1 && inWin(r[0])) { nr++; fam[r[5]] = (fam[r[5]] || 0) + r[7]; }
+  const v = Object.values(fam).sort((a, b) => a - b), med = v.length ? v[Math.floor(v.length / 2)] : 0;
+  let lf = ''; if (D.lfe_daily) { let a = 0, b = 0, ok = true; D.lfe_daily.fam.forEach((f, k) => { const x = lfeActivity(k); if (x === null) ok = false; else a += x; b += D.lfe_daily.mean[k] * S.lfeWin; });
+    lf = ok ? ` · LFEs last ${S.lfeWin} d: ${a} (normal ≈ ${b.toFixed(0)})` : ' · no LFE catalog at this date'; }
+  $('live').textContent = `${n.toLocaleString()} quakes · ${nr} repeats in ${v.length} families · median ${med.toFixed(0)} mm slip per active family` + lf + (vpMesh ? ' · ' + D.vpNote : '');
+}
+
+// ------------------------------------------------------------------ hover
+function pick(px, py) {
+  let best = null, bd = 9;
+  const test = (lon, lat, z, info, ref) => { const [x, y, zc] = proj(lon, lat, z); if (zc > 1) return; const d = Math.hypot(x - px, y - py); if (d < bd) { bd = d; best = { lon, lat, z, info, ref }; } };
+  if (layers.rep.obj.visible) for (const r of D.repeaters) if (r[6] === 1 && inWin(r[0])) test(...posOf(r), () => repHtml(r), { k: 'F', id: r[5], ev: r[10] });
+  if (layers.first.obj.visible) for (const r of D.repeaters) if (r[6] === 0 && inWin(r[0])) test(...posOf(r), () => repHtml(r), { k: 'F', id: r[5], ev: r[10] });
+  if (S.lfeOn) D.lfe_daily.fam.forEach((f, k) => { const r = D.lfeById[f]; if (!r) return; test(r[2], r[1], r[3], () => { const n = lfeActivity(k);
+    return `LFE family ${f} · ${r[3].toFixed(1)} km<br>` + (n === null ? 'outside the LFE catalog (2009-01 to 2026-06)' :
+      `${n} LFEs in the last ${S.lfeWin} d<br>normal ≈ ${(D.lfe_daily.mean[k] * S.lfeWin).toFixed(1)} (2012–2024 mean)`); }, { k: 'L', id: f }); });
+  for (const q of D.quakes) if (q[0] <= S.t) test(q[2], q[1], q[3], () => `<b>${q[6]}</b><br>${q[3].toFixed(1)} km · ${q[5]}`, { k: 'E', id: q[5] });
+  if (!best && layers.cat.obj.visible) for (const e of D.catalog) if (inWin(e[0]) && e[4] >= S.mmin) test(e[2], e[1], e[3],
+    () => `earthquake ${e[5]}<br>${fmt(e[0])} · M${e[4].toFixed(1)} · ${e[3].toFixed(1)} km` + (D.famOfCat.has(e[5]) ? `<br>in repeater family F${D.famOfCat.get(e[5])}` : ''), catRef(e));
+  return best;
+}
+function posOf(r) { if (S.famCentre) { const f = D.famById[r[5]]; if (f) return [f[2], f[1], f[3]]; } return [r[2], r[1], r[3]]; }
+function catRef(e) { return D.famOfCat.has(e[5]) ? { k: 'F', id: D.famOfCat.get(e[5]) } : { k: 'E', id: e[5] }; }
+function repHtml(r) { const f = D.famById[r[5]]; return `${r[6] ? 'repeat' : 'first event'} ${fmt(r[0])} · event nc${r[10]}<br>M${r[4].toFixed(2)} · ${r[3].toFixed(1)} km` +
+  (S.famCentre ? `<br>catalog location ${r[1].toFixed(3)} N ${r[2].toFixed(3)} E (drawn at family centre)` : '') +
+  (r[6] ? `<br>slip ≈ ${r[7].toFixed(0)} mm (NJ)` : '') + `<br><b>family F${r[5]}</b> · ${UNITS[r[8]]}` + (f ? `<br>${f[5]} events, ${fmt(f[6]).slice(0, 7)} → ${fmt(f[7]).slice(0, 7)}` : ''); }
+// ------------------------------------------------------------------ selection (click a point, or drag a box in 'Select area' mode)
+const SEL = new Map(); let selMode = false, rect = null, boxed = 0;
+function flash(msg) { const h = $('selhint'); h.textContent = msg; h.hidden = false; clearTimeout(flash.t); flash.t = setTimeout(() => { h.hidden = !selMode;
+  h.textContent = 'Drag a box around a cluster · click a point to add or remove it · Esc to finish'; }, 2500); }
+function selKey(ref) { return ref.k + ':' + ref.id; }
+function toggleSel(ref, forceOn) { const k = selKey(ref); if (SEL.has(k) && !forceOn) SEL.delete(k); else SEL.set(k, ref); renderSel(); requestDraw(); }
+function famText(id) { const f = D.famById[id]; if (!f) return `F${id}`; const nw = D.repeaters.filter(r => r[5] === id && r[6] === 1 && inWin(r[0])).length;
+  const evs = D.repeaters.filter(r => r[5] === id && inWin(r[0])).map(r => `nc${r[10]} ${fmt(r[0])} M${r[4].toFixed(2)} ${r[3].toFixed(1)} km${r[6] ? '' : ' (first)'}`);
+  return `F${id} · ${UNITS[f[4]]} · family centre ${f[1].toFixed(3)} N ${f[2].toFixed(3)} E ${f[3].toFixed(1)} km · ${f[5]} events ${fmt(f[6]).slice(0, 7)} → ${fmt(f[7]).slice(0, 7)} · ${nw} repeats in window` +
+    (evs.length ? ` · events in window: ${evs.join('; ')}` : ' · no events in the current window'); }
+function evText(id) { const q = D.quakes.find(v => v[5] === id); if (q) return `${id} · ${q[6]} · ${q[1].toFixed(3)} N ${q[2].toFixed(3)} E ${q[3].toFixed(1)} km`;
+  const e = D.catById.get(id); return e ? `${id} · ${fmt(e[0])} M${e[4].toFixed(1)} · ${e[1].toFixed(3)} N ${e[2].toFixed(3)} E ${e[3].toFixed(1)} km` : id; }
+function selGroups() { const g = { F: [], E: [], L: [] }; for (const r of SEL.values()) g[r.k].push(r.id); return g; }
+function selText() { const g = selGroups(), win = $('date').textContent;
+  return [`MTJ Slip Atlas selection · window ${win} · view ${S.view}`,
+    `Repeater families (${g.F.length}):`, ...g.F.map(id => '  ' + famText(id)),
+    `Earthquakes not in families (${g.E.length}):`, ...g.E.map(id => '  ' + evText(id)),
+    `LFE families (${g.L.length}): ${g.L.join(', ')}`].join('\n'); }
+function renderSel() { const p = $('selp'); if (!SEL.size) { p.hidden = true; return; } const g = selGroups(); p.hidden = false;
+  const item = (k, id, txt) => `<div class="it"><span>${txt}</span><button data-un="${k}:${id}" title="Remove">✕</button></div>`;
+  p.innerHTML = `<div class="hd"><span>Selected ${SEL.size}</span><span><button id="selcopy">Copy list</button> <button id="selclear">Clear</button></span></div>` +
+    (g.F.length ? `<h4>Repeater families</h4>` + g.F.map(id => item('F', id, famText(id))).join('') : '') +
+    (g.E.length ? `<h4>Earthquakes not in families</h4>` + g.E.slice(0, 200).map(id => item('E', id, evText(id))).join('') + (g.E.length > 200 ? `<div>… ${g.E.length - 200} more (in the copied list)</div>` : '') : '') +
+    (g.L.length ? `<h4>LFE families</h4>` + g.L.map(id => item('L', id, 'LFE family ' + id)).join('') : '');
+  $('selclear').onclick = () => { SEL.clear(); renderSel(); requestDraw(); };
+  $('selcopy').onclick = () => { const t = selText(), b = $('selcopy');
+    const done = () => { b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy list', 1500); };
+    const fallback = () => { const ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'width:100%;height:120px;font:11px var(--f-mono)'; p.appendChild(ta); ta.select(); b.textContent = 'Select all, then copy'; };
+    try { navigator.clipboard.writeText(t).then(done, fallback); } catch (e) { fallback(); } };
+  for (const x of p.querySelectorAll('[data-un]')) x.onclick = () => { SEL.delete(x.dataset.un.replace(/^(\w):/, '$1:')); renderSel(); requestDraw(); };
+}
+function selPos(r) { if (r.k === 'F') { const f = D.famById[r.id]; return f ? [f[2], f[1], f[3], 'F' + r.id] : null; }
+  if (r.k === 'L') { const l = D.lfeById[r.id]; return l ? [l[2], l[1], l[3], 'LFE ' + r.id] : null; }
+  const q = D.quakes.find(v => v[5] === r.id); if (q) return [q[2], q[1], q[3], q[5]]; const e = D.catById.get(r.id); return e ? [e[2], e[1], e[3], r.id] : null; }
+function drawSel() {
+  octx.font = '600 11px ' + css('--f-mono'); let nE = 0; for (const r of SEL.values()) if (r.k === 'E') nE++;
+  for (const r of SEL.values()) { if (r.k === 'F') { drawFamSel(r); continue; } const p = selPos(r); if (!p) continue; const [x, y, zc] = proj(p[0], p[1], p[2]); if (zc > 1) continue;
+    const big = r.k !== 'E' || nE <= 15 || D.quakes.some(q => q[5] === r.id);   // label families, LFEs, mainshocks; earthquakes only when few
+    octx.strokeStyle = css('--accent'); octx.lineWidth = big ? 2 : 1; octx.beginPath(); octx.arc(x, y, big ? 8 : 5, 0, 7); octx.stroke();
+    if (big) { octx.lineWidth = 3; octx.strokeStyle = css('--bg'); octx.strokeText(p[3], x + 10, y + 4); octx.fillStyle = css('--accent'); octx.fillText(p[3], x + 10, y + 4); } }
+  if (rect) { octx.strokeStyle = css('--accent'); octx.setLineDash([4, 3]); octx.lineWidth = 1.5; octx.strokeRect(rect[0], rect[1], rect[2] - rect[0], rect[3] - rect[1]); octx.setLineDash([]);
+    octx.fillStyle = css('--accent'); octx.globalAlpha = 0.08; octx.fillRect(rect[0], rect[1], rect[2] - rect[0], rect[3] - rect[1]); octx.globalAlpha = 1; }
+}
+function drawFamSel(ref) {
+  const evs = D.repeaters.filter(r => r[5] === ref.id && inWin(r[0])); let lab = null; octx.strokeStyle = css('--accent');
+  for (const r of evs) { const [x, y, zc] = proj(...posOf(r)); if (zc > 1) continue; octx.lineWidth = 2; octx.beginPath(); octx.arc(x, y, 8, 0, 7); octx.stroke();
+    if (!lab || r[10] === ref.ev) lab = [x, y]; }
+  if (!evs.length) { const f = D.famById[ref.id]; if (!f) return; const [x, y, zc] = proj(f[2], f[1], f[3]); if (zc > 1) return;
+    octx.setLineDash([3, 3]); octx.lineWidth = 1.5; octx.beginPath(); octx.arc(x, y, 8, 0, 7); octx.stroke(); octx.setLineDash([]); lab = [x, y]; }
+  if (lab) { const t = 'F' + ref.id; octx.lineWidth = 3; octx.strokeStyle = css('--bg'); octx.strokeText(t, lab[0] + 11, lab[1] + 4); octx.fillStyle = css('--accent'); octx.fillText(t, lab[0] + 11, lab[1] + 4); }
+}
+function selectBox(x0, y0, x1, y1) {
+  const [a, b] = [Math.min(x0, x1), Math.max(x0, x1)], [c, d] = [Math.min(y0, y1), Math.max(y0, y1)];
+  const inside = (lon, lat, z) => { const [x, y, zc] = proj(lon, lat, z); return zc <= 1 && x >= a && x <= b && y >= c && y <= d; };
+  if (layers.rep.obj.visible || layers.first.obj.visible) for (const r of D.repeaters) if (inWin(r[0]) && (r[6] ? layers.rep.obj.visible : layers.first.obj.visible) && inside(...posOf(r))) SEL.set('F:' + r[5], { k: 'F', id: r[5] });
+  if (layers.cat.obj.visible) for (const e of D.catalog) if (inWin(e[0]) && e[4] >= S.mmin && inside(e[2], e[1], e[3])) { const ref = catRef(e); SEL.set(selKey(ref), ref); }
+  for (const q of D.quakes) if (q[0] <= S.t && inside(q[2], q[1], q[3])) SEL.set('E:' + q[5], { k: 'E', id: q[5] });
+  if (S.lfeOn) for (const l of D.lfe) if (inside(l[2], l[1], l[3])) SEL.set('L:' + l[0], { k: 'L', id: l[0] });
+  renderSel(); requestDraw();
+}
+function setSelMode(on) { selMode = on; $('vsel').setAttribute('aria-pressed', on); $('selhint').hidden = !on; if (controls) controls.enabled = !on; $('gl').style.cursor = on ? 'crosshair' : ''; }
+function bindHover() {
+  const el = $('gl'), tip = $('tip'); let down = null;
+  $('vsel').onclick = () => setSelMode(!selMode);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') setSelMode(false); });
+  let downPick = null, downXY = null;
+  el.addEventListener('pointerdown', e => { const r = el.getBoundingClientRect(); down = [e.clientX - r.left, e.clientY - r.top]; downXY = down.slice();
+    downPick = pick(down[0], down[1]) || hover;                              // what is under the cursor when the button goes down (before any camera motion)
+    if (selMode) { el.setPointerCapture(e.pointerId); rect = [...down, ...down]; } });
+  el.addEventListener('pointerup', e => { if (selMode && rect && (Math.abs(rect[2] - rect[0]) > 5 || Math.abs(rect[3] - rect[1]) > 5)) { selectBox(...rect); boxed = Date.now(); }
+    rect = null; down = null; requestDraw(); });
+  // click = select (browser decides click vs drag); falls back to the item the tooltip shows
+  el.addEventListener('click', e => { if (Date.now() - boxed < 300) return; const r = el.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+    if (downXY && Math.hypot(px - downXY[0], py - downXY[1]) > 6) return;     // that was a drag (rotate / pan), not a click
+    const b = downPick; if (b && b.ref) toggleSel(b.ref); else flash('Nothing selectable here. Hover until a tooltip appears, then click or press S.'); });
+  // keyboard: S (or Enter) selects / deselects the hovered item
+  document.addEventListener('keydown', e => { if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+    if ((e.key === 's' || e.key === 'S' || e.key === 'Enter') && hover && hover.ref) { e.preventDefault(); toggleSel(hover.ref); } });
+  el.addEventListener('pointermove', e => { if (selMode && rect && e.buttons) { const r = el.getBoundingClientRect(); rect[2] = e.clientX - r.left; rect[3] = e.clientY - r.top; requestDraw(); } });
+  el.addEventListener('pointermove', e => { if (e.buttons) return; const r = el.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+    const b = pick(px, py); hover = b; if (!b) { tip.hidden = true; requestDraw(); return; }
+    tip.innerHTML = b.info() + '<br><span style="color:var(--muted)">click or press S to select</span>'; tip.hidden = false; tip.style.left = Math.min(px + 14, r.width - tip.offsetWidth - 8) + 'px'; tip.style.top = Math.max(8, py - tip.offsetHeight - 10) + 'px'; requestDraw(); });
+  el.addEventListener('pointerleave', () => { tip.hidden = true; hover = null; requestDraw(); });
+}
+
+// ------------------------------------------------------------------ timeline (brushable window)
+const tl = $('tlc'), tctx = tl.getContext('2d'); let TW = 0, TH = 0, rows = null;
+const tx = y => 52 + (y - T0) / (T1 - T0) * (TW - 60), ty = x => T0 + (x - 52) / (TW - 60) * (T1 - T0);
+function monthly() {
+  const nm = Math.ceil((T1 - T0) * 12), cls = Array.from({ length: 4 }, () => new Float64Array(nm));
+  for (const r of D.repeaters) if (r[6] === 1 && r[9] === 1) { const i = Math.floor((r[0] - T0) * 12); if (i >= 0 && i < nm) cls[dclass(r[3])][i] += r[7]; }
+  return cls;
+}
+function drawTL() {
+  const pr = Math.min(2, window.devicePixelRatio || 1), r = tl.getBoundingClientRect(); TW = r.width; TH = r.height; tl.width = TW * pr; tl.height = TH * pr; tctx.setTransform(pr, 0, 0, pr, 0, 0);
+  const c = tctx; c.clearRect(0, 0, TW, TH); if (!D.repeaters) return; rows = rows || monthly();
+  const narrow = TW < 700, dc = ['--d1', '--d2', '--d3', '--d4'].map(css);
+  const stemH = narrow ? 18 : 26, rowH = narrow ? 18 : 20;
+  let rws = narrow ? [[[0, 1], '<17.5', dc[1]], [[2, 3], '>17.5', dc[3]]] :
+    [[[0], '< 10 km', dc[0]], [[1], '10–17.5 km', dc[1]], [[2], '17.5–25 km', dc[2]], [[3], '> 25 km', dc[3]]];
+  rws.push([null, narrow ? 'LFE' : 'LFEs', css('--lfe')]);
+  c.font = '10.5px ' + css('--f-mono'); c.textBaseline = 'middle';
+  // year grid
+  c.strokeStyle = css('--line'); c.fillStyle = css('--muted'); c.lineWidth = 1;
+  for (let y = 2008; y <= 2026; y++) { const x = tx(y); c.beginPath(); c.moveTo(x, stemH); c.lineTo(x, TH - 12); c.stroke(); if (!narrow || y % 2 === 0) c.fillText(String(y), x + 2, TH - 6); }
+  // mainshock stems scaled by M, five labelled
+  const key = { nc72182046: '2014', us20007z6r: '2016', nc73666231: '2021', nc73821036: '2022', nc75095651: '2024 M7' };
+  for (const q of D.quakes) { const x = tx(q[0]), hh = (q[4] - 4.8) / 2.2 * (stemH - 6); c.strokeStyle = css('--ink'); c.lineWidth = q[4] >= 6.5 ? 2 : 1;
+    c.beginPath(); c.moveTo(x, stemH); c.lineTo(x, stemH - hh); c.stroke(); if (key[q[5]] && !narrow) { c.fillStyle = css('--ink'); c.fillText(key[q[5]], x + 3, stemH - hh + 3); } }
+  // rows
+  const nm = rows[0].length, bw = Math.max(1, (TW - 60) / nm);
+  rws.forEach(([cl, lab, col], k) => { const y0 = stemH + 2 + k * rowH, y1 = y0 + rowH - 3;
+    c.fillStyle = css('--muted'); c.fillText(lab.replace(' km', ''), 2, (y0 + y1) / 2);
+    let vals; if (cl) { vals = new Float64Array(nm); for (const i of cl) rows[i].forEach((v, j) => vals[j] += v); }
+    else { vals = new Float64Array(nm); D.monthly.t.forEach((t, j) => { const i = Math.floor((t - T0) * 12 + 1e-6); if (i >= 0 && i < nm && D.monthly.lfe[j] != null) vals[i] = D.monthly.lfe[j]; }); }
+    const mx = Math.max(...vals) || 1; c.fillStyle = col; const lfe = !cl, top = lfe ? y1 - 10 : y0; c.globalAlpha = lfe ? 0.45 : 1;
+    for (let i = 0; i < nm; i++) if (vals[i] > 0) { const hgt = Math.max(1.5, vals[i] / mx * (y1 - top)); c.fillRect(tx(T0 + i / 12), y1 - hgt, bw, hgt); }
+    c.globalAlpha = 1; });
+  // brush
+  const a = S.win === 'all' ? T0 : Math.max(T0, S.t - S.win), xa = tx(a), xb = tx(S.t);
+  c.fillStyle = css('--accent'); c.globalAlpha = 0.14; c.fillRect(xa, 2, xb - xa, TH - 16); c.globalAlpha = 1;
+  c.fillStyle = css('--accent'); c.fillRect(xa - 1, 2, 2, TH - 16); c.fillRect(xb - 1, 2, 2, TH - 16);
+  c.fillRect(xa - 4, TH / 2 - 12, 8, 24); c.fillRect(xb - 4, TH / 2 - 12, 8, 24);
+}
+function bindTL() {
+  let drag = null;
+  tl.addEventListener('pointerdown', e => { const x = e.clientX - tl.getBoundingClientRect().left, a = S.win === 'all' ? T0 : S.t - S.win, xa = tx(a), xb = tx(S.t);
+    tl.setPointerCapture(e.pointerId); tl.style.cursor = 'grabbing';
+    if (Math.abs(x - xb) < 8) drag = { k: 'end' }; else if (Math.abs(x - xa) < 8 && S.win !== 'all') drag = { k: 'start' };
+    else if (x > xa && x < xb) drag = { k: 'move', off: S.t - ty(x) };
+    else { S.t = Math.min(T1, Math.max(T0, ty(x) + (S.win === 'all' ? 0 : S.win / 2))); drag = { k: 'move', off: S.t - ty(x) }; }
+    drawTL(); requestDraw(); });
+  tl.addEventListener('pointermove', e => { if (!drag) return; const t = Math.min(T1, Math.max(T0, ty(e.clientX - tl.getBoundingClientRect().left)));
+    if (drag.k === 'end') { const a = S.t - (S.win === 'all' ? 0 : S.win); S.t = Math.max(t, a + 10 * DAY); if (S.win !== 'all') S.win = S.t - a; }
+    else if (drag.k === 'start') S.win = Math.max(10 * DAY, S.t - t);
+    else S.t = Math.min(T1, Math.max(T0, t + drag.off));
+    for (const b of document.querySelectorAll('[data-w]')) b.setAttribute('aria-pressed', 'false'); drawTL(); requestDraw(); });
+  tl.addEventListener('pointerup', () => { drag = null; tl.style.cursor = 'grab'; });
+}
+
+// ------------------------------------------------------------------ controls
+function bind() {
+  $('play').onclick = () => setPlay(!S.playing); $('speed').onchange = e => S.speed = +e.target.value;
+  for (const b of document.querySelectorAll('[data-w]')) b.onclick = () => { S.win = b.dataset.w === 'all' ? 'all' : +b.dataset.w;
+    for (const o of document.querySelectorAll('[data-w]')) o.setAttribute('aria-pressed', o === b); drawTL(); requestDraw(); };
+  for (const b of document.querySelectorAll('[data-q]')) b.onclick = () => { const q = D.quakes.find(v => v[5] === b.dataset.q); if (!q) return;
+    S.t = Math.min(T1, q[0] + 1 - 1 / 365.25); S.win = 1; /* window opens one day before the mainshock */ for (const o of document.querySelectorAll('[data-w]')) o.setAttribute('aria-pressed', o.dataset.w === '1'); drawTL(); requestDraw(); };
+  $('v3d').onclick = () => setView('3d'); $('vmap').onclick = () => setView('map'); $('vsec').onclick = () => setView('sec');
+  $('vall').onclick = () => { if (S.view === '3d') view3d(true); else setView(S.view); requestDraw(); };
+  const tog = (id, f) => $(id).onchange = e => { f(e.target.checked); requestDraw(); };
+  tog('lCat', v => layers.cat.obj.visible = v); tog('lRep', v => { layers.rep.obj.visible = v; layers.halo.obj.visible = v; });
+  tog('lFirst', v => layers.first.obj.visible = v); tog('lQuiet', v => layers.quiet.obj.visible = v); tog('lLfe', v => S.lfeOn = v); $('lfew').onchange = e => { S.lfeWin = +e.target.value; requestDraw(); };
+  tog('lFfm', v => layers.ffm.obj.visible = v);
+  tog('lCentre', v => { S.famCentre = v; for (const k of ['rep', 'first', 'halo']) { const L = layers[k], a = L.obj.geometry.attributes.position;
+      L.rows.forEach((r, i) => { const [lo, la, z] = posOf(r); a.setXYZ(i, X(lo), Y(la), -z); }); a.needsUpdate = true; } }); tog('lPlates', v => struct.visible = v); tog('lFaults', v => FLT.traces = v); tog('lFsurf', v => { FLT.surf = v; faultVis(); });
+  $('mmin').onchange = e => { S.mmin = +e.target.value; requestDraw(); };
+  $('vp').onchange = e => { buildVp(e.target.value); requestDraw(); };
+  $('vex').onchange = e => { S.vex = +e.target.value; setView(S.view); };
+  document.addEventListener('keydown', e => { if (['INPUT', 'SELECT'].includes(e.target.tagName)) return;
+    if (e.key === ' ') { e.preventDefault(); setPlay(!S.playing); }
+    if (e.key === 'ArrowRight') { S.t = Math.min(T1, S.t + 1 / 12); drawTL(); requestDraw(); } if (e.key === 'ArrowLeft') { S.t = Math.max(T0, S.t - 1 / 12); drawTL(); requestDraw(); } });
+  window.addEventListener('resize', resize);
+  const retheme = () => { renderer.setClearColor(css('--bg'), 0); const dc = depthColors();
+    for (const [k, m] of [['gorda', '--gorda'], ['pioneer', '--pioneer'], ['edge', '--edge'], ['mfz', '--mfz'], ['curtain', '--mfz'], ['ext', '--mfz'], ['coast', '--coast'], ['fssF', '--fss'], ['fthF', '--fth'], ['fssL', '--fss'], ['fthL', '--fth'], ['fssD', '--fss'], ['fthD', '--fth'], ['fssB', '--fss'], ['fthB', '--fth'], ['contour', '--muted'], ['stem', '--ink'], ['land', '--ink']])
+      if (M[k]) M[k].color.set(css(m));
+    for (const k in layers) layers[k].mat.uniforms.uOutline.value.set(css('--ink'));
+    const recolor = (name, fn) => { const L = layers[name], a = L.obj.geometry.attributes.aColor; L.rows.forEach((r, i) => a.setXYZ(i, ...fn(r))); a.needsUpdate = true; };
+    recolor('rep', r => dc[dclass(r[3])]); recolor('first', r => dc[dclass(r[3])]); recolor('halo', r => dc[dclass(r[3])]); recolor('quiet', f => dc[dclass(f[3])]);
+    recolor('cat', () => C3(css('--grey'))); recolor('lfe', () => C3(css('--lfe')));
+    drawTL(); requestDraw(); };
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', retheme);
+  new MutationObserver(retheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  renderer.setClearColor(css('--bg'), 0);
+}
+
+Promise.all(['catalog', 'repeaters', 'families', 'quakes', 'monthly', 'ffm', 'lfe', 'structure', 'lfe_daily'].map(n => fetch(`data/${n}.json`).then(r => r.json()).then(v => D[n] = v)))
+  .then(() => { if (innerWidth < 1100) $('legend').open = false; D.lfeC = D.lfe_daily.counts.map(c => Uint8Array.from(c, ch => parseInt(ch, 36)));
+    D.lfeById = {}; for (const r of D.lfe) D.lfeById[r[0]] = r; D.famById = {};
+    D.catById = new Map(D.catalog.map(e => [e[5], e])); D.famOfCat = new Map(D.repeaters.map(r => ['nc' + r[10], r[5]])); for (const f of D.families) D.famById[f[0]] = f; build(); bind(); bindHover(); bindTL(); resize(); setView('3d'); })
+  .catch(err => { $('live').textContent = `Could not load the data (${err.message}). Reload the page.`; });
+})();
+</script>

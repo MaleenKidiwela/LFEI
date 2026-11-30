@@ -1,0 +1,1 @@
+{"station": "HALS", "chans": ["HALS_HHE", "HALS_HHN", "HALS_HHZ"], "trend_pct_yr": 0.05333696663869955, "trend_err_pct_yr": 0.07218280211206567, "std_pct": 0.3447074833707489, "median_cc": 0.8343107931997287, "weaver_pct": Infinity, "n_indep": 18.0}

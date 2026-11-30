@@ -1,0 +1,1 @@
+{"station": "B040", "chans": ["B040_EH1", "B040_EH2", "B040_EHZ"], "trend_pct_yr": -0.024858834224836774, "trend_err_pct_yr": 0.25904798726157763, "std_pct": 0.7597021760297455, "median_cc": 0.7522533502128156, "weaver_pct": Infinity, "n_indep": 9.0}

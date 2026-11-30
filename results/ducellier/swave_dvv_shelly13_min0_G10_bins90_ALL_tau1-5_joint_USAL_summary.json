@@ -1,0 +1,1 @@
+{"station": "USAL", "chans": ["USAL_HHE", "USAL_HHN", "USAL_HHZ"], "trend_pct_yr": -0.11719320598463318, "trend_err_pct_yr": 0.14315833763006822, "std_pct": 0.2585130277586888, "median_cc": 0.9036729386856597, "weaver_pct": Infinity, "n_indep": 10.0}

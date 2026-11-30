@@ -1,0 +1,1 @@
+{"station": "JEWT", "chans": ["JEWT_HHE", "JEWT_HHN", "JEWT_HHZ"], "trend_pct_yr": 0.1478896845293652, "trend_err_pct_yr": 0.11809075353584517, "std_pct": 0.38499827070172254, "median_cc": 0.9319248516252462, "weaver_pct": Infinity, "n_indep": 13.0}

@@ -1,0 +1,1 @@
+{"station": "KHBB", "chans": ["KHBB_HHE", "KHBB_HHN", "KHBB_HHZ"], "trend_pct_yr": 0.025608856387412636, "trend_err_pct_yr": 0.18270732097863976, "std_pct": 0.44385070279026545, "median_cc": 0.8808391595257667, "weaver_pct": 0.32094118205722805, "n_indep": 6.0}

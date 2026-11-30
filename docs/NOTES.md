@@ -573,7 +573,7 @@ All stages ran without error. Preliminary; to be superseded by the full run.
   - Interpretation: a near-receiver change in the top few hundred metres of weathered or fractured rock, deeper than a soil layer of tens of metres. Consistent with non-healing shaking damage plus possible near-surface fluid changes. A km-scale regional process is not required.
   - Caveats: relies mainly on one station's noise; B045's 2-4 Hz peak cannot be fit by fundamental modes (higher modes or reverberation?); large misfits (errors inflated 2-29x); 1-D, fundamental-mode-only kernels; only 6 families in the sub-band LFE analysis.
   - OPEN TENSION: boreholes at 412-592 m decline as much as the 175-218 m sensors, which by itself suggests the change extends below ~0.5 km. This conflicts with the shallow inversion, unless borehole sensors see the near-surface change through surface-reflected or reverberated waves.
-- 2026-11-23 JOINT SOURCE-RECEIVER SEPARATION OF DV/V (scripts/sci_dvv_source_receiver.py + sci_dvv_source_receiver_analyze.py; outputs data/sci/dvv_source_receiver/, summary.json; figures figures/sci_dvv_source_receiver_{curves,family,nulls,common,synth,coherence}.png).
+- 2026-11-23 JOINT SOURCE-RECEIVER SEPARATION OF DV/V [NOT VALID (user, 2026-11-26): S-aligned stretch couples timing into dv/v, lambda=300 over-smooths toward zero, 8-station panel; do NOT cite its "null source terms". Superseded by the 2026-11-26 27x27 joint shift+stretch separation] (scripts/sci_dvv_source_receiver.py + sci_dvv_source_receiver_analyze.py; outputs data/sci/dvv_source_receiver/, summary.json; figures figures/sci_dvv_source_receiver_{curves,family,nulls,common,synth,coherence}.png).
   - Method: model d = R_C(t) + S_F(t) + per family x channel offsets, fitted to 1.83 M instrument-cleaned V2 rows (EXCL windows dropped, free offsets at BREAKS2). Gauge: sum_F S_F = 0 (hard constraint); only family deviations dS_F are identifiable, the common deep term is not. Shared node grid: 61 d, 15 d for 120 d after each quake, breaks at Petrolia/Ferndale/M7. lambda = 300 (sensitivity at 100/1000: RMS change 0.008-0.013% vs bootstrap SD 0.037%). Sparse exact LSQ with CC weights + Huber.
   - Primary panel (balanced): 8 long-record stations (PB B045, B046, B047, B049, B932, B934, KMR, KMPB), 26 channel-segments, 25 families. The 2019+ BK stations are a sensitivity test.
   - Errors: honest SE = max(bootstrap, placebo, label permutation). Bootstrap is calibrated (split-half ratio 0.9-1.1). Placebos understate the noise at the M7 by ~2x. Cochran Q/dof ~0.4-0.9, so the SE is somewhat conservative.
@@ -1313,3 +1313,1098 @@ Partly verified, rest from memory.
 - scripts/run_ducellier_after_scan.sh (waits for scan, then validate -> tides_time -> timelapse; logs logs/sci_ducellier_*_final.log, logs/run_ducellier_after_scan.log).
 - scripts/sci_repeater_tides.py -> data/sci/repeater_tides/tides.csv.
 - scripts/sci_dvv_3d_s3_{amp,inv,map,products}.py -> data/sci/dvv_3d/stage3/, figures sci_dvv_3d_s3_{stations,maps_k1,maps_kprof,validation}.png; viewer https://claude.ai/artifact/8HoEvd1EbyHGZ7r6xkit15 (copy report/dvv_model/); report v45, GitHub d46d1ba.
+
+## 2026-11-26 Family 001 (080401.05.050) time-lapse stacks at WDC + CWIRE dv/v
+- Catalogue 2004–2011, strength cc*nch >= 2: 682 detections -> 468 events (strongest within 40 s) -> stacks of G consecutive events,
+  dated by last event. scripts/fig_ducellier_stack_timelapse.py (options: station, lag window a-b, 'align', 'svdK'); stacks saved to
+  data/sci/ducellier/timelapse/stacks_family001_080401.05.050_min2_G{G}_WDC.npz.
+- S on WDC ~14.2 s (BHN), 14.9 (BHE), 15.2 (BHZ) after detection; per-stack S shifts +-15–20 ms, common to all 3 components (r 0.75–0.84)
+  = catalogue detection-time jitter; SVD denoise (rank 3/10) does not reduce it.
+- First pairwise attempt (delay-slope per pair + plain WLS, sum m = 0, no damping) was NOT CWIRE -> renamed scripts/sci_ducellier_pairslope_stacks.py,
+  figures/pairslope_*. Proper CWIRE: scripts/sci_ducellier_cwire_stacks.py (reuses dvv_cwire.py nodes_for/build_G/reg_matrix/solve).
+- CWIRE, coda S+3..S+15 s, cc>=0.5: G=10 median pair cc 0.25 -> only 90/3243 rows pass; G=25 pair cc 0.45, 167/513 rows; G=50 pair cc 0.61, 128/135.
+  Joint curves flat: std 0.023/0.010/0.006 %, trend -0.011/-0.005/-0.004 %/yr (G=10/25/50). Stack-vs-reference eps scatter ~+-0.1–0.2 %
+  and is not shared between channels (noise). Bootstrap band (~0.005 %) reflects the damped curve, not per-stack precision.
+- 2026-11-26 all-station joint CWIRE for family 001 (stacks_*_ALL.npz; S per channel = reference envelope max; coda S+3..S+15 s; QC median
+  cc_ref>=0.4; lambda by leave-stations-out 5-fold CV): G=10 16/26 channels, 1202 rows; G=25 24/26, 1107 rows; G=50 26/26, 683 rows.
+  CV picks the strongest damping (3000 = grid edge for G=10/25; 300 for G=50) -> joint curve flat (std <=0.003 %). Per-station curves wander
+  +-0.3 % and disagree (noise). Median over channels per stack: std 0.10/0.041/0.035 % (G=10/25/50); trend +0.003/+0.011/+0.000 %/yr,
+  bootstrap 1-sigma ~0.005–0.009 %/yr -> no detectable change 2004–2011 (|trend| < ~0.02 %/yr at 2 sigma).
+- 2026-11-26 moving stacks (fig_ducellier_stack_timelapse.py ... WDC 12-20 align move): 459 stacks of 10, step 1 event, dated by mid-point;
+  S shifts +-16 ms, components r=0.79 (jitter). S-shift search now +-0.2 s. Stacks saved as *_G10_moving_WDC.npz.
+- S-wave dv/v (scripts/sci_ducellier_swave_dvv.py): align on S, stretch about S over S+0.5..20 s, joint eps = max of channel-mean cc.
+  Moving G10: joint scatter 0.45 %, Weaver 1-sigma 0.21 %, channels' dv/v correlate only 0.1 -> noise-dominated; trend -0.000 +- 0.025 %/yr
+  (block bootstrap). Block G10 same (+0.013 +- 0.033 %/yr). Window is only ~5 s after S -> poor lever arm.
+- 2026-11-26 per-station S-wave dv/v, family 001, all 18 template stations (sci_ducellier_swave_dvv.py <G10_moving_ALL.npz> +5.5 0.5 0 <STA>;
+  grid: fig_ducellier_station_dvv_grid.py). Changes per user: channels combined by cc-weighted mean of per-channel dv/v (Clements & Denolle),
+  window S+0.5..S+5.5 s (= WDC's stable 'to 20 s'); ONE S per station from summed reference envelopes (per-channel picks differed by up to 9 s).
+  Station trends -0.053..+0.067 %/yr, all within ~2 sigma (LPG +0.040+-0.019 the largest in sigma); inverse-variance mean -0.0001 +- 0.0066 %/yr,
+  reduced chi2 0.77 -> consistent with no change 2004-2011. Per-stack scatter 0.3 % (LRB) to 0.8 % (far/weak stations).
+- 2026-11-26 CORRECTION + Fable plan review (plans/ducellier_common_mode_plan.md):
+  * S shifts are NOT common catalogue jitter: between stations they are uncorrelated (median r 0.05, block-subsampled); only the 3 components
+    of one station agree. => per-station alignment noise / source scatter. Earlier notes calling them 'detection-time jitter' are wrong.
+  * dv/v correlates with the station's S shift (r up to 0.73 WDC, 0.5-0.55 LRB/LBP/LDB/B935): alignment-stretch coupling inflates scatter.
+  * S-aligned stretching (S+0.5..S+5.5 s) is nearly blind to a source-localized change: weight of a source ball relative to uniform change
+    ~0.02 (R=5 km), ~0.06-0.10 (R=10 km), single-scattering MC upper bound. 'Common = deep' not supported with this measurement.
+  * Recommended: joint shift+stretch (or dt(tau) slope+intercept); S-P differential time for the deep target; multi-family x station
+    decomposition eps_jk = source_j + receiver_k; date-shuffle full-pipeline null; episode-based stacks.
+- 2026-11-26 coda-only joint shift+stretch fit (sci_ducellier_swave_dvv.py ... +5 1 0 STA joint; window S+1..S+5 s, stretch about S, free
+  shift +-0.2 s, no S alignment -> S-pick/timing errors go to the shift). G10 moving: scatter 0.64–1.2 %, many edge hits (too noisy).
+  G20 moving (449 stacks): best stations LRB/GASB/WDC/LVR scatter 0.48–0.56 %; network mean trend +0.012 +- 0.013 %/yr; station trends
+  differ (reduced chi2 2.4): WDC +0.137+-0.034, LVR -0.102+-0.046, KKP -0.31+-0.10, KIP -0.17+-0.09 %/yr. Coherent multi-month
+  excursions at LRB/KHBB/LVR (+-1 %) not shared between stations.
+  NB: running 9 numpy jobs without thread caps put load at 260 and slowed the ext2026 scan 3-5x; always set OMP/MKL/OPENBLAS_NUM_THREADS.
+- 2026-11-26 SOURCE/RECEIVER SEPARATION (plans/ducellier_common_mode_plan.md; Fable code review -> 10 fixes applied).
+  17 families (one template each, >=200 events, stack cc>=0.6), 2004-2011, strength>=2, 90-day bin stacks (>=10 events; G15 variant too),
+  per (family,station) coda dv/v S+1..S+5 s joint shift+stretch (sci_ducellier_swave_dvv.py ... joint), inversion
+  scripts/sci_ducellier_src_rcv_inversion.py: d_jkb = C_b + s_jb + r_kb + o_jk; lambda 1-SE CV (=10); full-cov errors; injection recovery.
+  G10: 2539 meas., 17 fam, 31 sta, 200 pairs, 32 bins; reduced chi2 0.93.
+  * Common C: -0.003 +- 0.009 %/yr, rms 0.04 %; 0.5 % common step recovered x0.96.
+  * Source terms: median rms 0.08 %; 3/17 trends >2 sigma: 018 -0.072+-0.017 (4.3 sigma), 027 +0.085+-0.035, 017 -0.063+-0.031.
+    BUT 024 at the same place (41.05N, 1 km shallower) has +0.013+-0.014, 011 (41.10N) +0.016 -> 018's trend is not a medium change
+    shared by co-located sources (likely source-specific: event mix / template). Step recovery x0.3-0.87 (median 0.59).
+  * Receiver terms: median rms 0.07 %; 1/31 >2 sigma (LSF +0.064+-0.023); median recovery x0.48.
+  * G15 variant agrees (C -0.004+-0.010 %/yr; 2/16 and 2/31 >2 sigma).
+  => 2004-2011: no common, deep (source-side) or shallow (receiver-side) change above ~0.1-0.2 %; method validated for the 2012-2026 run
+     (2021/2022 quakes, 2024 M7).
+- 2026-11-26 SHELLY 27x27 SOURCE/RECEIVER SEPARATION, 90-day bins (scripts/sci_shelly_bin_stacks.py -> sci_ducellier_swave_dvv.py joint S+1..S+5 s
+  (measured S picks) -> sci_ducellier_src_rcv_inversion.py; reviews: 2 Fable rounds, fixes applied; formal covariance unusable -> Monte Carlo
+  + EMPIRICAL NULL from quake-free placebo dates). 26,017 measurements, 675 pairs, 77 bins, reduced chi2 0.89, lambda 10; planted 0.5 % steps
+  recovered x0.95-1.03 (breaks) / x0.83-1.01 (no breaks). Measurement is stack-vs-reference (NOT CWIRE pairs; CWIRE-pair version proposed).
+  * Breaks vs no breaks vs placebo dates: CV prefers quake breaks at larger lambda; common steps: breaks M7 -0.068, Fern -0.070, Pet -0.055;
+    NO breaks M7 -0.082, Fern -0.043, Pet -0.056; placebo dates +0.005/-0.006/+0.002 (+-0.02). => breaks do not create the steps; 30/60-d
+    runs can go without breaks (user's plan).
+  * No-breaks, empirical-null z (data/sci/ducellier/srcrcv_shelly_G10_bins90_tau1-5_nobreaks/*_steps_empirical_null.csv):
+    COMMON M7 -0.082 % (z -3.9), Petrolia -0.056 (-2.7), Ferndale -0.043 (-2.1); yearly cycle with winter lows from ~2021.
+    SOURCE (deep): M7 0/26 |z|>2 (median -0.007 %); Ferndale 1/27; Petrolia 4/27 (chance 1.4, mixed signs).
+    RECEIVER (shallow, 19 stations with long records): M7 4/19 (BRIC -0.27 z-3.5, BJES +0.14 z+3.3, KMPB -0.16 z-2.4, B047 +0.07);
+    Ferndale 3/19 (GHOP -0.21 z-4.4, PRDS -0.06, HUNT +0.06); Petrolia 2/15 (KMPB -0.16, B934 -0.09).
+  * The 2026-11-23 separation is NOT valid (user); do not cite.
+- 2026-11-26 WINDOW CHECK (user): the S+1..S+5 s window is mostly the direct S packet (S peak ~S+1.3 s; S packet lasts ~2-4 s), not coda.
+  "Coda = phases that repeat across time" (user). scripts/fig_shelly_coherence_windows.py: median cc of 60-day stacks vs all-time stack in
+  sliding 1-s windows (no stretch): family 23 median cc 0.94 (S..S+3), 0.77 (S+3..S+6), 0.44 (S+6..S+10); coherent (>0.5) to S+6.5 s
+  (median; S+4-9 s at good stations; INGL/ETSL/BJES ~0, SHWD weak). Also scripts/fig_shelly_template_windows.py (templates + picks +
+  fixed-length window) and fig_shelly_coda_windows.py (envelope/noise; superseded by the coherence criterion). Window to be set by user.
+- 2026-11-26 SHELLY CODA WINDOW S+3..S+7 s (user), 60-day bins, channels with window coherence cc>=0.6 (648/1873;
+  scripts/sci_shelly_window_coherence.py), no breaks, empirical null. Two measurements (figure figures/srcrcv_shelly60_tau37_compare.png):
+  * free shift (joint shift+stretch): 16,863 meas, 25 fam x 26 sta, chi2 0.99, lambda 30 (recovery C x0.82, s x0.37, r x0.44).
+    Common: M7 -0.059 % (z -3.0), Ferndale -0.050 (-2.6), Petrolia +0.022 (n.s.).
+  * ALIGNED ON S (max cc, S-0.5..S+2.5 s, then stretch about S): 17,670 meas, chi2 0.82, lambda 30 (recovery C x0.94, s x0.73, r x0.70).
+    Common: M7 -0.059 % (z -3.1; first bin after M7 ~-0.2 % then recovery), Ferndale -0.052 (-2.7), Petrolia -0.017 (n.s.); yearly
+    cycle with winter lows clear in all years (amplitude ~0.05 %, larger after 2021).
+    Source (deep): |z|>2 0/24, 2/25, 5/25 (chance ~1.2), mixed signs, median steps ~0.
+    Receiver (shallow): M7 8/19 (RBOW -0.04 z-3.7, KMPB -0.13 z-3.4, BRIC -0.12 z-3.3, BJES -0.03; B047 +0.05 z+3.6),
+    Ferndale 5/19 (GHOP -0.09 z-4.2, B046 +0.07, B935 -0.05, PRDS -0.03), Petrolia 3/15. BJES/BLAS nulls short (data from 2019/2022).
+- 2026-11-27 S-TIMING PATTERNS (user: "you are too easy to dismiss signals"; "find the cause"; "do the direct check").
+  * Shared S-shift pattern across families (scripts/fig_shelly_S_shifts.py; figures/shelly_S_shift_shared_vs_common.png): between-family r 0.21;
+    2016 dip (min Mar-Apr 2016, -4 ms), plateau 2017-21 (+2 ms), drops at Ferndale (-1.5) and M7 (-2.5 ms).
+  * 2016 dip: borehole (PB) stations only (-2..-5.5 ms), NC KMR/KMPB ~0; not travel-time/azimuth/family. NC dataloggers replaced 2015-10-27
+    (response stages, sensitivity) and decimation-delay metadata changed 2016-04-28 (0.330 -> 0.047 s). PB metadata unchanged since 2008.
+    PB-minus-NC monthly S timing (data/sci/ducellier/timelapse/pb_nc_timing_2014_2017.csv, figures/pb_nc_timing_2014_2017.png): +1.8 ms before
+    Oct 2015, -1.7 ms after Apr 2016 to mid-2017. Coincides with NC logger change AND the very wet 2016 winter after the 2012-15 drought:
+    instrumental vs near-surface hydrology NOT separable for 2016.
+  * Quake drops: PB boreholes all earlier at Ferndale (-2.7 ms median) and M7 (-2.5 ms); surface (BK/NC) ~0, mixed.
+    DIRECT CHECK (scripts/sci_borehole_surface_timing.py, figures/borehole_minus_surface_S_timing.png): borehole-minus-surface S timing
+    (catalogue time cancels): Ferndale -2.6+-1.4 ms (all surface) / -2.2+-1.1 (fixed KMR+KMPB); M7 -2.0+-1.4 / -2.5+-0.8; Petrolia ~0; both
+    recover within ~1 yr like the common coda dv/v; corr with common dv/v r 0.31 / 0.21; no seasonal correlation with soil moisture (r~0).
+    No metadata changes at PB/KMR/KMPB near the quakes (only BK.HUNT 2024-08, PRDS 2022-09, SHWD 2023-02, KCPB end 2022-11).
+    => surface S delayed ~2-2.5 ms relative to borehole sensors after Ferndale and M7, healing in ~1 yr: near-surface (above the borehole
+    sensors, top few hundred m) slowdown of order 0.5-1 %. Geophysical, shallow. Long-term decline of borehole-minus-KMR/KMPB to ~-3 ms by
+    2021-24 unexplained (instrumental or slow near-surface).
+- 2026-11-27 S-timing split into same-at-every-station offset vs travel-time-proportional slope (scripts/sci_S_timing_slope.py;
+  figures/S_timing_slope_split.png; data/sci/ducellier/timelapse/S_timing_slope_*.csv). Per family/bin: shift_k = a + b*S_k.
+  Offset a carries the 2016 dip (-2.9 ms Jan-Jun 2016, -4.3 min) and the 2017-21 plateau (+1.4 ms), back to ~0 after Ferndale 2022.
+  Path-averaged dv/v from the slope (SE 0.012 %/bin): 2010-15 -0.001, Jan-Jun16 +0.015, 2017-21 -0.001, 2023-24 +0.004, 2025 +0.010 % ->
+  no path-averaged velocity change; the plateau/dip are either catalogue timing or a delay confined near the sources (same at all stations).
+  S alone cannot separate those -> S-P (P and S delayed differently by a source-region change; timing cancels) proposed.
+- 2026-11-27 P-pick check + S-P (user-approved cut: pick within 0.5 s of the S-P-vs-distance line, p_ratio>=3, P-window cc across 60-d
+  stacks >=0.6 -> 102 vertical channels; before 2019 only B049 and KMR (+KMPB, B047 in 1-2 families)). P picks: 431, S-P slope 0.096 s/km,
+  10 % off by >1 s (B046, HUNT, KMPB, SHWD, BJES ...). scripts/sci_shelly_P_coherence.py, sci_shelly_SmP_timing.py; figures shelly_P_pick_check.png,
+  shelly23_P_timelapse_bins60.png, shelly_SmP_timing_bins60.png. P shifts follow S shifts in time (2016 dip, 2017-21 plateau) but are LARGER:
+  dP/dS = 2.0 (dip), 1.6 (plateau) [timing -> 1; uniform-Vp/Vs change near the sources -> ~0.57]. S-P change: dip +1.3+-1.0 ms, plateau
+  -1.1+-0.5 ms (2 sigma). Neither simple timing nor a uniform-Vp/Vs source-region change; P moving more than S could mean a Vp-dominated
+  change (e.g. pore fluid/saturation) or a P-measurement bias (few stations, weaker P). Unresolved.
+- 2026-11-27 KMR vs B049 separately, 6-month averages (figures/SmP_KMR_B049_6month.png), relative to 2010-15:
+  KMR (13 fam): S and P BOTH ramp later from mid-2016 to +4-5 ms (2017-21 dS +4.2, dP +4.6; 2023-24 +5.4/+4.8), S-P flat (-0.3+-0.4) ->
+  a timing offset at KMR after its logger change (2015-10-27 / 2016-04-28), not the medium. KMR also drives much of the "plateau".
+  B049 (17 fam): S roughly flat (+0.9 2017-21, -1.5 2023-24), P later (+2.9, +2.5) -> S-P -1.7+-0.5 (2017-21), -3.8+-0.8 ms (2023-24),
+  ~-5 to -7 ms by 2025. P-only delay at B049 (EHZ): instrument (vertical channel) or a real Vp change on B049's paths - open.
+  Next: per-station S and P timing audit for all stations to flag instrument/clock problems before interpreting any shared timing.
+- 2026-11-27 STATION TIMING AUDIT (scripts/sci_station_timing_audit.py; figures/station_timing_audit.png; data/.../station_timing_audit_*.csv):
+  each station's S timing minus the other stations' median per family-bin, 6-month means. Stable: B932, B934, B935, B047, BRIC, GHOP, HALS,
+  JEWT, USAL, PRDS, KCPC. Drifting: KMR (+5.8 ms over the record, gradual, S-P flat -> timing drift) and KMPB (+6.8 ms) relative to the
+  PB boreholes; B933 erratic after 2022; B045/B046 noisy episodes; new BK stations BJES, HAYF, HUNT, SHWD noisy in their first years.
+  B049: S-P declining (~-4 ms by 2025). KMR/KMPB drifts explain the long-term decline in borehole-minus-KMR/KMPB timing and part of the
+  pre-2019 shared S-timing patterns.
+- 2026-11-27 DISK: /home was 100 % full (14 GB free). Moved data/sci/noise_dvv_sc_full (5.8 GB) and data/continuous (97 GB) to
+  /data/wsd02/maleen_data/{noise_dvv_sc_full,LFE_continuous}; symlinks left at the old paths (verified: identical file counts and byte
+  sums, no rsync differences, 200-file md5 sample). sci_noise_dvv_sc_full.py free-space check now uses the real output path.
+  Deleted earlier (user): /data/wsd02/maleen_data/OOI-Data/HYS11, HYS12, HYS13.
+- 2026-11-27 SC noise dv/v backfill started: KMR, KMPB, KCPB from 2008-01-01 (were from 2016-04-01) to fill the pre-2016 gap.
+- 2026-11-27 Vertical P/S picks for NC short-period stations (scripts/pick_vertical_templates.py -> data/locations/vertical_picks_shortperiod.csv; envelope half-peak onset, calibrated to the 3-C convention on 601 3-C verticals: S -0.88 s, P -0.24 s; S scatter ~0.7 s). KBU excluded (user): template dominated by a continuous narrow-band ringing. Reason they were missing everywhere: bin stacking required an S pick and the 3-C pick files have none for vertical-only stations.
+- 2026-11-27 User channel calls (family 23 templates): KCR.03.EHZ keep (P good, S weak but maybe useful); KKP..SHZ keep (P and S good); KKP..EHZ drop (bad). Broken templates (single giant spike, SNR 0) found for BRIC.00.HHE (23 fam), KCR.02.EHZ, KKP..EHZ, KSM.02.EHZ, KCS..EHZ, KPP..EHZ (NC digital channels from 2011-11-02): data/templates/broken_template_check.csv.
+- 2026-11-27 Broken templates rebuilt (scripts/templates_fix_broken.py -> data/templates/fam*_templates_v2.h5; originals untouched): 144 family-channels; cause = gap-filled traces (zero/near-zero RMS in the signal window) blown up by RMS normalisation; 0.6-1.2 % of traces dropped. After fix (median SNR): BRIC.00.HHE 53, KCR.02.EHZ 28, KSM.02.EHZ 23, KCS..EHZ 15, KKP..EHZ 14-81 (fam 23: 51), KPP..EHZ 6 (drop), BJES.00.HHN 0.5 (drop). Vertical picks redone on v2 templates; user decisions in data/locations/vertical_picks_user_decisions.csv. Earlier 'KCS/KSM/KKP EHZ no signal' came from the broken templates.
+- 2026-11-27 Rebuilt templates made ROBUST (user): whole-trace RMS normalisation + median stack (fixed=2 in fam*_templates_v2.h5); the false early 'P' at KKP..EHZ (-4.4 s; absent in yearly stacks, true P at -2.5 s every year) is gone. Median SNR after: KKP..EHZ 63, BRIC.00.HHE 57, KCR.02 51, KCS..EHZ 36, KSM.02 34, BJES.00.HHN 21, KPP..EHZ 8 (drop). Picks: S ok 451, P ok 200 of 702.
+- 2026-11-27 v2 rebuild started (scripts/run_shelly_v2.sh): 60-day stacks with NC short-period stations (vertical S picks, one key per recording era e.g. KCR02E, KKPS) + fixed templates (_v2) -> stacks_shelly*_bins60_ALLv2.npz -> window coherence S+3..7 (window_coherence_bins60_3-7v2.csv) -> aligned dv/v (cc>=0.6 channels). KKP..EHZ kept (user).
+- 2026-11-27 REVISED (user: "I personally don't see a massive change when the logger changed"): the NC datalogger change (2015-10-27 /
+  2016-04-28) is NOT the leading explanation of the 2016 S-timing dip: (1) the dip is transient (PB-NC +1.8 -> +0.3 -> -1.7 ms -> ~0 by
+  Aug 2017), an instrument change would leave a lasting step; (2) KMR's own S/P timing has no jump at either date - its drift is gradual
+  over 2009-2025 (also KMPB). Only the timing coincidence linked them. Leading candidate now: near-surface hydrology (2012-15 drought,
+  WY2014 rain 55 % of mean, deep soil moisture lowest; WY2016 118 %, WY2017 180 % record wet) slowing surface S relative to boreholes.
+  Tests pending: short-period stations (no 2015 logger change) and KMR/KMPB noise dv/v 2014-2016 (backfill running).
+- 2026-11-27 Drift-corrected borehole-minus-surface S timing (figures/borehole_minus_surface_drift_corrected.png): straight-line timing drift
+  fitted to each station's audit residual away from the quakes (+-1 yr) and removed: KMR +0.27 ms/yr, KMPB +0.73 ms/yr (S-P flat at KMR ->
+  timing). Results: quake drops persist (Ferndale -2.5..-3.1 ms; M7 -1.8+-1.2 all surface, -2.4+-0.45 fixed KMR+KMPB), Petrolia ~0.
+  Hydrology-like pattern now visible in the pre-2019 KMR/KMPB comparison: borehole-minus-surface rises to +2..+3.7 ms during the 2013-15
+  drought (dry -> fast near-surface), drops to -2.5 ms (min -4.3) in the wet 2016 winter, recovers by mid-2017 (-0.9 Jul16-Jul17, +0.9 2017-21).
+  Caveat: only 2 surface stations before 2019; the short-period stations (v2 run) are the independent test.
+- 2026-11-27 REPEATER STATION LIST + MAP (user request). scripts/repeater_station_list.py -> data/sci/repeater_stations/stations.csv (inventories
+  cha_ncedc.txt, cha_iris.txt: FDSN channel level, box 38.9-41.7 N, 126.4-122.0 W, open since 2008, HH/BH/EH/SH/DP + HN). Stations within 100 km of
+  the 2015-2026 repeaters (353 clusters, 1002 events) and open during at least one event: 166 velocity-sensor stations (121 permanent, 45 temporary:
+  7D Cascadia OBS 2014-15, 5E 2014-15, GM AF 2024-25, TA, Z5) + 72 accelerometer-only. 29 have >=100 repeater events within 50 km; best: KCO, B046,
+  B932, KCT, B047, KMPB (>800 events within 50 km), PETL, B045, KSM, KPR, RBOW. Counts only cover 2015-2026 (catalog starts 2015).
+  Figure figures/repeater_stations_map.png (scripts/fig_repeater_stations_map.py).
+- 2026-11-27 Same day: started extending the repeater catalog to 2008: NCSN M>=1.5 2008-2014 (2333 events) merged with 2015-2026 ->
+  data/sci/repeaters_2008_2026/ncedc_events.txt (8000 events, 6177 candidates). Waveform download (scripts/sci_dvv_deep_shallow_repdl.py with env
+  REP_OUT) STOPPED by user after ~80 events because another session is downloading to wsd02; resume later. scripts/sci_dvv_deep_shallow_{repdl,rep}.py
+  now read OUT from env REP_OUT (default unchanged).
+- 2026-11-27 Ray paths: scripts/fig_repeater_raypaths_3d.py (PyKonal eikonal in Furlong 2024 3-D model, source at station, trace_ray back from cluster
+  median hypocentre; 0.5 km grid 350x231x97; nearest-edge velocity west of model edge lon -124.81 (39 of 353 clusters outside); np.infty patch for
+  pykonal 0.4.1 + NumPy 2). One-station test (NC.KMR, S): rays end within 0.18 km of station, ~9 min per station on 1 core (trace_ray dominated).
+  Full run pending user choice of station set.
+- 2026-11-27 STATION SELECTION FOR TIME-LAPSE TOMOGRAPHY OF THE LFE REGION, 2008-now (user: wants 2008-now; asked why stations near LFEs were not chosen; there are repeaters near the LFE families).
+  First ranking (repeaters within 50 km) favoured Cape Mendocino stations (KCT, B046, B047, B932, B045, KMPB, JCC, KHMB) - wrong target. Repeaters near LFE families: 35 clusters / 82 events within 30 km, the closest at 18-29 km depth (LFE depth 22-29 km); group near BRIC (40.14 N, 123.84 W, ~22 km, 12 clusters 2015-2026); most near-LFE clusters are few-day bursts; multi-year: 418 (2016-22, 5 ev), 478 (2017-23), 2253 (2023-25), 1193 (2020-23), 1626 (2022-24).
+  scripts/repeater_station_selection_lfe.py -> data/sci/repeater_stations/selection_lfe.csv: straight rays; target = 5 km cells <=25 km from any LFE family, 0-35 km (826 cells); sources = 208 repeater clusters spanning >=180 d (<=80 km) + 27 LFE families (<=65 km); a cell is resolved if crossed in >=2 directions (30-deg bins), each with accumulated station time fraction >=0.5; greedy.
+  Base 2008-now (19): KMR, KKP, B935, KPP, B934, KIP, B933, KBN, KBS, B049, KCPB, KFP, KRK, KCR, KSM, KCS, KHBB, KMPB (+KCO from 2012). Additions 2019-now: KLR, RVIT, HALS, KPPB, HUNT, BRIC, BLAS, BJES, KCPC, HAYF, KPR, KBSB, SHWD. Resolved cells: 289 of 826 (2008-now weights), 355 with 2019+ additions.
+  Caveats: 5 base stations closed Nov 2020-2022 (KKP, KPP, KCS, KBS, KCPB; replacements KPPB 2022, KBSB 2024, KCSB 2024, KCPC 2023; KKP none); NC short-period SH->EH (analog->digital) switch Nov 2011 at all NC SP stations; JEWT/SPRL/USAL/KBU not selected by this crude metric (rays duplicate others). Figure figures/repeater_lfe_stations.png (scripts/fig_repeater_lfe_stations.py).
+- 2026-11-27 REPEATER CATALOG 2008-NOW, 56 STATIONS (user choices: whole region 39.8-40.8 N, 125.2-123.2 W, 0-35 km; 2008-now; all 8000 NCSN M>=1.5 events, not only the 6177 prefilter candidates; user forced B046, B047, B932, B045, KCT, JCC, KHMB, JEWT + short-term SPRL, USAL, KBU, KZE, PETL, WLKR, PRDS, KTJ).
+  Final station list data/sci/repeater_stations/final_stations.csv: 28 'base 2008-now' + 28 'additions 2019-now' (whole-region crossing-ray ranking, scripts/repeater_station_selection_region.py -> selection_region.csv; figure figures/repeater_final_stations.png). 18 NC short-period stations are vertical-only (SHZ analog before Nov 2011, EHZ after); 8 PB boreholes 3-C; 30 broadband.
+  Download (running, ~3.3 h): scripts/sci_dvv_deep_shallow_repdl.py with REP_ALL=1, REP_OUT=data/sci/repeaters_2008_2026, REP_WF=wf56, REP_STATIONS=final_stations.csv; requests only channels open at the event time (inventory epochs); PB from EarthScope, NC/BK from NCEDC (EarthScope has no NC/BK waveforms: HTTP 204); 3 threads; log logs/repeaters_2008_2026_wf56_dl.log.
+  Search code scripts/sci_repeaters_2008_2026.py (plan plans/repeaters_2008_2026_plan.md; Fable plan review + Fable code review applied): per-station float16 arrays on a 100 Hz grid anchored at origin-10 s (Lanczos), one band per event (HH>EH>SH), S-window SNR vs median noise sub-windows, CC per component with distance-scaled windows, S-window CC, legacy-window CC; variants legacy (9 stations, validation vs 2015-26 catalog), fixed (base stations, >=2 votes AND >=50 % of eligible, same band, SNR>=5, co-located sites one vote), all56; per cluster x station quality table.
+  Test on 300 early events (scratchpad): runs end to end; example 2009-08-20 pair CC 0.96-0.99 at 12 stations incl. analog SH (figures/repeaters_2008_test_pair.png). Homogeneous Vs 3.5 put S ~3 s early at KMR (69 km) -> windows now from Furlong 3-D model P/S times (scripts/sci_repeaters_tt3d.py -> data/sci/repeaters_2008_2026/tt3d.npz; legacy validation keeps homogeneous windows).
+- 2026-11-27 Ducellier ext2026 scan PAUSED (user, to free compute): 3295/5441 days done in /data/wsd02/maleen_data/ducellier/mf/ext2026/
+  (det_<day>.csv = complete). Resume: scripts/resume_ducellier_ext2026.sh [workers] (skips done days, redoes .partial days).
+- 2026-11-27 2016 TEST with short-period NC stations (scripts/run_Stiming_allch.sh -> data/sci/ducellier/timelapse_Sall/, all-channel
+  direct-S lags on v2 stacks, no coda cut, 1148 family x station series; scripts/sci_Stiming_shortperiod.py -> audit_S.csv, drift.csv,
+  diffs.csv, windows.csv, figures/Stiming_shortperiod_{diffs,audit}.png). Groups: BORE 8 PB, FIX KMR+KMPB, SP 11 NC short-period (all eras).
+  Drift (vs other stations, away from quakes): KMPB +0.63+/-0.07, KMR +0.23+/-0.10 ms/yr; SP all |z|<3 (KCR +0.32+/-0.16).
+  Window means (ms; relative to each station's full-record median; +/- = family SE, UNDERSTATED because families share stations):
+  BORE-FIX drought +2.66 -> wet 2016 -1.47 (swing -4.1); BORE-SP +0.74 -> -4.14 (swing -4.9 +/- 1.2; drift-corr -5.2);
+  SP-FIX +1.81 -> +2.61 (+0.8 +/- 1.5; drift-corr +1.9). => the wet-2016 drop appears against 8 independent surface stations, not a
+  KMR/KMPB clock effect. Remaining non-physical alternative: a PB-network-wide borehole timing shift (no non-PB borehole pre-2019 to test).
+  SP-FIX itself is not flat (+-3-4 ms swings, e.g. 2015 H1 -3.6, 2019-20), and BORE-SP also dips in 2011 (~-4 ms). Next: station
+  jackknife; noise dv/v at KMR/KMPB 2014-17 (backfill) as the independent near-surface velocity test.
+- 2026-11-27 S-P at the NC short-period stations (scripts/sci_SmP_shortperiod.py -> timelapse_Sall/SmP_shortperiod{,_windows}.csv,
+  figures/SmP_shortperiod.png): only 69 of 200 SP channel-families have a P that repeats across 60-d stacks (median cc >= 0.6; KBN 24,
+  KCR 23, KPR 6, KKP 5, KIP 4, KLR 4, KFP 3; KBS/KCS/KSM 0). 2257 station-bins, 7 stations, 19 families; only 3 stations in wet 2016.
+  Wet 2016 minus drought (SE over stations): dS -1.4+/-2.8, dP -3.8+/-3.3, d(S-P) +2.4+/-4.1 ms. Stations disagree (KIP +10, KCR -3).
+  INCONCLUSIVE: P on short-period verticals at 30-60 km is too weak to resolve a few-ms S-P change.
+- 2026-11-27 Leave-one-station-out + per-station test of the 2016 swing (scripts/sci_Stiming_shortperiod_loo.py -> timelapse_Sall/
+  loo_2016.csv, per_station_2016.csv; figures/Stiming_shortperiod_loo.png, Stiming_2016_per_station.png). Swing = wet 2015-12..2016-05
+  minus drought 2013-07..2015-09, drift-corrected. LOO: BORE-SP stays negative for every leave-out (-2.7 [without KKP] .. -7.7 [without KBN]);
+  BORE-FIX -2.8..-3.9. Station-jackknife SE of the median-based group statistic is large (3.8 ms) and unreliable for medians.
+  Per surface station (boreholes minus that station alone): KMR -3.9+/-1.0, KMPB -2.8+/-1.1; SP: KBS -5.9+/-1.7, KSM -5.4+/-2.6,
+  KFP -5.6+/-3.5, KCR -4.1+/-2.7, KCS -10.7+/-5.3, KKP -11.2+/-16.6, but KBN +1.7+/-1.9 and KIP +0.1+/-1.7 (the two best-measured: NO dip).
+  SP mean -5.2+/-1.6 (SE over stations, 6/8 negative); inverse-variance mean -2.8+/-0.9 (x sqrt(chi2/dof 2.3) -> +/-1.3).
+  => the 2016 dip is real at most surface stations but site-dependent (absent at KBN, KIP). Consistent with near-surface water if site
+  conditions differ (not checked); a PB-network-wide timing shift would show at every surface station equally, which KBN/KIP argue against.
+- 2026-11-27 PAIR PATTERNS in the deep (source-side) terms (user idea: do families that fire together change together?).
+  Separation rerun with saved nulls: data/sci/ducellier/srcrcv_shelly_G10_bins60_tau3-7_align_nobreaks_mc200/ (100 white-noise solves,
+  100 LEAKAGE solves = fitted C+r+o with s=0 + residuals sign-flipped per station-bin; source series identical to the original run).
+  scripts/sci_srcrcv_pair_patterns.py (Fable-reviewed; fixes: leakage null, detrended raw, diff without quake bins, >=2 stations per
+  family-bin, time-resolved station overlap, label-permutation p for B, shift surrogates + observed-sd scaling for SVD, BH-FDR) ->
+  <run>/pair_patterns/, figures/srcrcv_pair_patterns_{A,B,C}.png. PRIMARY (diff, co-firing G_1h, Mantel): Spearman +0.008, p 0.85;
+  partial (dist, overlap) +0.014, p 0.78. A: no relation with G (10 min/1 h/6 h), distance or overlap in any version (all p > 0.18).
+  B: no leader->follower or west->east lag asymmetry (lags 1-3 bins). C: no mode beyond shift surrogates/leakage (smallest p 0.04
+  before FDR; participation 9-12 families). BH-FDR over 306 p: none. Overall pair excess |z|>2 8% vs 4% null (sd z 1.10): slight
+  unstructured excess. INJECTION (post-inversion, shared random-walk per Cascades II cluster: central/south/west/east): detected 50% at
+  0.002 %/60 d rms, 95% at 0.003 %, 100% at >= 0.004 % (observed rms 0.011 %); allowing ~0.7 inversion recovery -> ~0.004-0.005 %.
+  => NO detectable co-firing-linked or migrating deep change, at the level of ~0.004 % per 60 days shared within clusters.
+- 2026-11-27 LAG SCAN of the deep terms (user: "are u super sure there's no patterns of lag?"; my earlier "no lag patterns" from test B
+  was OVERSTATED: B had no injection and only tested average 60-180 d leader->follower / west->east asymmetry).
+  scripts/sci_srcrcv_lag_scan.py (+ scratchpad s1_surrogate.py), figures/srcrcv_lag_scan.png, <mc200 run>/pair_patterns/lag_scan_*.csv.
+  diff series, lags -8..+8 bins (+-16 months), 300 pairs, leakage null.
+  S1 pairs correlated at SOME lag: 33 vs 13.8 vs the leakage null (p 0.01) BUT 15 vs 12.1 vs per-family circular-shift surrogates
+  (p 0.26) -> the excess is each family's own time structure (e.g. multi-year excursions), not pair coupling. Zero-lag same (15 vs 12.9).
+  S3 average pair r vs lag: max |z| 2.3 (lag +7), p 0.28. Injection: S3 detects shared delayed signals at >= 0.004 %/60 d 100%.
+  S2 migration (mean lag vs separation): along strike -0.11 (p_leak 0.40), down dip +0.14 (p_leak 0.14, p_perm 0.03), depth p 0.68,
+  east p 0.38, leader-follower -0.08 (p 0.59). POWER WEAK: delayed shared signal of 0.008 %/60 d detected only 20-47 %. So a
+  directional migration pattern is NOT excluded; down-dip is a weak hint (not significant over 5 directions). Lags < 60 d untestable.
+- 2026-11-27 Noise backfill DONE (KMR, KMPB 2008-2016; KCPB 2008-2016; download finished 08:08) and SC dv/v rerun for KMR/KMPB/KCPB
+  (sci_noise_dvv_sc_full.py dvv/plot; logs/noise_sc_backfill_{dvv,plot}.log). Note: reference = all days before 2024-11-30, now incl.
+  2008-2016. KMR 2008 months unstable (+-1 %), excluded from the figure. figures/noise_dvv_KMR_KMPB_KCPB_2008_2026.png (1-3 Hz,
+  3-5 Hz monthly vs borehole-surface S timing and KMR rain).
+  Drought (2013-07..2015-09) -> wet 2016 (Dec-May), 1-3 Hz: KMR -0.048 %, KCPB -0.065 %, KMPB -0.015 % (monthly errors ~0.007 %).
+  3-5 Hz noisy (KMR +0.07, KMPB -0.01, KCPB -0.02). Normal summer->winter drop at 1-3 Hz: KMR 0.03-0.07 % every year (2016: 0.054,
+  not exceptional); KCPB 2016 (0.100) and 2017 (0.122) are its largest winter drops apart from 2011. => surface noise dv/v drops in the
+  wet 2016 winter as the S timing predicts (wet = slower), but at KMR it is the size of a normal winter; KCPB shows an unusually large
+  2016-17 drop. Consistent with drought/rain, not a separate signal.
+- 2026-11-27 60-DAY BACKWARD noise dv/v (user): scripts/sci_noise_dvv_sc_full.py got a lean mode, env SC_ONLY_BACK=N -> only the
+  N-day backward series (same line notch, reference, pair selection), pickles _dvv_<prod>_bN.pkl, output sc_<N>day_back.csv; main
+  products untouched. Validated: SC_ONLY_BACK=30 for KCPC reproduces sc_30day_back.csv exactly (30,240 rows, max diff 0.0; original
+  file restored, md5 checked). Ran N=60 for all 27 stations (8 workers, ~25 min): data/sci/noise_dvv_sc_full/sc_60day_back.csv
+  (2.31 M rows incl. EN/EZ/NZ pairs: FILTER combo == 'SC'). figures/noise_dvv_{30,60}day_back_27sta_5bands.png.
+  Median errors 30-d -> 60-d: 0.1-0.3 Hz 0.074 -> 0.057, 0.3-0.6 0.046 -> 0.036, 0.5-1 0.040 -> 0.033, 1-3 0.0092 -> 0.0078,
+  3-5 0.067 -> 0.060 % (less than sqrt(2) gain). Note: sc_30day_back.csv also has per-pair rows (combo EN/EZ/NZ); sc_monthly.csv is SC only.
+  BK stations BJES, HAYF, RBOW, RVIT, USAL have glitch blocks 2022-24 in the low bands.
+- 2026-11-27 QUAKE vs SEASON test for noise dv/v (user: "I can't see any drop at earthquakes"): figures/noise_dvv_quake_vs_season.png.
+  Network median of the 2-day backward SC series (5-d smoothed; each station zeroed on days -30..-1), quake year vs the same calendar
+  window in 14 other years. Step = mean(+1..+15) - mean(-30..-1). M7: 0.3-0.6 Hz -0.130 vs -0.009+/-0.020 (z -6.2), 0.5-1 -0.095 (z -3.1),
+  1-3 Hz -0.128 vs -0.014+/-0.017 (z -6.8; sharp at day 0, still -0.12 at day +120), 3-5 Hz -0.166 (z -3.3), 0.1-0.3 -0.059 (z -1.4).
+  Petrolia: 1-3 Hz -0.066 (z -2.0, recovers in ~50 d), 3-5 Hz -0.124 (z -2.2), low bands z -1.5..-1.8. Ferndale: weak, z -1.0..-1.8.
+  Caveat: other years use the long-record stations only (~11), quake years 15-25 stations (different station mix).
+  => the drops ARE there; the 30/60-d backward figures hide them (ramp over the window + winter onset + per-band scaling).
+- 2026-11-27 B046 TIMING PROBLEM 2018-2021 (found in the LP inter-station correlations, figures/noise_lp_correlation_functions.png):
+  every 0.1-0.2 Hz ZZ pair with B046 (B932, B047, B933, B934, B935) shifts by ~1-4 s in 2018-2021 (yearly means -0.8..-3.8 s
+  2018-19, +1..+2.8 s 2020-21); pairs without B046 (B932-B933, B047-B933, B933-B935) are flat. B934 pairs jump erratically
+  (possibly cycle skips on weak correlations; not resolved). LFE data at B046 degrade in the same years: direct-S coda cc 0.69 (2009-17)
+  -> 0.58 (2018), 0.36 (2019), 0.30 (2020), 0.51 (2021); fraction of S lags at the +-0.2 s edge 3 % -> 11-14 %; audit residual -5.5 ms
+  (2019). => EXCLUDE B046 2018-2021 from LFE S-timing and coda work (and LP pairs with B046). Single-station noise dv/v unaffected.
+  Also: KMPB (and PB) LH data missing 2020-2025 in the LP set (NCEDC hang), so LP has no PB/KMPB coverage at Ferndale/M7.
+  New inter-station 0.1-2 Hz run (user: option a, 2019-2026, components ZZ and TT only) must include a per-station clock solve.
+
+- 2026-11-27 REPEATER CATALOG 2008-NOW RESULT (scripts/sci_repeaters_2008_2026.py all, 16 procs, normal priority; outputs data/sci/repeaters_2008_2026/{clusters.csv, cluster_variants.csv, pairs_cc.parquet, snr.npz, cluster_station_quality.csv, tt3d.npz, station_snr_summary.csv}; log logs/repeaters_2008_2026_search.log).
+  Download: all 8000 events x 56 stations complete (5.1 GB, 0 failures). 269,268 candidate pairs. Windows from Furlong 3-D P/S times (sci_repeaters_tt3d.py; 3-D minus homogeneous S median +1.0 s, 5-95 % -2.8..+3.9 s).
+  Validation: legacy rule (9 stations, legacy window) on the old event set recovers 1341/1341 (100 %) of the old 2015-26 same-cluster pairs, all 1002 old repeater events, +52 new pairs.
+  Variants (CC>=0.95): legacy 567 clusters / 1752 events; fixed (main) 448 / 1309; all56 448 / 1286. CC>=0.90: legacy 689/2681, fixed 652/2162, all56 650/2153. Fixed-set clusters spanning >=1 yr 255, >=5 yr 184, >=10 yr 100 (long-lived along the Mendocino fracture zone offshore at ~8-12 and ~20 km depth).
+  Near LFE families (<=30 km): 115 events, 52 clusters (35 events <=10 km, incl. 2012-2014); only 6 clusters span >=180 d -> earthquake repeaters alone too sparse near LFEs; LFE stacks needed there.
+  Pairs by region (fixed_95, eligible CC>=0.9 SNR>=5 same band): offshore 1351 pairs (1110 span >=1 yr, 582 >=5 yr); other onshore 252 (146, 74); near LFE 74 (6, 5). -> yearly steps feasible offshore/coast, multi-year onshore.
+  Station SNR by year (figures/repeater_station_snr_by_year.png): dead/noise-only periods KBS 2008-12 & 2017-21, KCS 2016-20, KKP 2019-20, KPP 2012 & 2018-20, KSM 2019-20, LBP 2020+, LGP 2019+, KTJ all, B933 2020, KMR 2026 (e.g. KKP EHZ flat +-3 counts for an M3.6 at 36 km, Feb 2017); handled by per-event SNR>=5 eligibility.
+  Quake-step candidates (scripts/quake_step_candidates.py -> data/sci/quake_steps/): 63 ComCat M>=4.5 within 150 km; ShakeMap PGV sampled at stations; 17 dates with PGV>=1 cm/s at >=5 stations (2024 M7: 80 cm/s max, 10 cm/s at LFEs).
+  Double-difference catalog (NCEDC catalog=DD) data/catalogs/ncedc_DD_studybox_2008_2026.txt, 4005 events; relocates 80-97 % of NCSS M>=1.5 events 2008-2017 but only 9-30 % from 2019; far offshore mostly absent; figure figures/dd_catalog_studybox.png.
+  Figures: figures/repeaters_2008_2026_{years,map,near_lfe}.png, figures/study_box_earthquakes.png.
+- 2026-11-27 INTER-STATION 0.1-2 Hz PILOT done (scripts/sci_noise_is.py v2 after Fable plan + code reviews; 123 days Jul 2024 +
+  Nov 2024-Jan 2025; 41-43 sites/day, ~715-751 pairs; /data/wsd02/maleen_data/MTJ_IS/, 1.5 GB per variant; ak287's job slowed it ~5x).
+  Evaluation scripts/sci_noise_is_pilot.py -> data/sci/noise_is/pilot/, figures/noise_is_pilot_{coherence,sections,clock}.png.
+  Median cc of 10-day ZZ stacks vs pilot mean (coda window), none vs onebit: 0.1-0.3 Hz 0.80/0.75 (<=25 km) .. 0.71/0.64 (75-100 km);
+  0.3-0.6 Hz 0.92/0.77 .. 0.51/0.36; 0.5-1 Hz 0.92/0.46 .. 0.39/0.30; 1-2 Hz (<=25 km) 0.78/0.30. TT similar or better.
+  Fraction of pair-bands with 10-d cc >= 0.6 (ZZ BB/PB, none): 0.90 / 0.65 / 0.43 / 0.81. Short-period pairs as good as BB/PB.
+  => DECISION: no time-domain normalisation ('none'); one-bit dropped. NC short-period verticals kept (ZZ).
+  CLOCK test FAILED its target: ballistic-window clock term (dt+ + dt-)/2, ZZ 0.1-0.3 Hz, 15-day stacks, pairs <= 30 km: scatter
+  95 ms per pair (90th pct 186), triangle closure rms 215 ms (clocks would close exactly) -> estimator noise/source effects, not clocks.
+  Needs the coda-intercept estimator dt(tau) = delta + eps*tau, higher bands (0.3-1 Hz short pairs, cc ~0.9) and longer stacks.
+
+## 2026-11-27 — Inter-station 0.1-2 Hz FULL RUN started; clock estimator v2 (coda intercept)
+- Full run 2019-01-01..2026-11-23, variant 'none' only, 12 workers, nice 10: `scripts/run_noise_is_full.sh [workers]` (resume-safe), log logs/noise_is_full.log. ~110 s/day/worker -> ~7-8 h.
+- First launch FAILED (wrong python, no obspy -> every station 'error'); the script had written '.none' markers that would have skipped those
+  days on resume. Removed the 2761 bogus markers/QC files (only days where all stations were 'error'); kept the 123 pilot npz.
+  FIX in sci_noise_is.py: station 'error' now retried like fetch_failed; >= 50 % stations erroring -> STOP the run, nothing written.
+- Network grows 22 sites (Jan 2019) -> 43 (2024+): BK stations installed 2019-02 .. 2024-07 (NCEDC epochs checked), NC.KPR 2019-05, KLR 2022-10, KZE 2025-06.
+  => network medians must use constant-pair subsets.
+- scripts/sci_noise_is_clock.py: MWCS shifts in short windows on both lag signs, fit dt(tau) = delta + eps*tau (delta = clock change
+  c_b - c_a, eps = -dv/v), 3 iterations undoing the fitted clock+stretch (removes the ~5-10 % MWCS under-estimate). Synthetic test on a
+  real pilot CCF: clock and stretch recovered to 0.02 ms / 1e-6 in all bands 0.1-2 Hz. Modes 'all' (from tau=0) and 'coda' (|tau|>=t1).
+  Network solve per stack window (Huber WLS, sum=0). Dev run on the pilot with +20 ms injected at KCPB in the 2nd half -> data/sci/noise_is/clock_dev/.
+- Fable code review of the clock estimator v1: signs all correct; problems = large clock errors silently dropped (cc/|dt| gates before
+  alignment), coherence weights degenerate, MWCS errors too small, window set varying, gauge moving, inj_err not a precision number.
+  v1 dev run stopped before results (v1 kept in scratchpad). v2 = cascade prior (0.1-0.3 Hz full-waveform xcorr, then band to band),
+  failures kept as rows, symmetric +-c window pairs (immune to dv/v and odd-in-tau shifts), independent-bin MWCS errors with floor,
+  leave-window-out reference, coda start d/1 km/s + 3/fmin, sigma_eff with pair MAD, robust rescale, fixed core gauge, step-test noise
+  (std over core stations), injection from mid-window. Synthetic: +20/-15/+1200 ms recovered to 0.02 ms, all bands, both modes.
+- CLOCK v2 PILOT RESULT (data/sci/noise_is/clock_dev/precision.csv, figures/noise_is_clock_dev.png; 123 days, 247 pairs <= 40 km):
+  combined over ZZ+TT and all 5 bands, mode 'all': station clock scatter median 5.8 ms (10-day) / 3.9 ms (20-day), p90 9.4 / 8.6 ms;
+  step-test noise (1 sigma) 8.7 / 7.4 ms; +20 ms injection at KCPB recovered with error -2.0 / +2.6 ms. => target ~10 ms MET.
+  Single bands: 0.1-0.3 Hz ~40-50 ms (useless alone), 0.5-1 and 1-2 Hz ~6-11 ms best. 'coda' mode much worse (2-5x; low coherence,
+  success 25-70 %) -> use 'all' mode (symmetric averaging still cancels dv/v). Pilot contains the M7 and July vs winter sources: included.
+  Detection: ~25 ms (3 sigma) steps per station per 10-20 days; KMR/KMPB ms-level drifts are below this; B046 seconds trivially.
+
+## 2026-11-28 — Repeater delay measurements (P/S/coda), 2008-2026, 56 stations
+- `scripts/sci_repeater_delays.py` (plan plans/repeater_delays_plan.md; Fable plan + code reviewed), run `all --procs 16`, conda env lfe, log logs/repeater_delays.log.
+  Outputs data/sci/repeater_delays/{pairs,calib,direct,coda_windows,coda_fit}.parquet.
+- 5675 within-cluster pairs (fixed_95 u fixed_90). Origin-offset pre-alignment: |L0| median 150 ms, 95% 560 ms; refine pass (P Z 2-8 Hz, >=3 stations)
+  changed the pre-alignment median by 10 ms.
+- AIC picks: P 19449/22199 ok, S 16629/22199 ok; pick - Furlong 3-D prediction median -0.12 s (P), -0.04 s (S).
+- Direct windows: 1,174,649; 67.8% kept (CC >= 0.9, not at the +-50 ms search edge). Edge fraction 10.7% overall (P 5-7%, S 12-16%; worst KRP, KKP, RVIT ~22%).
+  All 56 stations and 5664 pairs contribute.
+- Raw delays are dominated by origin-time error (|delay| median ~165 ms, common to all stations).
+- Per-pair Huber fit of a source shift (dx,dy,dz,dt0) with Furlong 3-D travel-time gradients (tt3d.npz gp/gs), 2-8 Hz P+S, pairs with >= 5 stations (5322):
+  |dx,dy| median 106 m, |dz| 39 m, |dt0| 167 ms. Residual MAD after the fit: P 1.7-2.0 ms, S 1.8-2.2 ms, and it does NOT grow with time separation
+  (<30 d: P 1.73 / S 1.81 ms; >5 yr: P 1.83 / S 1.89 ms). (Exploratory, scratchpad; not yet the inversion.)
+- Coda (2-8 Hz, 4 s windows from S+3 s, delay = a + b*lapse, dv/v = -b): 153,277 pair x station x comp fits; dv/v median 0.003%, MAD 0.05%;
+  no trend with separation (<30 d 0.0065%, >5 yr -0.0023%; MAD 0.04-0.06%).
+
+## 2026-11-28 — NCEDC phase picks 2008-2026
+- `scripts/dl_ncedc_picks.py`: FDSN event, includearrivals, monthly QuakeML; XML guard refuses DOCTYPE/ENTITY. Raw in data/catalogs/ncedc_picks_raw/,
+  table data/catalogs/ncedc_picks_studybox.csv.
+- 380,066 picks, 8006 events; P 326,884, S 53,182; 97% manual.
+- P picks/event rise from ~21 (2008) to ~35-45 (2010-2024) to ~57-66 (2025-26); S/event 2-10; picking stations per year 193-486.
+  This coverage change must be controlled in the ordinary-earthquake 4-D (method 2).
+- Next: time-lapse inversion plan -> Fable plan review; example figure of a long-lived cluster.
+
+## 2026-11-28 — Repeater 4-D tomography: rays + main inversion
+- Plan: plans/repeater_timelapse_inversion_plan_v2.md (resolution-matched 4-D; supersedes v1). Earlier bulk test (scripts/sci_repeater_bulk_dvv.py, data/sci/repeater_bulk_dvv/):
+  apparent quake steps (2010 +0.0065 %, 2019 -0.0088 %, 2022 +0.0121 %) were NOT real, placebo dates gave the same.
+  Defensible result: path-averaged |dv/v| < ~0.01 % at any date, seasonal <= 0.004 %.
+- Rays: scripts/sci_repeater_4d_rays.py (PyKonal, Furlong 3-D model, 0.5 km grid, source at station by reciprocity; 1100 family median hypocentres
+  fixed_95+fixed_90 x 56 stations x P,S). Outputs data/sci/repeater_4d/rays_cells.parquet (10x10x5 km TM cells), rays_summary.parquet.
+  Check: ray-integrated/eikonal time - 1: median 0.0007, 5-95 % [-0.003, 0.005].
+  P ray-time fraction by depth: 0-5 km 0.14, 5-10 0.16, 10-15 0.12, 15-20 0.13, 20-25 0.19, 25-30 0.22, 30-50 0.03 (S similar).
+  => ~40 % of ray time is at 20-30 km (rays dive to the fast deep layer); the earlier straight-ray estimate of ~2 % was wrong.
+- Inversion: scripts/sci_repeater_4d.py (stages main|all). Event-level closure of pair delays (2-8 Hz, CC>=0.9) -> joint P+S system: per-event dt0+dx
+  (Furlong gradients), station-phase epoch terms, response-era offsets, 8 blocks (West/Cape/EastN/EastS x 5-15, 15-45 km) x 7 epochs between the
+  2010, 2014, 2019, 2021, 2022, 2024 quakes; time-mean gauges (R_diag ceiling 0.857).
+- Main run (logs/repeater_4d_main.log): 55,520 pair data -> 43,791 event-level data; 28 station-phase keys present in all epochs; families straddling
+  boundaries 39/140/159/131/124/105; 15,554 whitened rows, 5617 unknowns, trR 3725; chi2/dof 1.01 (P), 1.00 (S); sig_e 1.33/1.37 ms.
+  Cape and East blocks R_diag 0.75-0.85, formal sd 0.006-0.03 %; West blocks unresolved (R 0.02-0.71, sd 0.04-0.09 %) -> mask West P and West_5-15.
+  All resolved block-epochs within +/-0.05 %; no jumps at the quakes. Hints (formal only, ~3 sigma): EastS both layers and EastN_15-45 drift
+  ~0.03-0.04 % faster after 2019; Cape_15-45 S -0.05 % in the 2019-21 epoch. Awaiting placebo/injection.
+  Figure: figures/repeater_4d_main_blocks.png (scripts/fig_repeater_4d_main.py).
+- Fable code re-review: no MUST bugs. Applied: KMR clock injection moved to 2018-01-01 (2016 date fell inside a short response era and was absorbed);
+  sensitivity runs with different data use iters=5 (sig_e re-estimated); F-test also with effective k = trR(with blocks) - trR(no blocks) (~80 vs 96 nominal);
+  band 1-4 run renamed band_1-4_Sonly (no P keys); checker restricted to 5-45 km; old null-space check (1e-6*max eigenvalue) was meaningless
+  (threshold dominated by gauge rows) -> replaced by prior-scaled check.
+- Fable prior-scaled result: only 25 of 5617 modes prior-dominated, all West blocks / weak era offsets / dx at KRP:S, KCT:S; no gauge leak into
+  non-West blocks (WC 10..1000 changes blocks < 0.002 sd). Block sd plausible (naive 0.0015-0.005 %, inflated 4-10x by trade-off with event dt0/dx).
+  WARNING: a 0.5 % change at 0-5 km near the coast leaks up to 0.11 % into a block (rms 0.03 %) -> important for the "no deep change" claim; check in injections.
+- Full test run started (logs/repeater_4d_all.log): 500 family bootstraps, 200 placebo epoch-boundary sets, 9 injections, 12 sensitivity runs, F-test.
+
+## 2026-11-28 — Repeater 4-D full tests + shallow post-quake S transient
+- Full 4-D run (logs/repeater_4d_all.log; scripts/sci_repeater_4d_summary.py -> data/sci/repeater_4d/summary_*.csv): blocks show NO change beyond random-date placebo:
+  max|t| 3.63 vs placebo 95 % 3.74 (p=0.10); rms 0.020 % vs placebo median 0.018 % (p=0.27); 1 of 78 resolved block steps > placebo 95 % (~4 expected).
+  Wiggles do not reproduce: correlation with main 0.98 no_KMR, 0.86 band 4-12, 0.78/0.50 even/odd families, 0.27 post-2019, 0.00 fixed_90.
+- Injections: 0.1 % block steps recovered 0.89-0.98, leak <= 0.01 %; checker 0.96; decay 1.02; KMR 5 ms clock leaks 0.012 %; shallow 0.5 % coast change
+  leaks 0.11 % into EastN_5-15 P (shallow can fake deep, not hide it). Minimum detectable block step 0.035-0.07 %.
+  F-test blocks vs station-only: F=1.54 (k=96) / 1.85 (k_eff=80) on 11829 dof.
+- Epoch-averaged station terms: KCT S +11.3 ms at 2024 M7.0 (placebo null95 6.6 ms), P -1.1 ms.
+- Direct pair-residual check at all 56 stations (source-corrected residuals srcres from per-pair 4-param fit; data/sci/repeater_4d/straddle_steps.csv,
+  straddle_placebo.csv; figure figures/repeater_station_steps.png, scripts/fig_repeater_station_steps.py): BK.PETL P and S both rise ~+8-10 ms gradually
+  during 2023-early 2024 (P ~ S in ms -> timing/clock-like, not velocity).
+- FINDING (candidate): transient S slowdown after the 2024-12-05 M7.0 at onshore stations around Cape Mendocino/Petrolia (KCT +14.5, KSM +9.3, KPR +8.8,
+  PETL +7.8, WLKR +7.5, RBOW +5.8 ms S; P mostly ~0, KCT P +4.6) in the first 30 d, decaying to ~+4 ms at 50-90 d and ~0 by ~200 d.
+  Mean S jump over 24 stations 2.43 ms vs placebo (40 random dates) mean 0.04, sd 0.51, max 0.99. Same stations (KCT, KPR, RBOW, KMPB) +3.5-6 ms S after
+  the 2021-12-20 M6.2, but network mean there (0.23 ms) is within placebo.
+  Caveats: only 6 families active in first 30 d after M7.0; cluster chosen after looking (selection bias); pre-quake running-median excursions reach -4.5 ms;
+  source effects of early post-mainshock repeaters not excluded.
+  Rough size: ~10 ms S in top ~0.5-1 km -> dlnVs ~1-3 %, S >> P (crack/fluid-type shallow damage + healing).
+  Figure figures/repeater_postseismic_S.png (scripts/fig_repeater_postseismic_S.py). Epoch-based 4-D cannot see this (averages over ~2-yr epochs).
+
+## 2026-11-28 — Inter-station 0.1-2 Hz archive COMPLETE: 2884/2884 days, 26 GB (ccf_none). 22 sites (2019-01) -> 44 (2026-11).
+- 2025-03-29/30: NCEDC archive has corrupt Steim2 records for PB B045/B046/B047/B049 -> new status 'corrupt' (not retried; sci_noise_is.py
+  catches InternalMSEEDError); those two days done without the 4 boreholes.
+- Clock solve over 2019-2026 started: 20-day windows, mode 'all', <= 40 km, +20 ms injection at KCPB -> data/sci/noise_is/clock_full/, log logs/noise_is_clock_full.log.
+- CLOCK SOLVE 2019-2026 (20-day, ALL bands/comps, 293 pairs <= 40 km): many real timing problems found (figures/noise_is_clock_full_stations.png,
+  per-window median gauge): B046 drift to -6 s during 2020, reset early 2021 (= the known B046 problem, found blind); KPR -200..-300 ms
+  2019-2020 then back to 0 mid-2020; KLR clean -210 ms step mid-2026; KBN smooth -1.2 .. +2.3 s excursion 2025-26; BRIC 2022-23 seconds
+  excursion; DMOR 2022-23 erratic seconds; KMR ERRATIC +-seconds from 2025-11 to 2026-10 (matters for LFE products using KMR late 2025-26:
+  check!); KBS/KKP erratic throughout (short-period); KCR ~-150 ms 2024-25; KMPB within +-10 ms (good).
+- Per-window network solve is INCONSISTENT when pairs come and go (each pair's delta is vs its own reference span): injected +20 ms at
+  KCPB recovered only ~8 ms at network level while pair level gave ~17 ms. Fix: joint all-window solve delta_ab(w) = c_b(w) - c_a(w) + o_ab
+  (scripts/sci_noise_is_clock_clean.py), flags |c| > 30 ms / isolated jumps, 3 passes.
+
+## 2026-11-28 — Repeater family 151 deep-dive + coda-wave interferometry of co-located pairs (user driving)
+- User took the driver's seat; terminology: "random-date null test" not "placebo".
+- Family view: figures/repeater_family_timeline_fixed_95.png (scripts/fig_repeater_family_timeline.py), figures/repeater_families_regions.png. 448 fixed_95 families, 286 are 2-event; offshore families mostly start after 2024 M7.0 (55/93); ~100 Cape families span 2008-2026.
+- Family 151 (16 ev 2008-2020, 40.29N 124.49W, 20.7 km; merges with family 234 at 90 % -> 29 ev 2008-2024): fig_family_waveforms.py; fig_family_moveout.py (35 stations, azimuth 22-131 deg only); fig_family_corrected.py (origin correction); fig_p_align_s_check.py.
+  Pair 2014-12-29 vs 2020-12-29: catalog origin difference ~-125 ms; S ~30 ms early at eastern stations, +11 KCT -> explained by ~290 m eastward source offset (small M1.8-2.1 events = neighbouring patch). KCO -24 ms P = station problem (drifts since 2017). PETL P=S +10 ms step early 2024 = timing problem, not precursor.
+- fig_before_quakes.py + fig_path_changes.py: no precursory change at ~1-2 ms; path dt/T across quakes same as quiet control (~0.01-0.02 %).
+- Fable idea session: combine direct P, S-P and coda. Late coda forgets source offset (pair 2330/4227 coda delay returns to origin-time difference by S+25-45 s, +3+-4 ms); coda CC loss gives separation (~220-300 m) independent of model. Figures figures/coda_lapse_pairs.png, joint_direct_coda_fit.png.
+  Lesson: our "late coda >= S+8-10 s" is not late enough for separated pairs; separated pairs confound source-fade with dv/v -> use co-located pairs (<50 m).
+- New scripts/sci_repeater_coda_joint.py (Fable-reviewed; fixes: sh rounding double count; dv/v from coda-only slope tl>=8 s with per-station intercepts, joint fit kept as check with free coda step; per-station fit with own intercept; record-end 2 s trim).
+  Data data/sci/repeater_coda/ (srcfit_pairs.csv = per-pair direct-wave source fit from exploratory step; windows.parquet 3.2 M windows; pairs_fit.parquet; station_fit.parquet); log logs/repeater_coda_joint.log; figure figures/repeater_coda_joint.png (scripts/fig_repeater_coda_joint.py). 853 co-located pairs (<50 m), 2-4 Hz.
+- RESULT (dv/v %, + = faster, median +- error of median): quiet controls before 2024 M7.0 +0.0053+-0.0013 (method baseline); across 2010 +0.0065+-0.0037, 2014 +0.0042+-0.0022, 2019 +0.0042+-0.0021, 2021 +0.0084+-0.0059, 2022 -0.0009+-0.0124 (all = baseline, no change); across 2024 M7.0 -0.0200+-0.0034 (~0.025 % drop vs baseline, ~7 sigma).
+  Recovery: controls starting 0-30 d after M7.0 +0.023 %, 30-90 d +0.012, 90-365 d +0.007, >1 yr -0.003; 2024-spanning pairs drop shrinks with later-event delay (30-180 d -0.023, 180-400 d -0.021, 400-800 d -0.010).
+  Per-station drop across M7.0 at nearly all stations (-0.01 to -0.1 %), smallest at Cape stations; per-station values noisy and baseline includes post-M7.0 healing controls -> to refine.
+  Coda (volume) sees a region-wide co-seismic slowdown + ~1 yr healing that direct-wave blocks (detection ~0.05 %) could not.
+
+## 2026-11-28 — Continuous dv/v(t) from repeat pairs (first look)
+- User asked for continuous change over time across paths, not quake bins.
+- Method: each co-located pair (i,j) at station s gives d = v_s(tj) − v_s(ti) (coda ≥ 8 s after S, 2–4 Hz, from data/sci/repeater_coda/). Solve v(t) on 3-month nodes with linear interpolation, plus a constant per-pair bias term (fitted +0.006%, unexplained), random-walk smoothing (0.008%/node, chosen by 5-fold cross-validation), a data noise floor (0.015% network, 0.03% station, because the jackknife sd is about 5× too small) and Huber robust weights. Gauge: mean over 2010–2023 = 0. Errors come from a 200× bootstrap over pairs. Null = random-sign null test (pair signs flipped at random, which keeps the sampling but removes any time signal).
+- Script: scripts/sci_continuous_dvv_firstlook.py (scratch copy). Figure: figures/continuous_dvv_firstlook.png.
+- Result:
+  - Network curve is flat within the null from 2010 to late 2024.
+  - It drops about 0.03% at the 2024 M7.0, then partly recovers to about −0.015% by 2026.
+  - There is a small drop at the 2010 M6.5 (about −0.01%, at the edge of the null).
+- Per station:
+  - 2024 drop at most stations, strongest in the south (HALS, B934, JEWT, KCPC) and at the Cape (KBU, B049, PETL).
+  - KHMB in the north does not drop.
+  - In 2010 the northern stations (KHMB, JCC, KCR, KMR, KIP) drop.
+  - KBU, B049 and KHBB slow from about 2021–2022, which matches the 2021 M6.2 and 2022 M6.4, but coverage there is thinnest (about 10 pairs).
+- Caveat: each station curve mixes families at different locations. Not yet Fable-reviewed; exploratory.
+
+## 2026-11-28 — Per-path dv/v(t) (path = repeat family fixed_90 → one station), first look
+- Script: scripts/sci_paths_dvv_firstlook.py.
+- Method: unknown v at each event of the family. Data are pair coda dv/v (2–4 Hz, ≥ 8 s after S) minus the +0.0062% pair bias. Random-walk smoothing 0.008%/√quarter, noise floor 0.03%, Huber weights. Gauge: mean of pre-2024 events = 0. Bootstrap over pairs.
+- Figures:
+  - figures/paths_fam259_firstlook.png: family 259, 37 events, 40.29N 124.51W, 20 km; one panel per station.
+  - figures/paths_2024_map_firstlook.png: 2024 step per path drawn as source–station lines.
+- Counts: 541 paths with ≥ 5 events (45 families); 115 have a usable 2024 step (17 families).
+- Result:
+  - 2024 step: 77% of paths are slower; median −0.007% (IQR −0.011 to 0.000).
+  - 41 paths have |step| > 2 sd, nearly all slower, mostly paths going east and SE from the Cape.
+  - Family 259 paths are mostly flat at ±0.01%. JCC, KCR and KMR slow by about 0.012%.
+  - Some paths show 2010–2014 dips (B049, KFP, KHMB) or a step down around 2014–2016 (B933, KSM). These are not yet tested.
+- Limits:
+  1. Pairs per path ≈ events − 1. Only co-located pairs (< 50 m), which do not span more than one quake, were measured, so the pair graph is a chain with no redundancy. Flat lines across gaps come from the smoothing.
+  2. All big families sit near 40.29N, so the paths fan east from one small source area. Spatial coverage is a fan, not a grid.
+- Next: measure all within-family pairs (incl. > 50 m with source correction, and pairs spanning more than one quake) for redundancy.
+- JOINT CLOCK SOLVE (fixed: flags seeded from per-window solves, flagged vs station median): 418/4511 station-windows flagged (9 %);
+  clean station clock scatter median 5.5 ms, p90 9.1; +20 ms injection at KCPB recovered 16.6 ms (pair-level ~17; ~85 % recovery from
+  reference mixing); step-test noise 4.0 ms. figures/noise_is_clock_joint.png, data/sci/noise_is/clock_full/{clock_joint_real.csv, clock_flags.csv}.
+  Flagged: PETL clean +55..60 ms offset from late 2023 (digitiser/FIR metadata?); KBS, KKP unsolvable (erratic); KCR, KBN, KFP, KIP, KSM
+  (short-period) episodes; B046 2019-2021 drift (known); KPR -190 ms 2019-20; BRIC 2022-23; DMOR 2022-23; KMR from 2025-08: pair fits
+  fail (16 -> 1-2 pairs) + seconds-scale erratic clock => KMR DATA bad from ~2025-08 (not only timing); KLR -230 ms 2026; RBOW 2025-10/11.
+  ~30 stations clean throughout (all PB boreholes except B046, B93x, KMPB, KCT, KHBB, new BK).
+- Per-pair files assembled: /data/wsd02/maleen_data/MTJ_IS/pairs/ (941 pairs).
+- dv/v script scripts/sci_noise_is_dvv.py v2 after Fable review (fixes: clock masks 'big' for both-sides / any flag for one-sided,
+  absent clock windows of solved sites = bad, flagged with < 3 pairs = bad; unit energy per day/band; split-half coherence + per-block cc;
+  REF_END 2024-10-05; t1 = d/1 km/s for >= 0.5 Hz; grid-edge NaN). Output /data/wsd02/maleen_data/MTJ_IS/dvv_v2/. Smoke test: 60-day
+  series wander ~+-0.1 %; M7 drop visible ~-0.06..-0.1 % on B045_B047 and KCPB_KMPB (ZZ and TT). Full run started (10 workers, ~30 min).
+- Network stage scripts/sci_noise_is_net.py written (per-event frozen coherence from pre-event blocks, placebos incl. seasonal,
+  injection detection limits, back-fit series, subsets all/le25/const/noSP); under Fable review.
+- Network script fixed after Fable review (2019 M5.6 weakly frozen with 1-2 pre blocks; coh_series = block median for all; weights
+  capped at p90 + n_eff; 'const' = >= 80 % overall and >= 50 % every year; unweighted median step; seasonal robust + step_minus_seas +
+  n_eff_seas; claim rule (ZZ+TT, caus, acaus, ZZ, TT all < 5th placebo pct) -> claims.csv; CCMIN 0.5/0.7 sensitivity; det90 = lower
+  bound). Trial on ~270/941 pairs (preliminary): 0.1-1 Hz ZZ+TT steps M7 -0.11 % (z -14, claimed all W), Ferndale -0.04 % (z -5..-6,
+  claimed), Petrolia -0.02 % (z -2..-3, claimed W=30 only), 2019 M5.6 none; 0.5-1 Hz M7 -0.155 %; det90 ~0.03-0.05 %.
+
+
+## 2026-11-28 — All within-family pairs → per-path dv/v(t) (Fable plan + code reviewed)
+
+**Code changes** to scripts/sci_repeater_coda_joint.py:
+- `--sepmax` and `--keep-multi` (allow pairs that span more than one quake) and `--swap` (symmetry test).
+- Coda starts 8/15/25 s after S.
+- Optional per-station decaying source-leak term (tau 5/10 s).
+- Per-station robust fits with a 'var' column.
+
+**Production run:** sepmax 300 with keep-multi, 4138 pairs, 13.9 M windows. Output in data/sci/repeater_coda_all/; log logs/repeater_coda_all.log. About 20 min on 12 procs.
+
+**Symmetry test (100 pairs, i/j swapped):** d_ij + d_ji = 0.0000 +/- 0.0001%, so the measurement is symmetric.
+
+**The old +0.006% "pair bias":**
+- It is not a measurement artefact.
+- Fable found it is mostly real post-quake recovery (controls starting 0-10 d after a quake give +0.03%).
+- Loop closure is about 0, so it is not a constant per-pair term.
+- Decision: no bias term in the inversions any more.
+
+**Separation check** (scripts/sci_coda_sepdiag.py, figures/coda_sepdiag.png). Quiet-period controls (no quake spanned, first event > 1 yr after any quake, dt < 2 yr), 2-4 Hz coda8:
+
+| Separation | Bias (%) | Scatter (%) |
+|---|---|---|
+| < 50 m | +0.004 | 0.02 |
+| 50-100 m | -0.004 | 0.04 |
+| 100-150 m | -0.005 | 0.07 |
+| 200-300 m | -0.029 | 0.15 |
+
+- Loop-closure scatter grows similarly with separation.
+- The decaying-term variants don't reduce the scatter at 2-4 Hz.
+- Decision: pairs < 100 m, coda8; the noise floor grows with separation (x1 below 50 m, x1.8 at 75 m, x3.2 at 125 m).
+
+**Per-path inversion** (scripts/sci_paths_dvv_allpairs.py). No bias term; errors from a delete-20%-of-events jackknife. Figures: figures/paths_fam259_c8_sep100.png and figures/paths_2024_map_c8_sep100.png.
+- c8 < 100 m: 912 paths, 75 families, median 10 pairs per path (was a chain before). The 2024 step is measured on 210 paths: median -0.009%, 76% slower, 87 paths beyond 2 sd (78 of them slower).
+- Robustness:
+  - c8 < 50 m gives -0.0098% (77% slower).
+  - c15 < 150 m gives -0.0058% (65% slower).
+- Family 259 paths east and SE (B932, B934, B935, B045, B047, KMR, JCC, KMPB, BRIC) slow by about 0.02-0.04% between the 2021-12-15 event and the 2023-06-30 event.
+  - That gap contains both the 2021-12-20 M6.2 and the 2022-12-20 M6.4, so we can't yet tell a gradual decline from a coseismic step.
+  - From 2023-06 to 2024-10, before the M7.0, there's a further small drop of about 0.01%, within the errors.
+  - Then there's a further drop after the M7.0, and partial recovery by 2026 on some paths.
+- Other patterns:
+  - B045 speeds up by about +0.05% over 2009-2021 (a slow trend).
+  - KFP slows over 2009-2014.
+  - These are not yet tested.
+
+## 2026-11-28 Inter-station 0.1-2 Hz noise dv/v: final network results, spatial pattern, comparison
+- Final network run (941 pairs; scripts/sci_noise_is_net.py; data/sci/noise_is/{steps,claims,summary}.csv/txt; figures/noise_is_{series,steps}.png). 30-day steps, ZZ+TT, all pairs: M7 0.1-0.3/0.1-1/0.3-0.6/0.5-1/1-2 Hz = -0.070/-0.072/-0.077/-0.100/-0.138 % (z -3.8/-10.7/-15.2/-12.7/-13.3); Ferndale -0.040/-0.047/-0.049/-0.078/-0.104 (z -1.9/-6.8/-8.3/-10.2/-8.9); Petrolia -0.010/-0.023/-0.034/-0.042/-0.070 (z -0.7/-4.0/-5.6/-5.6/-5.6); 2019 M5.6 none. Detection limits ~0.02-0.04 %. Drop grows with frequency => shallow. Supersedes the partial-data trial (M7 -0.11 %).
+- Per-pair steps: scripts/sci_noise_is_pairsteps.py -> data/sci/noise_is/{pair_steps,station_terms}.csv; figure script scripts/sci_noise_is_pairsteps_fig.py -> figures/noise_is_pairsteps_{M7_2024,Ferndale_2022}.png. M7 0.1-1 Hz: 84 % of 397 pairs negative, 85 with z<-3 vs 6 with z>+3.
+- SPATIAL: M7 drop largest for pairs near the coast/epicentre (~-0.16 % at 60 km midpoint distance) decaying to ~-0.03 % at 140 km, all bands. Near(<90 km) minus far(>120 km) median step: 0.1-1 Hz -0.090 % (z -8.8 vs 834 random dates, -8.1 vs 140 same-season dates), 0.3-0.6 -0.093 (z -6.9/-7.3), 0.5-1 -0.128 (z -9.0/-8.5); no random date as negative. Ferndale (<40 vs >70 km): 0.5-1 Hz -0.051 (z -3.6, seasonal -3.0), 0.1-1 -0.030 (z -2.6/-2.0), 0.3-0.6 ~0. Consistent with shaking-induced shallow damage decaying with distance (test script in session scratchpad dist_null.py).
+- Comparison, M7 30-day network medians: single-station SC 0.1-0.3/0.3-0.6/0.5-1/1-3/3-5 Hz -0.087/-0.165/-0.147/-0.121/-0.196 (SC 0.1-1 Hz -0.31 = microseism artefact); long-period inter-station 0.05-0.1/0.1-0.2/0.2-0.3 Hz -0.059 (n.s.)/-0.045/-0.039. All same sign; SC ~2x IS at 0.3-1 Hz (SC samples the station's own top layer, IS averages over paths). Station level: IS station terms vs SC per-station step r 0.35/0.35/-0.36 (0.1-0.3/0.3-0.6/0.5-1 Hz, n 18-19): weak, SC per-station noise 0.1-0.17 %.
+- Depth kernels for these bands: scripts/sci_noise_is_kernels.py (reuses sci_noise_lp_kernels; outputs data/sci/noise_is/kernels/). NB a first driver version would have redirected outputs into data/sci/noise_lp/ (shared module globals); killed before writing, LP files verified unchanged (06:52 Nov 25 timestamps).
+
+
+## 2026-11-28: Sudden vs gradual change, Cape-area families combined (first look, not Fable-reviewed)
+- **Scripts:** scripts/sci_steps_vs_gradual.py and scripts/fig_steps_vs_gradual.py. **Figure:** figures/steps_vs_gradual.png.
+- **Outputs:** data/sci/repeater_coda_all/steps.parquet, steps_null.parquet, steps_bg.npz.
+- **Data:** per station, all Cape-area families (fixed_90 median 40.15-40.45N, 124.75-124.05W; 257 families), pairs < 100 m, 2-4 Hz coda8. 35 stations, 15282 station-pair values.
+- **Model:** d_ij = b(tj) - b(ti) + sum_q s_q [H(tj - tq) - H(ti - tq)].
+  - b is a smooth background on monthly nodes (random walk 0.008%/sqrt(quarter)).
+  - s_q is a free step at each of the 6 big quakes.
+  - Huber weights; separation-dependent noise floor; errors from a delete-20%-of-events jackknife.
+- **Random-date null test:** an extra step at a random date (> 120 d from real quakes), 60 dates per station. Per-station 95% range -0.036 .. +0.035%; the null network median spans about -0.004 .. +0.010%.
+- **Results** (median step over stations with >= 5 straddling pairs):
+
+| Quake | Median step (%) | Stations | Slower | > 2 sd | vs null |
+|---|---|---|---|---|---|
+| 2010 M6.5 | -0.0085 +- 0.0016 | 20 | 85% | | just outside |
+| 2014 M6.8 | -0.0093 +- 0.0018 | 21 | 81% | | just outside |
+| 2019 M5.6 | -0.0006 | | | | none |
+| 2021 M6.2 | -0.0009 +- 0.0020 | | | | none |
+| 2022 M6.4 | -0.0143 +- 0.0043 | 26 | 81% | 3 slower | outside |
+| 2024 M7.0 | -0.0361 +- 0.0078 | 33 | 79% | 17, all slower | outside |
+
+- **2024 M7.0 pattern:** significant at the stations east and SE of the Cape and to the south (HALS, JEWT, B934, KIP, KHMB, JCC, KMR, ...).
+- **Answer to "when did the family-259 paths slow 2021-2023":** it is a sudden step at the Dec 2022 M6.4 Ferndale quake, not at the Dec 2021 M6.2.
+- **Background (gradual part):** mostly speeds up between quakes (recovery). There is no widespread gradual slowdown before the 2024 M7.0.
+- **Caveat:** steps and background trade off partly; the step-only random-date null is the check.
+- 2026-11-28 DEPTH PUSH (user: "pushing our observations at different depths is very important"). Plan data/sci/noise_is/DEPTH_PLAN.md; Fable plan review: 10 must-fixes (lateral dilution vs depth, matched pair sets, TT coda not pure Love, covariance + kernel discrepancy, fine-grid/LVZ kernels, omega^2 P band weights, lapse-time ambiguity, seasonal, recovery W, deep limits weak) + levers (seasonal cycle as empirical kernel, deep-only exclusion, ZR/RR). Ballistic antisymmetric dv/v is clock-immune but NOT directivity-immune (bias ~0.1-1 % at 0.2 Hz): consistency check only, >=0.3 Hz.
+  - Kernels: scripts/sci_noise_is_kernels2.py -> data/sci/noise_is/kernels/perfreq_{none,ref,soft,stiff,thin}.npz (24 freqs 0.1-2.5 Hz, 0.05-km cells in top 3 km; Furlong regional + LVZ variants of sci_dvv_depth2_kernels). Furlong alone has Vs 2.6 km/s at the surface (no soft layer). (Superseded the coarse 1-km scripts/sci_noise_is_kernels.py run, killed.)
+  - Band weights (omega^2 x coda power, Tukey-tapered per side): scripts/sci_noise_is_bandweights.py -> kernels/band_weights.csv; effective f 0.23/0.48/0.75/1.35 Hz for 0.1-0.3/0.3-0.6/0.5-1/1-2 (first version with a rectangular mask leaked to 1.6 Hz; fixed).
+  - Seasonal cycle: scripts/sci_noise_is_seasonal_ratio.py -> data/sci/noise_is/seasonal_ratio.csv. Inter-station annual amplitude tiny (0.006-0.025 %); 0.3-2 Hz peak ~day 265-277 (end of dry season = hydrology), 0.1-0.3 Hz peak ~day 205 (July; likely noise-source seasonality, not a hydrology reference). M7/annual ratio 0.3-0.6/0.5-1/1-2 Hz = -11.6/-8.6/-6.3 (all pairs), -16/-10/-6.3 (<=25 km): M7 relatively stronger toward low frequency than hydrology => deeper than the seasonal change (kernel-free).
+  - Matched pairs: on <=25 km pairs the M7 30-day step is ~flat with frequency (ZZ -0.111/-0.095/-0.103/-0.115, TT -0.122/-0.151/-0.179/-0.167 %); coastal (<90 km from M7) TT up to -0.24 % at 1-2 Hz. The all-pairs frequency trend (-0.07 -> -0.14) is partly pair geography. TT > ZZ at the M7 in every band.
+  - Joint depth fit: scripts/sci_noise_is_depthfit2.py -> kernels/{depthfit2_obs,depthfit2}.csv; figure scripts/sci_noise_is_depthfit2_fig.py -> figures/noise_is_depth.png. Ensemble 5 velocity x f_Love {0.5,0.75,1} x body fraction {0,0.2,0.4}; covariance from simultaneous random dates (or same-season); 25 % kernel discrepancy; envelope dchi2.
+    Petrolia & Ferndale: best uniform-from-surface H ~0.75-1 km; deep-only (>=3 km) rejected dchi2 7-24 (W30/W60). M7: best H ~3-7 km; top <=1 km disfavoured dchi2 4-11 (<=25 km and coastal sets, all W, both nulls) but only 0.3-1.6 on all pairs (3 bands); deep-only >=3 km dchi2 4-10, >=10 km only 1-4 (crude body kernel lets flat spectra fit; LFE paths exclude -0.5 % at 10-30 km). Bottom of the M7 change not bounded by noise.
+    CAVEAT: lateral footprint not modelled - M7 damage offshore/near rupture could reach the wide low-frequency coda footprint and mimic depth (Petrolia/Ferndale epicentres near the coast). Fable code review of these scripts running.
+
+
+## 2026-11-28 - CORRECTION after Fable review: sudden vs gradual steps
+Corrects the previous entry, "Sudden vs gradual change, Cape-area families combined".
+
+**Fable verdict:** partly supported. Fixes applied in scripts/sci_steps_vs_gradual.py and scripts/fig_steps_vs_gradual.py; figure figures/steps_vs_gradual.png regenerated.
+
+- **Fixes:**
+  - **Null:** a network-level random-date null test (same date at all stations, 300 dates). The old per-station pooled null was about 2x too narrow.
+  - **Pair filter:** a station's step counts only with >= 5 EXCLUSIVE pairs, i.e. pairs spanning only that quake. Previously pairs spanning both 2021 and 2022 counted for each.
+  - **Smoothing:** steps reported over smoothing x0.25 / x1 / x4.
+  - **Background panel:** masked outside each station's data span.
+- **Outputs:** data/sci/repeater_coda_all/steps_srw{0.25,1,4}.parquet, steps_netnull_srw*.parquet, steps_bg_srw*.npz.
+- **Network null (x1):** sd 0.0057%, 95% range -0.0092 .. +0.0126.
+- **Results** (median step %, range over smoothing, sd from null at x1):
+
+| Quake | Median step (%) | Range over smoothing | Sd from null | Verdict |
+|---|---|---|---|---|
+| 2024 M7.0 | -0.036 | -0.024 .. -0.048 | -6.6 | robust; 31 stations, 17 individually > 2 sd, all slower |
+| 2022 M6.4 | -0.012 | -0.007 .. -0.026 | -2.0 to -2.6 | only 6 stations with exclusive pairs, all slower; fraction of random dates as extreme 0.003-0.01 |
+| 2021 M6.2 | -0.001 | | | nothing at any smoothing |
+| 2019 M5.6 | | | | nothing |
+| 2010 M6.5 | -0.007 .. -0.012 | | -1.2 to -2.0 | marginal, not significant (6 quakes tested) |
+| 2014 M6.8 | -0.004 .. -0.021 | | -1.4 to -2.1 | marginal, not significant (6 quakes tested) |
+
+- **Claim 1, reworded:** the family-259 slowdown between its 2021-12 and 2023-06 events fits a step at the 2022 M6.4, not at the 2021 M6.2. Family 259 has no events in the gap, so the attribution comes from other families.
+- **Claim 3, now an upper limit:** no precursor is detected. A synthetic recovery test (a -0.03% ramp over 2 yr before 2024) shows slowdowns smaller than about 0.02-0.03% cannot be excluded; there are only about 3 pairs per station between 2022 and 2024.
+- **Other Fable points:**
+  - A step includes the early post-seismic recovery (days to weeks), so it is not a pure coseismic drop.
+  - Pairs straddling no quake still show about +0.004% (86% of stations positive). Unexplained; adding a bias term lowers the background trend by about 1/3 but leaves the steps unchanged.
+  - Background and steps trade off, and only their sum is well fixed by the data.
+- **Open SHOULDs:** a post-seismic log-recovery term or a drop-first-30-d variant; model-free pair medians.
+- 2026-11-28 Fable CODE REVIEW of the depth fit: no indexing/weighting bug, but headlines weaker: (a) deep-only rejection holds only for H1 = 3 km with beta <= 0.4; deep >= 10 km dchi2 M7 1.5-3.3, Ferndale 5.5, Petrolia 1.8-7.8 (beta free => flat spectra fit at any depth) => noise does NOT exclude a change only below 10 km; deep limits must come from LFE/repeaters. (b) M7 "3-7 km" depends on the 25 % kernel term and TT (KERR=0: chi2 16.9/8, best H 2 km; ZZ alone: no depth resolution; TT alone best 3 km, top-1-km dchi2 3.1); no isotropic model gives TT/ZZ ~1.4-1.7. (c) kernel-term iteration not a proper likelihood; (d) same-season median not subtracted (Petrolia deep>=3 12.3 -> 9.6); (e) covariance from ~10-40 effective dates; (f) amplitudes member-dependent; (g) random dates include M7 recovery.
+  - LATERAL FOOTPRINT confound confirmed: low-frequency coda windows (30-90 s) average 2-4x larger areas than 1-2 Hz (18-38 s). M7 per-pair: 1-2 Hz step falls 3-15x from near-coast (59-79 km) to far (>100 km) pairs, 0.1-0.3 Hz barely falls => far pairs see the coastal change only at low frequency and flatten the pooled spectrum. Local changes (Petrolia/Ferndale) are diluted more at low frequency, mimicking "shallow". So the M7-vs-smaller-quake depth contrast is NOT established.
+  - Test scripts/sci_noise_is_lapse_footprint.py -> data/sci/noise_is/lapse_footprint.csv (per-pair step ~ log lapse + log epicentral distance, W30): M7 distance slope +0.10..+0.16 %/ln-unit (dominant), lapse slope +0.02..+0.10 (modest dilution). At 30 s lapse & 80 km: M7 ZZ -0.125/-0.120/-0.142/-0.128 (0.23/0.48/0.75/1.35 Hz, flat; 0.1-0.3 extrapolated from 60-110 s), TT -0.128/-0.173/-0.192/-0.207 (rising). Petrolia TT -0.04/-0.05/-0.06/-0.05; Ferndale TT -0.10/-0.11/-0.12/(n.s.). Between-band footprint differences (U, scattering) remain uncontrolled.
+  - ROBUST: drops strongest where shaking strongest; high-frequency bands (top ~1-2 km) show the largest coastal drops => shallow damage certain. NOT ROBUST: depth extent of the M7 change (1-2 km vs several km) from coda spectra alone. Next decisive test: ballistic (direct-wave) dv/v at >=0.3 Hz (path-only sampling, no footprint) + forward footprint model (klat2 x damage map).
+
+## 2026-11-28
+
+## Recovery after the quakes (first look, not Fable-reviewed)
+- **Scripts:** scripts/sci_recovery_after_quakes.py and scripts/fig_recovery_after_quakes.py.
+- **Figure:** figures/recovery_after_quakes.png. **Log:** logs/recovery_srw1.log.
+- **Outputs:** data/sci/repeater_coda_all/recovery_modelfree.parquet and recovery_srw1.pkl.
+- **Data:** Cape-area families, pairs < 100 m, 2-4 Hz coda8, 35 stations.
+- **(a) Model-free:** pairs spanning ONLY the 2024 M7.0 (first event before, second after); dv/v vs days after the quake of the second event. Bin medians:
+
+| Days after the M7.0 | dv/v (%) | Pairs |
+|---|---|---|
+| ~55 | -0.048 | 91 |
+| ~120 | -0.031 | 53 |
+| ~250 | -0.024 | 278 |
+| ~500 | -0.014 | 366 |
+
+  This is a clear log-like healing curve. It is about halved by about 1 yr and not finished after 1.5 yr.
+- **(b) Model:** d = background random walk + sum_q A_q [g(tj) - g(ti)], with Snieder et al. (2017) relaxation g (tmin 1 d, tmax from a grid over 30/100/300/1000/3000 d or a permanent step). The tmax values are fitted jointly for 2024, 2022 and the rest. Event jackknife (10 draws).
+  - **2024:** best tmax 3000 d in all 10 jackknife draws. A permanent step is strongly rejected (misfit +88) and 1000 d gives +19. With only 1.9 yr of post-quake data this means "longer than about 3 yr"; the upper end is not pinned.
+  - **2024 drop size:** the fitted drop at day 1 is +0.063% (slower; jackknife sd of the median 0.026). This is an extrapolation: the first post-quake data are at about 50 d.
+  - **Model vs data:** the model curve sits above the model-free medians at 50-500 d, because the background absorbs part of the change. Trust the model-free curve more.
+  - **2022 M6.4:** only one model-free bin (~500 d, 74 pairs, -0.002%), so the recovery is not resolved (jackknife tmax spread 30-3000 d).
+  - **2010, 2014, 2019, 2021:** the fitted drops (-0.10 to +0.05) are meaningless extrapolations; there are no data in the first weeks.
+  - **Per-station 2024 drop map:** inland and east stations look slower and some coastal Cape stations faster, but the values are noisy extrapolations. Not interpreted.
+
+
+## 2026-11-28 - CORRECTION after Fable review: recovery after the 2024 M7.0
+
+This corrects the previous entry "Recovery after the quakes (first look)".
+
+**Verdicts:**
+- **Slowdown after the M7.0:** supported. The random-date null level is +0.005..+0.012%.
+- **Healing-curve shape:** weak.
+  - The bins hold few events: 5 events at ~55 d and 3 at ~120 d.
+  - Event-bootstrap errors are 2-2.5x the pair-level errors.
+  - The recovery trend is +0.033 +- 0.011 %/decade pooled and +0.016 +- 0.008 within family+station, i.e. ~2 sigma. Random-date null slopes reach -0.04 +- 0.013.
+- **Pre-quake time:** mixing different pre-quake times is NOT the issue. First events >= 2023-06 give the same curve.
+- **Healing time:** NOT resolved.
+  - In a synthetic recovery test, a true 100 d was recovered as 1000 d.
+  - 3000 d is the grid edge.
+  - Rejecting a permanent step depends on the background stiffness (held-out misfit +7 at SRW x4).
+  - The step rejection is dominated by 6 stations, BK.HALS alone giving 49 of the 140.
+- **The "0.06% drop at day 1":** not a valid number. The measured value is -0.048 +- 0.014% at 40-50 d (5 events).
+- **2010 / 2014 / 2019 / 2021 fitted drops:** meaningless; do not quote them.
+
+**New figure (model-free only):** figures/recovery_after_quakes.png from scripts/fig_recovery_after_quakes.py, with event-bootstrap errors and pairs/events per bin:
+
+| Days after M7.0 | dv/v (%) | Pairs | Events |
+|---|---|---|---|
+| 0.2 | -0.009 +- 0.008 | 42 | 2 |
+| 6 | -0.036 | 6 | 1 |
+| 55 | -0.048 +- 0.015 | | 5 |
+| 117 | -0.031 +- 0.013 | | 3 |
+| 243 | -0.024 +- 0.006 | | 16 |
+| 506 | -0.014 +- 0.005 | | 27 |
+
+**Observation:** the hours-after bin (2 events) is less slowed than the 55 d bin. This could be coda contamination by the aftershock sequence or a delayed drop, but it rests on 2 events only and is not interpreted.
+
+**Open SHOULDs:** choose tmax by held-out events; station jackknife; SRW x0.25/x4 profiles; tmin sensitivity; random-date null curve.
+
+(Addendum: pair counts for the 55/117/243/506 d bins above are 91/53/278/366.)
+
+- 2026-11-28 Literature check: deep dv/v from ambient noise (subagent; PDFs in session scratchpad dl/, not kept)
+  - Deep (>5-10 km) claims all follow large events with large signals and rest on period->depth mapping (fundamental-mode coda) or late-coda body-wave arguments; never independently resolved:
+    Rivet 2011 GRL (Guerrero 2006 SSE, -0.2% at 11-15 s, 5-20 km); Rivet 2014 GJI (2009-10 SSE, -0.8% at 12-24 s, mid/lower crust, inversion resolves to ~20 km, error 0.1-0.2% per 40 d);
+    Froment 2013 GRL (Wenchuan, >0.2% at 12-20 s vs <0.1% at 1-3 s; ~10-20 km); Obermann 2014 JGR (Wenchuan lapse-time RT kernels, late coda -> >20 km, 100-d stacks);
+    Wang 2019 JGR (Tohoku, Hi-net tilt 8-50 s, follows viscoelastic/afterslip strain, abstract only); Chaves & Schwartz 2016 Sci Adv (Nicoya, 0.4-0.6% at 3-10 s, 5-15 km).
+  - Shallow: Brenguier 2008 (Parkfield, 0.1-0.9 Hz, "deep" from timing only; Weaver 2011 source caveat), Hobiger 2012/2016, Brenguier 2014 (abstract), Gorkha, Kumamoto, tidal.
+  - Pitfalls: source seasonality ~0.05% spurious (Zhan 2013); lateral-vs-depth trade-off in lapse time; late coda body waves -> fundamental-mode kernels mis-state deep sensitivity; monsoon/basin loading at 12-20 s.
+  - Our 0.05-0.1 Hz deep bound (-0.07 +/- 0.07%, 30 d) is ~2x finer per window than Guerrero; would have detected Guerrero/Wenchuan-size deep changes (0.2-0.8%); near the ~0.05% source-artefact level.
+- 2026-11-28 REPEATERS WEST OF THE CAPE / SEARCH REGION (user asked "no repeaters west of the Cape zone?"). The catalog request (ncedc_events.txt, 8000 events, NCSN M>=1.5, per-year counts look complete) covers only 39.8-40.8N, 125.2-123.2W, so the offshore Mendocino fault west of 125.2W (most of the 2024 M7.0 rupture) was never searched. fixed_90 families by longitude: 125.0-125.2W 19 fams/56 ev (20 before M7.0, 7 fams >=2 before; 68% depths fixed at 10 km); 124.75-125.0W 58/181 (32 before, 11 fams); 124.5-124.75W 153/570; 124.05-124.5W 298/1040. West of 124.75W: 77 families, 18 repeating before the M7.0; 19% of western events fall in a family vs 29% east. Map: scripts/fig_repeater_families_west.py -> figures/repeater_families_west.png. Proposed (not started): extend catalog + waveforms to ~127W along the Mendocino fault and rerun the repeater search; pending user choice / Fable plan review.
+
+- 2026-11-28 M7.0 NEW FAMILIES + ALL-QUAKE STEPS (more paths).
+  - New-family check (scripts/fig_m7_new_families.py -> figures/m7_new_families.png): 116 fixed_90 families with 0 events before the 2024 M7.0 and >= 2 after, 61 with 1 before. M7.0 zone (W of 124.75W): 47 families, first event median 3.5 d, 23 still repeating after 180 d, 15 after 365 d, 15 done within 30 d; recurrence interval grows ~ time since M7.0; their rate decays like the whole aftershock sequence (~1/t) from ~5 to 500 d; consecutive-event median |dM| 0.10. Comparison: 69 'new' families elsewhere start at median 157 d (normal appearance of new families near catalog end). Cannot yet separate afterslip-driven repeaters from aftershocks; proposed repeater slip histories (not started).
+  - User point: Cape box ignores the quakes outside it (2010, 2014, 2020, 2022, 2024), and the old 6-step model omitted 2015-01-28 M5.7 (inside the box) and 2020-03-09 M5.7. Outside-box families (240 fams, 3183 paths, pairs < 100 m) were measured but unused.
+  - Plan (scratchpad plan_steps_allquakes.md) -> Fable plan review: conditional GO, 7 required changes (matched random-date null on the reporting stations with the same gate; synthetic recovery test; sums for close quake pairs 2014+2015, 2019+2020, 2021+2022 which trade off; near-vs-far families at the same stations with one shared background; drop the outside-only set; quake list by PGV >= 1 cm/s at >= 20 stations (quake_candidates.csv) with merges: 2010-01 M6.5(+02 M5.9), 2014 M6.8, 2015 M5.7, 2019 M5.6, 2020-03 M5.8(+03-18 M5.2), 2021-12 M6.2+M5.7, 2022-12 M6.4(+2023-01-01 M5.4), 2024 M7.0, min distance to all epicentres; old-vs-new on identical pairs; family jackknife; gate >= 5 exclusive pairs, >= 3 pre and >= 3 post events, >= 2 families). Fable: near15 for 2015/2019 is entirely inside the Cape box (not independent); 2024 first-7-day aftershocks span 125.2-124.4W (reach the Cape).
+  - Code: scripts/sci_steps_allquakes.py SET [SRW] [SEPMAX], SET = cape | all | near15 | nearfar. Synthetic test changed: a pure injected step is recovered exactly (unpenalised column), so we inject a GRADUAL -0.03 % ramp over the year before/after each quake: 20-43 % of it appears as a step. Added a conservative null (>= 3 reporting stations per date) because the strict matched null has too few dates for 2024. Primary test declared before running: set all + nearfar 2024 (epicentre 15 km), SRW x1, sep < 100 m.
+  - Smoke results (60 null dates; NOT final): Cape 2024 -0.038 % (36 sta, -5.0 sd conservative null); all others within ~1.5 sd; old 6-step vs 8-step identical on same pairs. near15_2024 -0.063 % (10 sta, all slower); nearfar_2024_epi15 near -0.051, far -0.039, diff -0.020 (9/10 slower) but null not testable (~5 dates). Code sent to Fable code review.
+
+- 2026-11-28 ALL-QUAKE STEPS, PRODUCTION (scripts/sci_steps_allquakes.py; figure scripts/fig_steps_allquakes.py -> figures/steps_allquakes.png; log logs/steps_allquakes.log; outputs data/sci/repeater_coda_all/steps8_{summary,families,null,bg}_{SET}_srw{m}_sep{s}.*).
+  - Fable code review fixes applied before the run: unique + stratified null dates (one per 30 d); nunique stations per date; two-sided empirical fraction + largest null excursion (z indicative only, neighbouring dates correlated); per-quake family table + network delete-one-family jackknife; random family-label test for near-minus-far; null fits keep the real near/far split; sums skip the split quake; nearfar labels fixed; empty jackknife columns -> NaN.
+  - KEY CAVEAT (Fable): stations see the same few pre-quake events per family, so station counts are not independent; family-level values are about half the station medians for 2024.
+  - Set all (652 families, SRW x1, sep<100): 2024 M7.0 -0.042 +- 0.014 (family jackknife), 39 sta, outside all 119 null dates (largest 0.018; z -6.4 indicative); family mean -0.016 +- 0.006 (33/43 families slower); model-free -0.021; SRW x0.25..x4: -0.029..-0.064; sep<150: -0.045. 2022-12 -0.016 +- 0.007 (0/119 dates as extreme) but family mean +0.021 +- 0.018 (3/10 slower) and SRW range -0.006..-0.038 -> not robust; sum 2021+2022 -0.018 +- 0.009 (0/119). 2010 -0.012 +- 0.007 (4/119; family mean +0.008) not robust. 2014, 2015, 2019, 2020, 2021: no significant step. Cape set: same picture (2024 -0.038 +- 0.008; old 6-step = 8-step on identical pairs).
+  - Synthetic recovery test (gradual -0.03 % over the year before / after): 22-43 % leaks into the step at SRW x1 (up to 74 % at x0.25, <= 16 % at x4); post-quake event median delay 2024 323 d, 2021 4-11 d, 2010/2015 ~1000 d -> steps are net changes over different intervals, not comparable between quakes.
+  - Near-source (15 km of epicentres): 2010, 2014, 2022 not measurable; 2015/2019/2021 near sets are inside the Cape box (not independent), no step. 2024 near15: -0.063 +- 0.022 (10 sta) but only 5 families (3 slower), family mean -0.022 +- 0.027; random-date null not testable (14 dates).
+  - Near vs far at the same stations, 2024: epicentre 15 km: near -0.051 +- 0.017, far -0.039 +- 0.008, diff -0.020 +- 0.013 (family jackknife, 1.5 sd); random family-label test 0/212 draws as extreme (sep<150: diff -0.023, 2/233) -> suggestive only (5 near families, one pre event each). Aftershock-zone definition (349 near families, 78 % in Cape box): near -0.032, far -0.014 (only 8-9 far families), diff -0.011 +- 0.005; label test frac 0.09 (sep<150: diff -0.015 +- 0.007, frac 0.01). 2015 near/far: no difference.
+  - Map: in 2024 inland/southern stations show larger slowdowns than coastal stations near the Cape.
+
+- 2026-11-28 Ballistic (direct-wave) inter-station dv/v for depth: plan data/sci/noise_is/BALLISTIC_PLAN.md (Fable plan review + revisions),
+  scripts sci_noise_is_ballistic{_dev,_disp,_recsec,,_net}.py (Fable code review, fixes verified). Output /data/wsd02/maleen_data/MTJ_IS/ballistic/ (941 pairs).
+  - Mode check (figures/noise_is_ballistic_recsec_env.png): direct waves 2.1-2.6 km/s; clean to 50-75 km at 0.25-0.63 Hz, only d < ~30 km at
+    0.63-1.6 Hz; slow LVZ fundamental modes (ref/stiff variants, U 1-1.6 km/s) NOT seen -> 'none' variant for t_ph; depth fractions similar across variants.
+  - Injection (spectral phase shift from top1/top3 profiles): recovered 94-104 % (2 test pairs).
+  - Selection frozen on reference metrics (SNR>=8, ampratio<=4, split-half coh>=0.95, |tp-tn|<=1/f1 (0.5/f1 kept 5-35 %), HF d<=30 km).
+  - PRECISION GATE FAILED (no event values opened): M7 near-coast (<90 km) W30 network random-date SD 0.065-0.096 % (ZZ 0.4-0.63 0.065, n 34;
+    requirement 0.03). W60 near 0.041-0.088; all pairs W30 0.026-0.035 % at 0.25-0.63 Hz (n 94-125) but 0.053-0.067 at >= 0.63 Hz (n 22-34).
+    Median per-pair SD 0.15-0.33 %. Awaiting user choice on how to proceed.
+
+- 2026-11-28 Between quakes, first look: figures/between_quakes_firstlook.png (scratch bg_look.py; data steps8_bg_all_srw1_sep100.npz). Per-station background b(t) with each station mean removed; a node counts only with events within 6 months on both sides.
+  - Network total (gradual + steps): -0.01 % in 2008-09; recovery after 2010 through 2017; 2017-18 bump +0.01 % (possibly hydrology, untested); flat 2019-24; -0.04 % at the 2024 M7.0, recovering to about -0.01 % by late 2026.
+
+- 2026-11-28 Time-lapse coda map plan -> Fable review NO-GO. Plan (scratchpad plan_timelapse_coda_maps.md): 5 km x quarterly joint inversion with 2-D diffusion kernels.
+  - Fable NO-GO reasons: ~1171 family-level independent differences; the 2024 step resolves only ~4-7 spatial parameters; kernels overlap (cosine similarity 0.72-0.93); synthetic recovery of a 20 km patch only 4-31 %; family-correlated error alone makes +-0.05-0.08 % spurious spots; 2-D diffusion is wrong for early coda (lapse/tS ~ 2).
+  - Required if ever done: slope kernel of the measured quantity; radiative-transfer / single-scattering kernels with l* fixed and bracketed; 6-12 coarse regions, yearly; 2024 step map only; remove the network-uniform term; competing models with family holdout; per-event nuisance terms; map-level random-date null test; pre-defined mask; 40/80 km checkerboards; extended grid; source-offset leak check.
+  - Correction recorded: stations are NOT all east of the sources (azimuths 0-360, 10-90 % range 46-145 deg).
+  - Decision with user: do data-space path maps (step 1) and a competing-models test (step 2) instead.
+
+- 2026-11-28 Step 1: data-space path maps (no inversion). scripts/fig_path_maps.py -> figures/path_maps_2024.png, figures/path_maps_between.png. 2-4 Hz, c8, within-family pairs < 100 m. Path = family x station, value = median of its pairs; station/family value = median of path values.
+  - 2024 M7.0 exclusive pairs: 1121 rows, 710 paths, 43 families, 44 stations. Path median -0.021 % (IQR 0.060). Station medians: median -0.020 (IQR 0.024); strongest slowing at far S/inland stations KIP -0.085, HALS -0.083, B934 -0.068, KCPC -0.054 (126-145 km from epicentre).
+  - Family medians IQR 0.034; families <30 km from epicentre -0.050 (7 fams), 30-60 km -0.019 (31), 60-100 km -0.005 (4); family-distance rank corr +0.31, station-distance -0.07. Removing family medians shrinks path IQR 0.060 -> 0.044, removing station medians -> 0.053; but family medians carry shared-event noise, so this is not evidence of a source term.
+  - ShakeMap PGV (data/sci/quake_steps/pgv_at_stations.csv): rank corr station step vs PGV +0.22 over 37 stations (wrong sign for simple shaking damage); the most-slowed stations had PGV 4-7 cm/s.
+  - Between quakes (pairs spanning no quake, span >= 0.5 yr, rate = dvv/span): 2010-14 +0.004 %/yr (346 paths), 2015-19 +0.0015 (192), 2022-24 +0.0035 (211), after the M7.0 +0.017 %/yr (1007 paths, 57 fams, 40 stations; recovery at nearly all stations).
+  - Step vs recovery: station rank corr between 2024 step and post-quake recovery rate -0.62 (32 stations). Shared post-quake events could fake this, so re-done with NO shared events (step uses post events before cut, recovery uses pairs starting after cut): -0.72/-0.79 (cut 2025-03, 23/11 stations), -0.62/-0.66 (cut 2025-06, 25/19 stations). Stations that slow more recover faster. Scratch check heal.py.
+  - Next: step-2 plan (scratchpad plan_where_change_lives.md): LOFO competing models (uniform / station / source region / station+source region / 3x3 coarse path map / PGV model), random-date null, within-family station permutation, synthetic recovery tests; sent to Fable for plan review.
+
+## 2026-11-28 — Long-period inter-station v2: adding BK.HOPS, NC.KHMB, NC.KRP (user: "do it", cheap add-on)
+- Why: v1 (39 sites) had very few pre-2019 pairs (2010 deep limit from 1 pair). Goal: more 2010/2014 pairs and a constant-station 2008-2026 trend.
+- v1 outputs, figures and original scripts backed up: data/sci/noise_lp_v1_39sites/ (*.bak = original sci_noise_lp.py, sci_noise_lp_download.py).
+- Data: HOPS LH 2008-now. KHMB/KRP LH only from 2015-10-28 -> new scripts/sci_noise_lp_download_hh.py: HH 100 sps 2008-01..2015-10-27, decimated 10x10 zero-phase FIR to 1 sps, HH channel codes kept, resp xml re-fetched with LH?,HH?. Validation 2016-06-01 (both exist) through the real loader: HH-decimated vs LH cc 1.0000, amp 1.002-1.003, constant +5.4 ms (all bands, ZNE, both stations) -> negligible (~0.005 % on coda).
+- Code changes (Fable review): addsite now includes new-new pairs and rewrites sites.csv; correlate_extra requires --pid-min and refuses to run until all download markers for the added stations exist; extra pass skips days with no added-station data; assemble --pid-min only reads ccf_extra; net: HOPS pairs excluded for the M7 (HOPS epochs 2024-10-17, 2024-11-12 inside the W30/W60 pre-windows); map ylim widened.
+- v1 vs v2 comparison = data/sci/noise_lp_v1_39sites (existing pairs' dvv files are not recomputed). Caveats: added paths lie 80-130 km SE (HOPS) or N (KHMB/KRP near Eureka); net stage has no spatial grouping. Downstream consumers of data/sci/noise_lp (sci_dvv_3d_*, sci_dvv_attr_fit, sci_noise_is meta stage) will see v2 if rerun; do not rerun sci_noise_is.py meta (would renumber its pairs).
+- Running: LH download (logs/sci_noise_lp_download_v2.log), HH download (logs/sci_noise_lp_download_hh.log, ~2.5 h). Next: addsite -> correlate_extra --pid-min 734 -> assemble --pid-min 734 -> dvv pairs -> net -> figs.
+- 2026-11-29 ~00:20 PB LONG-PERIOD GAP WAS OURS: 395 PB station-months (mid-2022..2026, except 2024-11..2025-01) had been marked "skipped" on 2026-11-25 (NCEDC PB LH hang), not missing. NCEDC serves them now (0.5 s/request). Markers moved to /data/wsd02/maleen_data/MTJ_LH/skipped_markers_20261125/; re-download running (logs/sci_noise_lp_download_pb.log). The LP v1 results had no PB coverage at Ferndale/M7 (0.1-0.3 Hz 'all' groups). Single-station, short-period inter-station and LFE datasets were NOT affected (separate downloads; PB near-full 2019-2026).
+- Real PB gaps found: B933 2023-2024 not at NCEDC (LFE downloader got it from EarthScope fallback; noise runs have none); B047 mostly down in 2026 (all datasets agree).
+- HH add-on (sci_noise_lp_download_hh.py) restarted with HH_START (KHMB 2008-09-25, KRP 2008-06-19: earlier HH sensor is a 1-s CMG-40T-1), integer-second segment alignment, no done-marker on parse failure (Fable review).
+- Data-completeness audit started (user: "make sure we are not missing any more stations"): scripts/sci_data_audit.py -> data/sci/data_audit/ (NCEDC availability per station-day vs LP/IS/SC/LFE coverage; EarthScope dataselect probe for PB months missing at NCEDC).
+
+## 2026-11-29 — Step 2: where does the 2024 M7.0 change live? (competing models, leave-one-family-out)
+- Scripts: scripts/sci_where_change.py (switches WC_BG=0/1 background correction, WC_CAP=all/post180/short365 lag caps; outputs data/sci/where_change/scores_A{suffix}.parquet, scores_B, terms_real{suffix}.csv, datasets; logs logs/where_change.log (BG on), where_change_nobg.log, _nobg_post180.log, _nobg_short365.log), scripts/sci_step_recovery.py (data/sci/where_change/step_recovery_*.csv), scripts/fig_where_change.py -> figures/where_change_2024.png. Plan: scratchpad plan_where_change_lives.md. Fable plan review GO-with-changes (event-pair nuisance, family holdout, two scoring levels, timing covariate, inner-CV ridge). Fable code review GO-after-fixes (level-B log predictive score, OMP before numpy, synthetic noise scaled by sd, size-matched random-date null, 2025 dates excluded as recovery period, epoch check). Follow-up GO for BG-off.
+- Level A = within-event-pair station contrasts scored on left-out families; models A1 station terms, A2 PGV, A3 borehole, A4 seasonal amplitude, A5 station + 3x3 path cells, A6 path cells, A7 PGV+bh+seas. Level B = family means vs timing/source region (low power).
+- IMPORTANT ARTIFACT: the background correction (b(t) from steps8_bg_all, fitted with all families) leaks the held-out family: the correction alone gives an A1 gain +0.141 +- 0.012; BG-on station terms have rank corr 0.83 with the correction pattern. BG-on A1 gain +0.258 +- 0.035 is a leaky upper bound. Primary = uncorrected.
+- A1 gain vs A0 (uncorrected): all spans +0.046 +- 0.016 (26/43 fams; beats all 15 size-matched random dates; S0 false-pref 0.08); pre & post <= 365 d +0.094 +- 0.026 (14/19 fams, beats 3/3 dates); post <= 180 d +0.150 +- 0.062 (8/11, 1 null date). Gain grows as spans shorten (station contrast decays with post-quake recovery). Without epoch-spanning rows: +0.070 / +0.126.
+- Path cells add nothing beyond station terms (A5 vs A1 -0.002..-0.003); PGV, borehole, seasonal amplitude not preferred on their own. Synthetic recovery tests: S1 station signal recovered 1.00, S4 path cells -> A5>A1 1.00, S2/S3/S5 no false station/path preference.
+- Level B: no source-region or timing dependence detected in any version (low power; not evidence of absence).
+- Station terms (uncorrected, <= 365 d; relative to other stations seeing the same event pair): coast median +0.016 %, inland N +0.006, inland S -0.012; most negative HALS -0.049, KCPC -0.035, B934 -0.028. Rank corr with ShakeMap PGV +0.66 (stations that shook MORE slowed LESS), opposite to shallow shaking damage; PGV and distance are confounded (rank -0.83), so this could also be a distance/sampling effect. Rank corr short vs all spans 0.88.
+- Step vs recovery (no shared events, cut 2025-06-01, nmin 5): r -0.66 (19 stations); family-block bootstrap 95 % [-0.74, +0.24] (frac >= 0 0.13); station permutation p 0.0015; leave-one-station-out -0.72..-0.60; sensitivity -0.13..-0.79; without epoch-spanning rows -0.79 (11 sta); random-date null untestable (1 date); replication at 2021/2022 impossible (no data). Verdict: suggestive, not established. Step pattern does not repeat at 2021/2022 (+0.10..+0.25) and is not seasonal (-0.08).
+- Instrument epochs: new channel epochs KCPC 2023-06/2024-05, HALS 2023-09 (real sensor swap CMG-3T->MBB-2, but all HALS pre events are after it), JEWT 2023-08/2024-02 (metadata only). KCPC large step is suspect (rests on pre-epoch pairs).
+- Land repeaters (user asked; already covered 2026-11-27, pairs by region): 235 of 652 fixed_90 families are onshore but 128 are bursts within 30 d; only 16 have >= 3 events over >= 2 yr (offshore 135); 2556 of 3264 onshore events are in no family; only 5 onshore families reach the 2024 exclusive data (100 of 1121 rows). Options not started: M >= 1.0 catalog, land-station weighting, separation < 150 m for land families.
+- 2026-11-29 ~01:20 DATA AUDIT RESULTS (scripts/sci_data_audit.py, sci_data_audit_bb.py; data/sci/data_audit/summary.txt, summary_bb.txt, gaps_by_station.csv, lp_bb_missing.csv, earthscope_probe*.csv). Station-days held at NCEDC (>= 12 h, Z) but missing in ours: single-station SC 5/87,933 (0.01 %), short-period inter-station IS 11/94,258 (0.01 %, counting 'ok_z_only' vertical-only SP stations), LFE windows 233/146,408 (0.16 %; B047 2019-22 47 d, scattered NC SP). => SC, IS, LFE complete w.r.t. NCEDC.
+  LONG-PERIOD RUN WAS MISSING BROADBAND HH FOR KEY v1 STATIONS: NC stations got LH channels only on 2015-10-27..29 (KMR 2025-09-17) but recorded broadband HH since 2008: KMR STS-2 2008-01..2025-09 (above the LFEs), KCPB/KMPB/KCT CMG-3ESPC 2008-04..2015-10, KHBB 2008-09..2015-10 (CMG-40T-1 1-s sensors before these dates, excluded). Added to sci_noise_lp_download_hh.py (STATIONS/HH_START); HH download restarted (22,545 station-days, logs/sci_noise_lp_download_hh.log). This is why v1 had ~1 broadband pair before 2013.
+  PB days missing in ours AND not at NCEDC: EarthScope dataselect probe (1 sample/month) finds data in 318 of 476 such station-months (2009 nearly complete for all PB; B933 2023-24 12/12; scattered 2019-2026 months). Not yet fetched (affects LP 2009 PB, and SC/IS PB gaps 104-858 d/station).
+  PB B045 LH: NCEDC month requests return 160-200 MB (~30 min each) vs 9 MB as day requests -> PERDAY = {PB.B045} in sci_noise_lp_download.py; no done-marker if any day request fails.
+  Processing consequence: v1 stations gain days (HH 2008-2015, PB 2022-2026) -> plan a full LP recompute (ccf/ -> backup, correlate all days, assemble, dvv all pairs) instead of the correlate_extra patch path; needs Fable review before running.
+
+## 2026-11-29 — Continuous curves (A), coda depth lever (B), repeaters as creepmeters (C) — Fable plan + code reviewed
+- User choices: A+B+C; C over ALL repeaters incl. onshore. History: USGS ComCat M>=5 1970-2008 shows the onshore Petrolia/Honeydew sequence: 1990-01 M5.4 (4 km), 1991-08-17 Honeydew M6.0 (8 km), 1992-03-08 M5.3 (9 km), 1992-04-25 M7.2 (40.335N 124.229W, 10 km), then 1992-04-26 M6.45 and M6.57 offshore (18-22 km) (data/sci/continuous_creep/comcat_m5_1970_2008.csv, comcat_1992_first7d.csv). User: ambient-noise work is done by another agent, do not do it here. User wants fault maps to link creep to faults (C9, pending: their map location unknown; options USGS Qfaults + McCrory 2012 interface + Slab2, focal mechanisms, DD catalog). Next step D (later): compare creep episodes with other interferometry methods (not ambient noise).
+- Plan (scratchpad plan_continuous_and_creep.md). Fable plan review: GO-with-changes; A3 NO-GO as written (shallow-vs-deep across 2024 reduces to family 320 vs 259); B only descriptive; C changes for completeness, edge censoring, burst null. Region Mc (maxcurv+0.2), 2008-18/2019-26: W 2.8/3.6, Cape offshore 2.7/2.2, Petrolia 2.0/1.9, E 2.0/1.9.
+- C code scripts/sci_creep.py (Fable code review GO-after-fixes 1-9, then fix verification A-E applied): uniform cut per region (W 3.6, CapeOff 2.7, Petrolia 2.0, E 2.0) primary; constant-rate renewal synthetic with count- and cut-aware recurrence; ratios normalised by the between-quake level (from 2012, excluding 1 yr after each of 8 quakes); 'between' series removes events within 1 yr after any quake before binning; stars need renewal band + family-bootstrap + nfam >= 10 + between-share >= 0.5; bursts in operational time (binom.sf(k-2,N-1,p), strong < 1e-4, compact 10 km, no M>=4 within 30 km from t0-max(w,30d)); 1992 box from first 13.6 h aftershocks, depth <= 15 km. Variants run (NSYN 200): uniform, epoch, fixed_95, DMMAX 0.5, CUTSHIFT -0.2; logs logs/creep_{uniform,epoch,fixed95,dm05,cutm02}.log; outputs data/sci/continuous_creep/creep_*; figures figures/creep_between_quakes_fixed_90_uniform.png, creep_quakes_map_fixed_90_uniform.png (scripts/fig_creep.py); also _epoch versions.
+- C results:
+  - CORRECTION: earlier smoke "burst candidates" (Cape offshore 2021-08 at 29 km, 2025-04 at 21 km) were NOT real (aftershocks of a nearby M5.1 / contained an M4.1); corrected to the user. Production: 0 burst candidates in all variants (537-2073 windows).
+  - W (M7.0 zone): no between-quake repeats above M3.6 (detection-limited).
+  - Between quakes (uniform): Cape offshore (35 fams) low 2016-18 (0.0-0.6, few events), ~2x 2019, 0.3x in 2024 before the M7.0 (significant in uniform, fixed_95, cut-0.2; 0.7 epoch), pre-6-month 0.0; 2026 2.6x (afterslip > 1 yr). Petrolia (29 fams) 2013 2.3x (significant all variants), 0 repeats in 2021 before the Dec 2021 M6.2 (significant). East too sparse.
+  - Stacked pre-quake windows ~1.0 (2 yr, 6 mo), <= 1 (30 d): no general acceleration. Exception candidate: Cape offshore before the 2021-12 M6.2: 6 mo 2.6x (p 0.01), 30 d 6.1x (p 0.04), ~1 of 40 tests.
+  - Afterslip: 2024 post-30 d 40x Cape offshore, 26x all; post-1 yr 2.6-3x; 2021 post-30 d 14x Cape offshore; Petrolia ~8-9x after 2015 and 2022. 2024 M>=3.5 repeater fraction peaks 0.5 at 10-30 d; cumulative NJ slip ~144 cm by 300 d (absolute uncertain ~x2).
+  - 1992 M7.2 box (<= 15 km): 16 families (8 creep) uniform; 8-27 across variants -> parts of the 1992 zone host repeaters today (local aseismic slip); cannot distinguish locked vs smooth creep elsewhere.
+- A/B code scripts/sci_continuous_curves.py (Fable code review GO-after-fixes; verification GO after bootstrap relabel fix): monthly nodes + double node at each of the 8 quakes (jump allowed, sd 0.02 %, width 1e-6 yr), increment sd = srw*sqrt(dt/0.25), Huber on increments; CV over SRW with family holdout chose 0.004 (grid edge) for groups; ramp recovery per curve; family-polarity null; all 330 depth relabellings; logs logs/continuous_curves.log, continuous_curves_qnodes0.log (sensitivity, outputs data/sci/continuous_creep/sens_qnodes0/; main copy in main_qnodes1/); figure figures/continuous_curves.png (scripts/fig_continuous.py).
+- A results: no pre-quake decline with quake nodes (v(2024-11) -0.003..+0.004 for groups); monthly-only model leaked -0.016..-0.026 into Nov 2024 (artifact, now fixed).
+  - M7.0 jump to Mar 2025: inland S -0.048, inland N -0.030, coast -0.016, all -0.028; by Sep 2026 inland S -0.025, inland N -0.012, coast -0.004.
+  - Max |v| 2010-2024 0.013-0.025; visible smaller drops 2010 (inland N ~-0.02), 2022; 2017-18 inland bump +0.01-0.02.
+  - Ramp recovery groups 0.86-0.94 (2015-19), 0.45-0.74 (2022), 0.75-0.92 (2023-24); many stations < 0.7 in short intervals.
+  - A3(ii) deep-minus-shallow 2010-2021: RMS 0.014, (count+1)/330 = 0.97 as large -> no source-depth signal.
+  - A3(i) 2024 family 320 (11 km) -0.032 vs 259 (20 km) +0.005, diff -0.029 +- 0.006 BUT 259 has only 2 post events (-0.049 at 202 d, +0.017 at 643 d) -> inconclusive.
+- B (descriptive, uncalibrated; seasonal reference unusable -0.49 +- 5.2): 2024 family-median steps on matched rows: c15 -0.0076 vs c8 -0.0174, diff +0.0085 +- 0.0036 (15 % of random dates as extreme, not significant); c25 -0.0098 vs c8 -0.0108 (n.s.); 1-2 Hz -0.047 vs 2-4 Hz -0.016, diff -0.022 +- 0.012 (0.9 % of random dates as extreme). Later coda does not drop more; lower frequency drops more.
+- 2026-11-29 ~03:40 LH TIMING CALIBRATION (scripts/sci_noise_lp_lhcal.py -> data/sci/noise_lp/lh_timing_cal.csv, lh_timing_table.csv; 89 LH epochs, 35 non-PB stations, 3 days x 3 bands x ZNE per epoch, test days with LH files on disk). Response-corrected LH vs decimated HH (BH) of the same station/day: constant offsets (all bands, spread <= 1.3 ms) that cluster at -52.7/-51.4, -27.3, -0.5, 0.0, +5.4, +18.1 ms and CHANGE AT METADATA EPOCHS: PETL -52.7 -> -0.5 ms at 2023-07-27 (51 ms step between Ferndale and M7), KHBB -27.3 -> +5.4 at 2019-06-07, JCC/GASB/HOPS 0 -> +18.1 at 2010-06..2011-06, BJES/BRIC/RVIT/DMOR -51.4 -> -52.7 (2024-05), KCPB -27.3 throughout. So v1 LH-only data carry timing steps of 18-51 ms at these dates (up to ~0.03-0.05 % apparent on ~100 s codas if not cancelled two-sided). HH responses agree across stations -> HH = reference. Loader (sci_noise_lp.load_station_day) shifts LH onto HH timing when LP_LHCAL=1; verified: HH vs corrected LH -0.1..+0.1 ms (KCPB, KHBB, KMPB 2016-06-01; PETL 2021-06-01). correlate refuses to run with LP_LHCAL=1 if any LH day lies in an uncalibrated epoch.
+- 2026-11-29 ~02:45 SECOND LP GAP TYPE: NCEDC LH archive has multi-year holes while HH/BH exist: KCT and KMPB 2020-04..2025 (none on disk), KZE (no LH at all; HH 2026), Nov-Dec 2015 for NC stations, scattered days. scripts/sci_noise_lp_fill_tasks.py -> data/sci/noise_lp/hh_fill_tasks.csv (4,235 station-days: broadband HH/BH epoch + NCEDC holds >= 12 h + no LP file + not in the running HH ranges); downloaded by sci_noise_lp_download_hh.py fill mode (logs/sci_noise_lp_download_fill.log). Not at NCEDC in any form (real gaps): HOPS 2021-2023, HALS 2020-2023. BRIC 2023-08..2024-03 HH comes in 2.5-min pieces with 3-4 s gaps -> unusable (0 output).
+- 2026-11-29 ~01:40 INCIDENT: `ps aux | grep` truncated command lines -> I wrongly thought the downloaders had died and started duplicates; killed all by PID, validated the 6,224 files written since 00:55 (all readable; KMR 2010-03-09 genuinely short), restarted one of each with setsid.
+- 2026-11-29 ~04:30 LP v2 CODE REVIEW (Fable) fixes: data_complete() now also requires every row of data/sci/noise_lp/hh_fill_tasks*.csv; run stamp (LP_LHCAL flag + lh_timing_table md5) written to MTJ_LH/ccf/RUN_STAMP.txt and dvv/RUN_STAMP.txt; correlate/dvv refuse on mismatch or on non-empty unstamped dirs (so v1 leftovers or a forgotten LP_LHCAL cannot mix in); sci_noise_lp_lhcal.py forces LHCAL_ON=False (cannot overwrite the table with residuals); loader skips LH on days in no calibrated epoch (1-2 boundary days at 14 BK stations).
+  KMR posthole LH (2026-03-12..): N/E vs HH cc 0.52, amp 0.55 (Z fine) -> LH metadata for horizontals inconsistent with HH; 229 KMR LH day files moved to /data/wsd02/maleen_data/MTJ_LH/moved_KMR_LH_posthole/ and replaced by HH (hh_fill_tasks_kmr_posthole.csv). PB 2025-03-30 day parse failures (B045/46/47...) = corrupt at NCEDC (SC run failed the same days).
+  Run script: scripts/run_noise_lp_v2.sh (preflight -> addsite -> move ccf/pairs/dvv/qc to *_v1 -> correlate (LP_LHCAL=1, 8 workers) -> assemble -> dvv -> net/figs -> variants v1/nokmr to data/sci/noise_lp_v2_{v1,nokmr}/ -> station map). Start after all downloads finish.
+
+## 2026-11-29 LP v2: downloads complete, recompute started
+- All downloads finished 07:42 (HH main, fill lists, PB LH). Preflight: 0 missing days; uncalibrated LH days 1-2 per BK station (loader skips those LH days).
+- addsite: KHMB, KRP, HOPS -> 87 new pairs (pid 734+). v1 bulk dirs moved to ccf_v1/pairs_v1/dvv_v1/qc_v1 under /data/wsd02/maleen_data/MTJ_LH.
+- correlate started 07:43 with run stamp LP_LHCAL=1 table_md5=97d23906784df904b4cca0cd6bf14bd6.
+- BB-BB pairs (3-150 km, >=60 days/yr): v1 as actually run (from pairs_v1 day lists) 0 per year 2008-12, 2 per year 2013-15,
+  19 in 2016, 399 in 2026. v2 available on disk: 35 per year 2008-12, 44 in 2013-16, 496 in 2026.
+  (data/sci/noise_lp_v1_39sites/bb_pairs_per_year.csv; figures/sci_noise_lp_station_map.png). The earlier map's "v1" bar used on-disk data and overstated v1.
+
+## 2026-11-29 PB borehole LH fill for the LP run (v2.1)
+- User approved the EarthScope PB fill. Plan data/sci/PB_FILL_PLAN.md (Fable plan review + code review applied).
+- PNWstore (/data/wsd01, PB LH to 2022-12-31; 2016 volume not mounted) and EarthScope both hold PB LH1/LH2/LHZ.
+  Gate: sample-for-sample identical to NCEDC LH on the overlap (8 stations x 2010/2016/2021/2024), except B047 2010-06-15
+  where NCEDC's first ~280 s are shifted by 9 s (PNWstore = EarthScope). No calibration needed.
+- scripts/sci_pb_fill_lh.py: tasks (7,946 PB station-days missing or < 12 h LHZ) -> run into MTJ_LH/pbfill_staging ->
+  install into raw/ after the v2 chain. Log data/sci/noise_lp/pb_fill_log.csv.
+- v2 (NCEDC-complete) results kept in data/sci/noise_lp_v2_prePBfill/ and MTJ_LH/*_v2_prePBfill; v2.1 = clean rerun of
+  run_noise_lp_v2.sh (scripts/run_noise_lp_v21.sh, queued by scratchpad chain_v21.sh; log logs/noise_lp_v21_chain.log).
+- SC/IS EH fill (phase 2) not started.
+
+## 2026-11-29 FAULT MAP, LAND BURSTS, PRE-QUAKE SUMMARY, WEST EXTENSION
+- Fault map: USGS Quaternary fault database 2020 downloaded (data/faults/qfaults/Qfaults_GIS.zip, SHP/), clipped by scripts/read_qfaults.py
+  to -126.5..-122.5, 39..42 -> data/faults/qf_Qfaults_US_Database_mtj.csv (1967 features in box; fields fault_name, slip_sense, dip_direct, age,
+  slip_rate; no dip angle) and qf_ca_offshore_mtj.csv (124; Mattole Canyon, San Andreas, Surf Zone, Noyo Basin). The Mendocino transform is NOT in
+  either. Slab models already local (data/slab: McCrory DS633, Slab2, Bloch 2023).
+- Full ComCat NC catalog with errors (scripts/dl_c9_catalog.py): data/faults/cat/comcat_nc_YYYY.csv, 10714 events 2008-2026 in 39.5-41.0N,
+  125.6-123.0W; median horizontalError 0.54 km, depthError 0.61 km; 97% of clusters.csv events matched. Focal mechanisms (ComCat focal-mechanism
+  products, 2383 events) downloading -> data/faults/cat/focal_mechanisms.csv.
+- User point: "all repeating earthquakes do occur together in time on land". Correction of my earlier wording "no creep bursts": the burst test only
+  asked whether many families speed up together WITHOUT a nearby M>=4 (beyond ordinary clustering); windows near big quakes were excluded and
+  counted as afterslip.
+- Descriptive look (scratchpad land_timing.py; figure figures/land_repeater_timing.png via scripts/fig_land_timing.py): land (E of 124.35W) 264
+  fixed_90 families: 81 last < 1 d, 63 last 1-30 d, 40 last 30 d-1 yr, 80 > 1 yr (offshore mostly > 1 yr). Of 144 short land families, 57 have a
+  bigger quake (M >= Mmax+0.3) within 10 km from 30 d before to end, 87 do not. Episodes (first repeats within 3 d and 15 km): 229; 215
+  single-family, 11 with 2, 3 with >= 3: 2022-12-20 M6.4 (21 families, ~18 km depth near Petrolia), 2021-12-20 M6.2 (3), 2020-09-16 near
+  -123.37/39.86 at 7 km (3, largest M3.0).
+- C9 fault-linking plan (scratchpad plan_C9_fault_linking.md): Fable review GO-with-changes. Fable checks: land family median depth 18 km
+  (167/260 > 15 km); within 3 km of a mapped trace (map view): land families 74%, ordinary land quakes 68%, random points 27%; short 73% vs long
+  75%; vs Slab2: 114 > 2 km above, 53 within 2 km, 81 > 2 km below; Slab2 ends 39.55N; families < 1 d: 74/81 doublets, median 2 h apart, 14
+  within 10 min.
+  Changes: dip projection only where z*(cot dmin - cot dmax) < 3 km (strike-slip to ~11 km, thrusts ~2 km); thrust belt as one zone; catalog
+  ERH/ERZ errors; interface class vs spread of McCrory/Slab2/Bloch t/m; mechanism quality cuts; null = distance distributions vs depth-matched
+  ordinary events (<= 12 km), resample by episode; 6c replaced by pairs within 2 km and 0.3 M units: inter-event times of waveform-similar vs
+  non-similar pairs; Mendocino transform from Gorda Escarpment / Bird 2003; land defined by coastline (235). User said ok; repeat-timing test
+  first. Not yet coded.
+- User asked "what happened to repeaters leading up to big earthquake" (answer from creep_quakewin_fixed_90_uniform.csv, ratio vs between-quake
+  rate):
+  - before 2024 M7.0: Cape offshore 2 yr 0.55x (p 0.04), 6 mo 0 repeats (p 0.08); Petrolia 2 yr 1.7x (p 0.01), 6 mo 0.6x; all regions 6 mo
+    0.24x (p 0.02).
+  - before 2021 M6.2: Petrolia 6 mo 0, 2 yr 0.43x (p 0.03); Cape offshore 6 mo 2.6x (p ~0.01), 30 d 6.1x (p 0.04).
+  - before 2022 M6.4: Cape offshore 6 mo 0 (p 0.06). 2014, 2015, 2019, 2020 normal; 2010 no data.
+  - Overall: quiet rather than acceleration (3 cases), one speed-up (2021 offshore); ~40 tests so candidates only. Gaps: M7.0 rupture west of
+    the search box; 1992 before 2008.
+- WEST/NORTH EXTENSION (user: "extend the search west"; user noted it also covers the 2014 M6.8, at 40.829N 125.134W, north of the old 40.8N edge;
+  70 of its 123 first-3-month aftershocks were outside the old box). Also covers 2016-12-08 M6.6 (126.19W), 2008-11 M5.9, 2016-09 M5.6, 2017-09
+  M5.7, 2018-01 M5.8, 2023-05 M5.6. Plan scratchpad plan_west_extension.md; Fable plan review GO-with-changes (non-family per-station CC>=0.90
+  rate 0.28% at 0-30 km, 0.50% 60-90, 0.08% 120-200 km; nothing > 200 km measured).
+  Changes: window -10..+150 s; 1-D Gil7 times (not clamped 3-D; Pn); SNR S window S-0.02r..S+0.04r; differential S-P co-location test
+  |dSP| <= 0.03 s at >= 2 stations, sd <= 0.05 s; 1-6 Hz 'similar' check; west of 125.2W >= 4 eligible sites and >= 3 votes; neighbour radius
+  10 km (15 km W of 126W), depth ignored W of 125.2W; amplitude ratio within x3; null pairs 15-40 km apart by station distance, null within
+  2014/2016/2024 sequences; overlap check with stations > 100 km; Materna et al. 2018 as a check only; merge via shared EventIDs only; regions
+  W1 124.75-125.5, W2 125.5-127.3, N strip reported separately.
+- Catalog data/sci/repeaters_west/ncedc_events.txt: 2207 NCEDC M>=1.5 events (A 39.9-41.3N x 127.3-124.9W: 1727; B 40.8-41.3N x 124.9-123.2W:
+  480); west of 125.2W median M 2.9, 38% depths fixed at 10 km. scripts/sci_dvv_deep_shallow_repdl.py gained env REP_POST (default 60).
+- Waveform download running (REP_POST=150, REP_ALL=1, REP_OUT=data/sci/repeaters_west, REP_WF=wf, 56 stations; log
+  logs/repeaters_west_dl.log; ~1 h).
+- Code scripts/sci_repeaters_west.py (stages load, tt, snr, pairs, cluster, validate, merge; reuses sci_repeaters_2008_2026.py with NS 16000).
+  Stage tt done: tt1d.npz; 1-D minus 3-D on 767 overlap events: P median -1.26 s (0-50 km) to -0.09 s (200-300 km), S -1.8 to -0.58 s
+  (data/sci/repeaters_west/tt_1d_minus_3d.csv). Fable code review in progress.
+
+## 2026-11-29 (cont.) REPEAT TIMING v2, WEST CODE REVIEW, SLIP-RATE MAP (option 1), MATERNA 2018 REPRODUCTION
+
+REPEAT TIMING (scripts/sci_repeat_timing.py v2; v1 in scratchpad sci_repeat_timing_v1.py; outputs data/sci/fault_link/repeat_timing_pairs.parquet, repeat_timing_v2.json, repeat_timing_v2_tables.csv, figures/repeat_timing.png). Question: do waveform-similar (repeating) same-patch pairs (<=2 km, |dM|<=0.3) recur faster than non-similar close neighbours (median CC 0.70 to threshold)?
+- v1 CORRECTED: v1 claimed land 0.46 vs 0.15 and offshore "no effect" (p 0.21); Fable review showed pair combinatorics and nearest-neighbour clustering drove it. v2 = group-paired statistic over connected components, within-group permutation, group bootstrap, measured separation from lags + S travel-time gradients, decorrelation control, magnitude-scaled trigger radius (Wells & Coppersmith 1994).
+- v2 (thr 0.90): land +0.28 (95% 0.10-0.46, p 0.0005, 15 up/5 down of 28 groups); offshore +0.32 (0.08-0.56, p 0.003, 9/5 of 17). At thr 0.95: land +0.06 (p 0.25), offshore -0.04. At fixed measured separation the effect mostly disappears (land 0-0.15 km 0.65 vs 0.53; 0.15-0.4 km 0.075 vs 0.071; offshore 0-0.15 km 0.63 vs 0.78).
+- Survives: quick same-patch repeats are less often triggered by a bigger quake (land <1 d R 0.23 vs C 0.42; 1-30 d 0.11 vs 0.27; offshore <1 d 0.24 vs 0.52). Next partner within 1 d: land R 33% vs C 19%, offshore 10% vs 8%. Land effect only at M<2.5 (+0.32, p 0.001).
+- NEW: land families decorrelate with time: in-family per-station CC 0.942 (<1 d), 0.914, 0.859, 0.801 (1-5 yr), 0.833 (>5 yr); offshore 0.92-0.94 throughout.
+- v2 not sent back to Fable for fix verification.
+
+WEST EXTENSION (scripts/sci_repeaters_west.py; plan scratchpad plan_west_extension.md): Fable code review fixes applied (dSP quality gate ccP/ccS>=0.8 with P/S lags within +-0.2 s of long-window lag; max lag 3 s west + atlim flag; SNR noise window ends at P - max(1.5, 0.03r) + pcheck stage; overlap check restricted to old candidate pairs + force_west; load completeness assert + atomic downloader writes (.part -> os.replace in scripts/sci_dvv_deep_shallow_repdl.py, REP_POST env); same-sequence null + west/east split; 1-6 Hz variant de-dup on cc6; n_dsp; M4_clip, sp_all; S-window end max(6, 0.04r)); pandas-3 object-dtype bug in sim line fixed. Download finished 2026-11-29: 2207/2207 events, 0 FAIL (logs/repeaters_west_dl.log). load/snr/pcheck running (logs/repeaters_west_stage1.log); pairs/cluster/validate/merge only after inspecting pcheck.csv.
+
+SLIP-RATE MAP plan (scratchpad plan_sliprate_map.md). Fable plan review: GO-with-changes, "fraction aseismic" NO-GO as worded. 22 rate families (>=3 ev, span>=2 yr) CapeOff 14, Petrolia 7, W 1, E 0. Detection floor M2-2.8: 3 events in 19 yr -> >= 9-13 mm/yr NJ; 2-event -> >= ~5 mm/yr; onshore faults 1-5 mm/yr are below it. NJ = stated convention; crack 3 MPa ~x10 lower. User chose option 1 (cheap: land re-link, MFZ zone creep rates, Materna reproduction); option 2 (template-matching land scan for M<=1 repeats) deferred.
+
+OPTION 1 CODE: scripts/sci_sliprate_map.py (stages relink, rates, rates_relink, materna, fig; v1 backup scratchpad sci_sliprate_map_v1.py). Paper saved: papers/Materna_Taira_Burgmann_2018_GRL.pdf/.txt (eScholarship open access). Materna methods: Oct 2008-Jul 2017, NCSN, 8 PBO borehole + 5 broadband stations, coherence >0.97 at >=2 stations 0.5-15 Hz (SNR>5 band), sequences spanning >1 yr, NJ 1998 slip, zone rate = sum slip of all CREs / N_seq / T; 83 sequences; upper 10-17 km 23+-4 (17 seq), lower 18-25 km 29+-12 (38 seq), west of 124.6W 27+-3 mm/yr; 29/44 (MORVEL) = 65%; possible quiescence after 2015 M5.7; no CREs east of 124W.
+- Fable code review: GO-with-fixes. Applied: Neyman belt from inclusive tail probabilities with upper-limit-only flag at the floor plateau (3-event families); NSIM 2000; zone table reports above-cut V, no-cut V and common-rate v with family-bootstrap ranges (common-rate model is rejected by data in MFZ_E_low: family belts disjoint); fixed_95 PRIMARY (fixed_90 chains patches: fixed_90 family 259 = 7 fixed_95 sub-families, window 57 -> calibrated 206 mm/yr is a chaining artefact); quick (<1 d) chains keep the largest event; COV only from >=3 intervals else 0.5; figure guards; any_85 dropped; fixed_85 with 2 km horizontal link cap added; window-only (_w17) linking for the Materna comparison; multi_patch flag (Mrange>1 or >1 fixed_95 sub-family).
+- RELINK (land; base stations SNR>=5): rate families (>=3 ev, span>=2 yr) fixed_90 23, fixed_85 42, fixed_85_cap2 38, any_85 86 (unusable: chaining, max family 151), mat_97 12. Link pass fraction by catalog 3-D separation (land) 0-1 / 3-5 km: fixed_95 2.7% / 0.07%, fixed_90 7.3% / 0.12%, fixed_85 12.1% / 0.23%, any_85 43.8% / 1.6%. Fable: of fixed_85's 42, 11 merge >=2 fixed_90 families, 7 bursts, 16 exceed 3 km diameter -> sensitivity variant only; "23 -> 42" overstates the gain.
+- MATERNA LIKE-FOR-LIKE (mm/yr, upper / lower / west): fixed_95 25.9 / 37.3 / 29.1 (12/41/3 seq); fixed_95 window-only linking 25.2 / 35.3 / 29.1; mat_97 26.7 / 39.6 / 29.1; fixed_90 40.1 / 58.3 / 37.7 (chaining), fixed_90 window-only 28.0 / 50.1 / 35.6; Materna 23+-4 / 29+-12 / 27+-3 -> REPRODUCED within errors with strict catalogs. Repeats-only slip (first event excluded) fixed_95 15.8 / 26.0 / 16.6. Caveats: our catalog M>=1.5 ~2950 events in window vs their 18,000; 28 base stations CC vs 13 stations coherence; NCSN vs DD depths for the upper/lower split; their box/lat band not stated (we use 40.22-40.40N, -124.6..-124.0).
+- Production run started (logs/sliprate_run.log): materna done; rates (fixed_95 primary, fixed_90 sensitivity), rates_relink (fixed_85, fixed_85_cap2), fig -> data/sci/sliprate/, figures/sliprate_map.png, figures/sliprate_materna.png.
+- User question 2026-11-29 "what do we have beyond Materna 2018": answered: 2017-2026 extension incl. 2019/2020/2021 M6.2/2022 M6.4/2024 M7.0 (pre-M7 quiescence 0.24x all regions 6 mo p 0.02, Cape offshore 0 in 6 mo; afterslip 40x Cape offshore first 30 d; 116 new families after M7), land families (Materna found none E of 124W), west extension (running), calibrated rates with detection floor, repeater time-lapse velocity. Proposed headline: MFZ creep through a full cycle to the 2024 M7.0.
+
+## 2026-11-29 (cont. 2) CORRECTION pre-M7 quiet; CODA DECORRELATION; WEST CREEP; SLIP-RATE MAP
+
+CORRECTION (important): the pre-M7.0 "quiet" result (2026-11-27 sci_creep: all regions 0.24x in the 6 months before, p 0.02; Cape offshore 0 repeats) is NOT robust.
+- Cause: asymmetric counting. The window can only contain repeats of families old enough, while the baseline counts all repeats incl. young families' early repeats; the significance came from the renewal synthetic expectation.
+- Symmetric age rule (repeat counts only if family first event >= 1 yr earlier, both sides), creep families, old box, between-quake 2012..M7-0.5: 1 repeat observed vs 2.2-2.6 expected, conditional binomial P 0.27-0.37; NJ slip ratio 0.33-0.39 (same direction, not significant). The asymmetric version reproduces P 0.04.
+- New wording: "slightly fewer repeats than expected before the M7.0, not significant".
+- Other pre-quake numbers given to the user earlier (Petrolia 2 yr 1.7x before M7; 0 repeats before 2021 M6.2; etc.) must be rechecked with the symmetric rule (pending).
+
+USER Q&A 2026-11-29:
+- (a) Repeats after M7.0 increased only offshore (Cape offshore 40x first 30 d, 2.6x 30 d-1 yr; Petrolia/E 0 in 30 d, ~1.2-1.3x later).
+- (b) Other quakes: offshore families respond to MFZ quakes (2021 14x, 2024 40x), land (Petrolia) to near-coast quakes (2022 M6.4 8x then 2.4x for 1 yr; 2015 M5.7 8.9x first 30 d); distant quakes (2014 M6.8, 2020 M5.8) no early response (data/sci/continuous_creep/creep_quakewin_fixed_90_uniform.csv).
+- (c) Land bursts and CWI: 144/264 land families last < 1 month; long-gap land pairs: 252 land pairs (146 >= 1 yr, 74 >= 5 yr), near LFE 74 (6 >= 1 yr).
+
+CODA DECORRELATION (scripts/sci_coda_decorr.py; plan scratchpad plan_coda_decorrelation.md; Fable plan + code reviews; outputs data/sci/coda_decorr/, figures/coda_decorr.png; log logs/coda_decorr.log).
+- Question: why do land families decorrelate with time (CC 0.94 -> 0.80)? Answer: mainly source separation.
+- Direct-wave separation median: land 72 m (< 1 d) -> 197 m (1-5 yr); offshore 78 -> 146.
+- Plateau coda decorrelation D=1-CC (2-4 Hz, 16-40 s) rises ~ sep^2 (k_obs 0.028-0.035 per (100 m)^2 vs Snieder & Vrijlandt 2005 k_pred 0.049).
+- Within family x station, same separation, long-gap excess g (D clipped 0.3): land +0.024 (0.008-0.044), offshore +0.022 (0.007-0.036).
+- Same epoch (pre-M7): land +0.013 (-0.002..0.021), offshore +0.008.
+- Pre-M7 and without PB.B046/B045/NC.KMR: land +0.014 (-0.008..0.027), offshore -0.003 (-0.023..0.017).
+- Direct-window g ~0. Separation difference (104 vs 156 m) alone gives ~+0.05.
+- Triplet closure: land long 24 m, short 15 m -> separation inflation negligible.
+- Raw-OLS "land null / offshore +0.035" from the smoke run was WITHDRAWN (heavy tails, post-M7 short-pair epoch, 3 stations).
+- Conclusion: land drift = later repeats from neighbouring patches 100-300 m away; a small medium change on land <= ~0.02 not excluded; offshore none.
+
+WEST CREEP (scripts/sci_creep_west.py; plan scratchpad plan_creep_west.md; Fable plan + code reviews; outputs data/sci/creep_west/, figures/creep_west.png).
+- Cuts from pre-M7 data: W1a (124.75-125.2W) 2.8, W1b (125.2-125.5W) 2.9, W2 3.1, N 2.5, CapeOff 2.7, Petrolia/E 2.0.
+- Pre-M7 test in the M7 rupture zone pre-declared untestable: expected 0.1-0.2 repeats per 6 months; observed 1 (fam 4169, 2024-09-17 M2.9, 125.07W, ~5 km from hypocentre).
+- After M7, W1a: 7 pre-existing families 2 repeats in 30 d vs 0.015 expected, 6 vs 0.17 in 30 d-1 yr (p<0.001); all families 33 repeats in 30 d (23 new families), repeats per above-cut event 0.10 (CapeOff 0.11); NJ slip per active family 24 cm (CapeOff 19 cm).
+- Land 0 repeats in 30 d excludes only a Cape-offshore-size increase (not < ~9-15x).
+- Consistency: merged = old catalog counts in old box. Not done: fixed-network re-clustering.
+
+SLIP-RATE MAP production (scripts/sci_sliprate_map.py -> data/sci/sliprate/, figures/sliprate_map.png, figures/sliprate_materna.png).
+- fixed_95 primary: 53 non-burst families >= 2 ev above cut, 10 rate families (8 are upper limits at the floor).
+- Zone common-rate NJ (above cut, family bootstrap 95%): MFZ_E_low 16 (10.5-21), no-cut 28 (21-37); MFZ_E_up 11 (7-17); MFZ_E_shallow 17 (10-25); MFZ_W 20 (10-29); land_N 9 (8-13), land_S 7 (6-9) = at the detection floor (upper limits).
+- Plate fraction MFZ_E_low 0.34 (0.21-0.60) of 47 mm/yr. Crack ~10x lower.
+- fixed_85 relink: MFZ_E_low 22 (15-29), land_N 15, land_S 10 (still floor-limited).
+- Materna-zone cumulative slip per sequence (fixed_95, mm/yr): lower 18-25 km 27 (2008.8-2015.1) -> 17 (2015-2019.5) -> 17 (2019.5-M7) -> 13-14 after M7 (slowdown after 2015 M5.7 persists, Materna saw its start); upper 10-17 km 15 -> 12 -> 20 -> 52 (first yr after M7) -> 39; west of 124.6W 6 -> 10 -> 17 -> 170 (first yr after M7) -> 79.
+- Caveat: normalised by all sequences, family turnover affects slopes.
+
+## 2026-11-29 (cont. 3) CORRECTION: ALL PRE-QUAKE REPEATER RESULTS WITHDRAWN (sci_creep LEVEL bug)
+
+- Fable plan review of scratchpad plan_prequake_symmetric.md (prototype scripts scratchpad/pq/d1-d4.py). Root cause: scripts/sci_creep.py 'around quakes' multiplied each synthetic realisation by LEVEL (0.68) instead of thinning counts -> null distribution too narrow -> spurious significance. Example all regions pre6m 2024 M7.0: 10.0 cm obs vs 42.4 cm exp, p_lo 0.025 = 1 repeat vs 3.58 expected; honest Poisson P(<=1) 0.13. Minor contributors: families first appearing after the window (14 % of expectation), age asymmetry, renewal variance (negligible <= 6 mo).
+- Exposure method (family at risk from first event + 1 yr, between-quake mask, conditional binomial): 2024 pre6m all 1 vs 3.9 (P 0.11; A 0.5 yr P 0.09; A 2 yr 0 vs 3.4 P 0.04; age-stratified P 0.13-0.21; prospective P 0.18); CapeOff 0 vs 1.6 (P 0.21); Petrolia 1 vs 1.9 (P 0.45). 2024 'pre2y' (masked length 0.96 yr) all 3 vs 7.6 (P 0.07; prospective 1 vs 6.9 P 0.014, but >= 1-yr windows are not calibrated: quiet 2-yr windows give P < 0.05 at 24-35 % of dates).
+- WITHDRAWN headlines: all regions pre6m 2024 0.24x p 0.02 (now P 0.11-0.18); CapeOff pre2y 2024 0.55x p 0.04 (now 1 vs 3.2, P 0.20); Petrolia pre2y 2024 1.7x p 0.01 (9 of 11 repeats were 2022 M6.4 afterslip; masked 1 vs 3.9); 2021 M6.2 Petrolia pre6m 0 (0 vs 1.4, P 0.25) and pre2y 0.43x p 0.03 (0 vs 2.3, P 0.11); CapeOff 2021 pre30d 6.1x p 0.04 = one M3.9 repeater (family 636, earlier events 2010, 2019) 5.8 h before the M6.2 = foreshock; CapeOff 2021 pre6m 2.6x (3 vs 1.2, P 0.14); 2022 M6.4 pre6m not testable (inside 1 yr after M6.2).
+- Statement now: no significant pre-quake change in repeater rate before any quake; year before M7 low (between-quake rate per 100 family-years: 2012 24, 2013 20, 2016 3, 2017 11, 2018 4, 2019 27, 2021 9, 2024 5, 2026 12) -> 2024 similar to 2016/2018. Power: 0 repeats in 6 months occurs at 46-49 % of quiet dates regionally.
+- Still to recompute with the fix: post-quake p values and yearly 'star' flags of sci_creep (afterslip effects 14-40x expected to survive). Production script scripts/sci_prequake_sym.py (counts primary, NJ slip secondary, no level scaling, effective masked window lengths, prospective + age-stratified variants, baseline-before-M7 sensitivity, family bootstrap, power, yearly table, number of tests) - to be written, reviewed, run.
+- The user was told the corrected numbers on 2026-11-29.
+
+## 2026-11-29 (cont. 4) SPACE-TIME SLIP HISTORY PRODUCT (for the user's time-lapse comparison)
+
+- User 2026-11-29: build the space-time slip history (repeaters = creepmeters, land + ocean, incl. LFE families), 2008-2026 only (no dv/v products before 2008); the user does the comparison with ambient CC, SC, repeater CWI, LFE CWI. "Make no mistakes".
+- Script scripts/sci_slip_history.py (plan scratchpad plan_slip_history.md; Fable plan review GO-with-changes, 12 changes; Fable code review GO-with-fixes, 11 fixes; re-verification: all fixes verified, outputs byte-identical on rerun). Product data/sci/slip_history/ with README.md (every file/column), primary = 95-level families, _90 files = sensitivity; figures figures/slip_history_{spacetime,units,response,epochs,lfe}.png. Logs logs/slip_history.log, logs/slip_history_90.log. 11/11 self-checks pass (NJ/HK unit tests, unique events, one unit per event/family, unit sums, finite-fault Mw 6.41/6.98 vs 6.40/7.00, moment conservation, Materna 25.9/37.3/29.1, LFE totals).
+- New inputs: ComCat all networks 2000-2026, box 39.5-41.5N 127.5-123.0W (scripts/dl_catalog_ext.py -> data/faults/cat_ext/; 11,614 events 2008+; non-nc mainshocks incl. 2016 M6.6, 2017 M5.7, 2018 M5.8, 2008 M5.9); USGS finite-fault models only for 2022 M6.4 (nc73821036) and 2024 M7.0 (nc75095651) -> data/faults/ffm/.
+- Units (exclusive, priority): Far_west, MFZ_M7, North_2014, Gorda_offshore, MFZ_E_{shallow,upper,lower,deep}, Offshore_S, Petrolia_TJ_land, Land_N, Land_E, LFE_interface; grid 0.1 deg x depth bins (east of 124.75W). Only MFZ_E_upper (22 families at cut, 10 rate families) and MFZ_E_lower (13, 6) are constrained for rates; others flagged no_constraint.
+- Families: old fixed_95 + west_95 components that contain an event outside the old box (472 families). Versions allM 759 repeats / mc 226 / cut 119. Magnitudes: ComCat preferred (97.2 % matched incl. 248 by 16 s / 50 km fallback); automatic ComCat replaced by NCEDC where NCEDC is not a placeholder; 193 NCEDC Mh placeholders (post-M7) excluded from mc/cut. Post-M7 afterslip repeats are mostly M~2.7 below the MFZ_M7 cut (3.0): use allM for the post-M7 response (MFZ_M7 23 repeats in 30 d, 20 from new families; MFZ_E_shallow 12; MFZ_E_upper 27 in 30-365 d).
+- 2022 M6.4 finite-fault moment: 91 % under land (Land_N, 2-38 km), 9 % Gorda_offshore. M7.0: 83 % MFZ_M7, 8 % MFZ_E_shallow, 8 % MFZ_E_upper.
+- LFE: source != v1_only, 2009-01..2026-06; affecting quakes <= 100 km or M >= 6.5; M7 0-10 d ratio 0.018; 2021 pair 1.33; 2020-03 M5.8 (129 km) 0.57 in 0-30 d, unflagged; detection changes (channels 40 -> 61-64, threshold 4.2 -> 5.4) documented, fixed-ccsum variant removed (ccsum grows with channels).
+- Handed to the user 2026-11-29.
+
+## 2026-11-29 15:20 — LP inter-station v2.1 finished (v2 + PB borehole LH fill)
+- Fill installed: 5,302 PB day files added, 250 short files replaced, 2,644 days with no data at any source. 2009 pairs/day 35 -> 90–136.
+- Chain ran 12:45–15:19 with no errors. v2 kept in data/sci/noise_lp_v2_prePBfill/. Comparison: data/sci/noise_lp/summary_v1_v2_v21.csv, figures/sci_noise_lp_v21_summary.png.
+- Steps, 30 d, both lag sides, p from the random-date test:
+  - 2010 M6.5, 0.2–0.3 Hz, all pairs (n 35 -> 136): -0.038 %, 3.7x, p = 0.020. New detection.
+  - M7 2024, 0.2–0.3 Hz: -0.053 %, 8.3x, p = 0.
+  - M7 2024, 0.1–0.2 Hz: -0.051 %, 2.5x, p = 0.031.
+  - Ferndale ZZ BB, 0.2–0.3 Hz: -0.203 %, p = 0.009 (BB only, so unchanged).
+  - 2014, 0.1–0.2 Hz: p 0.044 -> 0.060.
+  - 0.05–0.1 Hz (deepest band): no event above about 1.3x scatter. Unchanged, because PB is not used at this band.
+
+## 2026-11-29 ~16:10 — PRE-2019 NOISE FILL, round 1 running (plans data/sci/PRE2019_PLAN.md, PRE2019_ROUND2_PLAN.md; Fable plan + code reviewed)
+- IS 0.1-2 Hz correlate 2008-01-01..2018-12-31 (22 workers) into the same archive MTJ_IS/ccf_none (2019+ untouched): responses from
+  MTJ_IS/resp_full/ (scripts/sci_is_resp_full.py; all 2019+ epochs identical to resp/: 0 differences), IS_RESP_DIR env; 'noepoch' skip;
+  NC short-period 2008-2011 = SHZ 50 Hz (EHZ from 2011-10/11). Pilot 5 days OK: 2008-06 15 sites/84 pairs, 2010-06 23/221, 2018-06 25/247.
+  Log logs/noise_is_pre2019.log. Rate ~13 days/min early.
+- SC: 13 broadband stations appended to STATIONS (KCT, KHBB, JCC, GASB 2008-; DCMP, PETY 2017; PETL, DMOR, INGL, DLIK, KNEE, WLKR, KZE);
+  download 16 workers, logs/sc_add13.log. StationXML for them: data/sci/noise_dvv_sc_full/stations_ncedc_add13.xml.
+- PB EH EarthScope third source (IS fetch + SC _fetch; <= 4 concurrent via file locks /data/wsd02/maleen_data/es_locks; only after a
+  definite NCEDC no-data). Gate scripts/sci_pb_eh_gate.py: 69/69 channel-hours identical to NCEDC (2012/2017/2021); 2009-2010 vs PNWstore:
+  identical. EarthScope discovery flaky -> client without service discovery; anonymous 503 'too many requests' frequent (retried);
+  ~/.earthscope/token expired (2026-11-22), not used. SC PB refill: 3,466 .none station-days (data/sci/noise_dvv_sc_full/pb_fill_none.csv)
+  moved to {PB.STA}/days_none_prefill/ (scripts/sci_sc_pbfill_list.py move|restore), refetch logs/sc_pbfill.log.
+- EarthScope holds only PB (no NC/BK).
+- Coverage figures: scripts/fig_noise_coverage.py -> figures/noise_coverage_{lp,is}.png (LP: 42 stations = 34 BB + 8 PB; IS: 49 = 31 BB + 8 PB + 10 SP).
+- Round 2 (code being implemented, not run): IS 2008-2026 clock/assemble/dvv/net into NEW paths (pairs_2008, dvv_2008, data/sci/noise_is_2008);
+  2010 W=15 primary (M5.9 on 2010-02-04 inside W=30/60); SC dvv for 13 new + 8 PB; sc_steps_2008.csv for 2010/2014.
+- 2026-11-29 17:08 CHANGE: IS 2008 run stopped (115/248 days RETRY: PB EarthScope anonymous 503s). New PB EarthScope cache
+  scripts/sci_pb_es_cache.py -> /data/wsd02/maleen_data/pb_es_cache/ (3,471 station-days; Fable-reviewed GO); fetch_earthscope reads the
+  cache first and stores live successes. IS restarted 2010-2018 (logs/noise_is_pre2019_b.log). SC PB refill stopped (rerun from cache).
+- 17:17 scripts/run_round2.sh launched (Fable plan + code reviewed, fixes applied; default modes bit-identical to existing products):
+  waits for cache + correlate, finishes round 1 (IS 2008-2018 resume from cache || SC PB refill; retry pass), GATE (abort if > 40 IS days
+  missing or any STOP), copies SC 27-station outputs to data/sci/noise_dvv_sc_full_v27/, then IS 2008-2026 clock -> clock_clean (per
+  instrument epoch) -> assemble (pairs_2008) -> dvv (dvv_2008) -> net (data/sci/noise_is_2008/) || SC dvv 21 stations (+collect 40) ->
+  60-day-back -> powreg -> plot -> sc_steps_2008; then coverage figures. Log logs/round2_main.log.
+  IS 2008 masks: KCT<2008-05-01, KHBB<2008-09-25, KCPB<2008-04-29, KMPB<2008-04-30 (1-s sensors). 2010 W=15 primary (M5.9 2010-02-04).
+
+### 2026-11-29 18:20 — PB EarthScope cache finished
+- sci_pb_es_cache.py: 3,471 station-days -> ok 1,136, none 2,198, already had 131, failed 6 (rate-limited, B046/B932/B933 2024-10-12..18; the live fetchers retry these).
+- IS correlate 2010-2018: 467 days done (2010-01-01..2011-04-15) at ~190 days/h -> ~15 h left at the current rate (network shared with the SC 13-station download, ~10,600 station-days done). Round-2 results now expected Monday afternoon, not morning.
+
+## 2026-11-29 — Interactive slip atlas (three.js) + user's pre-2021 family cluster
+
+- Interactive atlas web/slip_atlas/index.html (made by scripts/make_slip_atlas_web.py from data/sci/slip_history), artifact https://claude.ai/artifact/Rph3auCYcwcWXQAip64TyF (v19). Features: 3D/Map/Section views, Shelly 2026 plate structure (Gorda slab, Pioneer fragment, LFE plane strike 293 dip ~45 NNE), McCrory interface contours, Furlong 2024 Vp slices regridded 0.05 deg, Quaternary fault traces + 9 schematic fault-zone surfaces, LFE family activity, timeline brush, mainshock chips, scale bar, IDs + click/box selection with Copy list, and a switch "Families at their centre" (draw every family event at the family median location; default off).
+- Location scatter: ComCat routine locations scatter ~1 km within families offshore, up to 4-6 km in the M7 zone/far west. NCEDC DD extract (data/catalogs/ncedc_DD_studybox_2008_2026.txt, 4,005 events, old box only, 40% of family events) halves within-family scatter (median 0.83 -> 0.46 km). Example F7186: 3 events 2.2-4.5 km apart in the catalog but CC 0.98-0.99 at 11-23 stations -> same patch; new family ~6 months after the M7.0, 17-19 km depth, ~35 km east of the M7 epicentre.
+- Quick test "families outside the main patch before big quakes" (distance bands vs 300 random dates): nothing significant (best: 2024 M7.0 at 60-120 km 13 vs median 5, P 0.10; 2021 at 0-30 km 47 vs 22, P 0.19).
+- User found 12 families active Apr-Dec 2021 before the 2021-12-20 pair (ML 5.65 at 40.298N 124.626W 16.5 km; Mw 6.2 at 40.390N 124.298W 27.0 km). Check:
+  - (1) F4401, F4410, F4390 (MFZ_E_deep, 28.5-31.2 km, born 2021-07-18..07-30) are repeating aftershocks of an M5.12 on 2021-07-18 06:46 UTC (40.324N 124.426W, 30.9 km), ~13 km horizontally from the M6.2 hypocentre; sequence also has M4.35 (07-21), M4.00 (08-31), M4.47 (09-09). Catalog events within 10 km of 40.31N 124.37W deeper than 24 km: 45 in 2021 before the M6.2 (Jul 12, Aug 16, Sep 12) vs ~1-9 per year 2008-2020. Already noted 2026-11-29 (creep C, burst candidate Cape offshore 2021-08 at 29 km = aftershocks of a nearby M5.1). The product's quake list is M>=5.5, so these families have no trigger in it.
+  - (2) The other 9 (8 MFZ_E_lower 18.9-21.6 km, 1 Land_N 25 km) are mostly old families that repeated once Apr-Nov 2021, 1.6-14 km from the ML 5.65; MFZ_E_lower repeats Jan 1-Dec 19: 2021 = 20 vs 2012-2020 6-18 (2019 18, 2024 17): high end, within range.
+  - No formal test yet; scripts scratchpad pre2021_look.py / pre2021_b.py (not kept).
+
+## 2026-11-29 — Build-up before the 2021-12-20 Petrolia doublet (user's atlas finding) — Fable plan + code reviewed
+
+- User finding: 19-22 km MFZ-east families near the ML 5.65 (patch S: 40.27-40.345 N, 124.645-124.455 W, family-centre depth 17.5-25 km, 66 families) active 2016/2020 -> doublet; deep families F4401/F4410/F4390 (28-31 km) = aftershocks of M5.12 2021-07-18 (30.9 km), 13.7 km from the Mw 6.2. Doublet: ML 5.65 (16.5 km) then Mw 6.2 (27.0 km) 11.0 s later, 31.5 km apart. Nearby sequence: 2020-03-09 M5.77 offshore (53 km W) -> 2020-03-18 M5.21 at 28.6 km 0.6 km from the midpoint of the doublet line -> 2021-04-02 M4.36 in S (19.1 km) -> 2021-07-18 M5.12 -> 2021-11-03 M4.38 -> 2021-12-20 14:25 M3.98 in S (repeater family 672, 5.7 h before) -> doublet.
+- Script scripts/sci_pre2021_buildup.py (plan scratchpad plan_pre2021_buildup.md; Fable plan review GO-with-changes 14 changes; Fable code review GO-after-fixes: per-family conditional R(T), synthetic null without detection thinning as primary + smoothed-Mc thinning variants sigma 0.1/0.2/0.4, injection from each base, Q3 aftershock M6s dropped). Production NSIM 2000, log logs/pre2021_buildup.log, outputs data/sci/pre2021_buildup/, figure figures/pre2021_buildup.png (8 panels incl. creep).
+- Results, patch S, fixed family sets (families with >= 2 events before the set date):
+  - Step 2015-16 -> 2017..doublet: 3.32x (binomial P 0.009); synthetic null P 0.005 (0.004-0.011 across null variants); jitter 2.9-5.6x, leave-one-family-out 2.6-4.4x; M>=2.2 floor 2.21x (null P 0.066); in-patch M>=4 aftershock mask 2.19x (P 0.09); local quake mask 2.05x (P 0.16); _90 catalog 1.09x (P 0.43). The 2015-16 low follows the 2014 M6.8 / 2015 M5.72.
+  - No ramp within 2017-21 (set-2017 repeats 6, 6, 9, 8, 7; slope P 0.30). 2017..doublet vs 2012-14 = 0.81x (recovery to earlier level).
+  - Drop after the doublet (1 yr, before the 2022 M6.4): 0.28x (P 0.035); synthetic null P 0.011 without thinning, 0.09-0.23 with detection thinning (partly detection?); all variants 0.17-0.44x; _90 0.44x (P 0.04). Joint step+drop null P 0.0005 (floor 0.003).
+  - Catalog seismicity M>=2.2 in S: NO step (0.81x vs 2015-16; masked 0.89x) -> repeater step is not just more earthquakes; after the doublet catalog 1.9x up (aftershocks) while repeaters 0.28x.
+  - Random-date null (per-family conditional R): window before the doublet is the highest in S among non-overlapping windows (frac <= 0.042 T=3, 0.021 T=5; 2.5-6 independent windows); R(2) curve peaks mid-2021. Scan: top 6-17 % of patch-dates; ~5 independent patches.
+  - Creep (NJ; crack ~x10 lower), set-2015 (21 families): 5, 16, 30, 30, 30, 40, 37 mm/yr (2015 .. doublet), 9 mm/yr in the year after, 15-22 mm/yr since. User's 15 selected families: 0 in 2015-16, 97 mm/yr in 2021 before the doublet (selection-biased). Deep trio: ~27 cm per family within ~2 months of the M5.1 (afterslip).
+  - Synthetic recovery (allM): step x2 detected 90 % (step test), ramp x3 89 %; drop to 0.25x detected 77 %.
+- Other mainshocks (Q2): repeaters usable for 3 cases only (doublet rise min P 0.089 / drop 0.0048; 2019 M5.58 none; 2022 M6.4 rise P 0.045, window contains the doublet). Catalog version (M>=2.2, 30 km, T=5): rise before 2024 M7.0 (P 0.0004), 2022 M6.4 (includes doublet aftershocks), 2019 M5.58 (P 0.024), doublet (P 0.0025); none before 2014 M6.8, 2016 M6.6, 2015-2018 events.
+- Foreshock M5 test (Q3, 1970-2026 within 80 km; 1992 M6.45/M6.57 dropped as aftershocks; 7 M>=6): M>=5 within 20 km in 1-2 yr before (excluding last day): 3-4 of 7 vs 1.0-1.6 expected (P 0.04-0.06); hits 1992 M7.2, doublet, 2022 M6.4 (+1991 M6.0 at 2 yr); without doublet and M6.4: 1-2 of 5.
+- User ideas parked (to come back): (1) after big quakes separate repeats of pre-existing families (reactivated) from first-time families (new slip); (2) families F4725/F4749/F4815/F4878 (+F2551) at ~40.48 N 124.31 W 19 km, born 2021-12-31..2022-05 after the doublet, ~10 km from both the Mw 6.2 and the 2022 M6.4 hypocentres.
+
+## 2026-11-29 — After the 2021 doublet + page 'Dynamics before large earthquake rupture' (Fable plan, code, design and fact-check reviewed)
+
+- Script scripts/sci_doublet_after.py (plan scratchpad plan_dynamics_doublet.md; Fable plan review GO-with-changes 11 changes; code review GO-after-fixes 12 fixes). Log logs/doublet_after.log, outputs data/sci/doublet_after/, figure figures/doublet_after.png. Window doublet .. strictly before the 2022 M6.4 (494 events within 60 km; M>=2: 361).
+- CORRECTION: my quick look (spread 4 -> 16-18 km, shallowing, approach to the M6.4) was wrong: it ran to M6.4 + 1 d (185 of 680 events were M6.4 aftershocks) and late bins are background (quiet-year background median distance 14.5 km, depth 19.8 km).
+- Results, excess over background (quiet years 2012, 2013, 2017-2019):
+  - S (ML 5.65) side at background after ~30 d (30-200 d: 21 vs 26.6 expected); D (Mw 6.2) side elevated to ~200 d (30-200 d: 29 vs 15.5, P 0.0014).
+  - Background-corrected median distance: D 6-9 km; S 7 km (3-10 d), 13 km (10-30 d; 4 % of no-migration synthetics reach it, one bin of many).
+  - Spearman distance vs log t (0.05-30 d): S 0.13 (P 0.42), D 0.02 (P 0.87) -> no migration beyond a stationary zone (synthetic recovery test with fixed kernels).
+  - S-vs-D aftershock timing: medians 4.8 vs 2.3 d, two-sided P 0.14 (not significant). DD extract uninformative after the doublet.
+- Repeaters doublet..M6.4 within 60 km: 38 families, 14 new (0.37 vs random-window median 0.38).
+  - Within 15 km of the M6.4 hypocentre: 5 new families (4676, 4725, 4749, 4815, 4878; born 2, 11, 22, 70, 151 d after) vs random same-length windows 2012-2021 median 0.5, max 3 (~10 independent windows).
+  - Four (4725, 4749, 4815, 4878) are one cluster at 19 km, 10.2-10.9 km from the M6.4 hypocentre, ~10 km N of the Mw 6.2; 4676 at 25 km.
+  - Ring test (15 km circles 18.4 km around D, by azimuth 0-330): 5,5,1,0,0,0,2,4,6,6,3,5 (M6.4 at 325 deg) -> new patches formed an arc N and WSW of the Mw 6.2; the M6.4 started inside it; not unique. Births within 15 km of D: 7 in window vs 6 the year before.
+- M6.4 lead-in: within 15 km 27 vs null 18 is Mw 6.2 aftershocks (not evidence); outside D's 15 km circle 9 vs 11; last 30/65 d: nothing unusual -> no final acceleration.
+- Page: web/dynamics/index.html (+ data/*.json from scripts/make_dynamics_web.py), artifact https://claude.ai/artifact/6edd8wh4X6qSuVxTnYV1PQ (v2, private until the user shares).
+- Fable fact-check: 20 corrections applied in v2, e.g.:
+  - M5s are between the hypocentres 13-14 km WSW of D, not under D; foreshock is M3.98, 3rd repeat of family 672 (2010, 2019, 2021).
+  - Joint step+drop = none of 2000 synthetics; 'nearly stopped' -> 'slowed to about a quarter for a year' (2 repeats).
+  - 2.9 km/s is not evidence of triggering: ML 5.65 rupture ~3 km, so Mw 6.2 nucleated separately; S waves arrived 2.7 s before it.
+  - Crack/NJ ratio ~1/13 not 1/10.
+  - Materna et al. 2018: 29 +- 12 mm/yr at 18-25 km 2008-2017 and possible quiescence after the 2015 M5.7; station medians 24-26 (2015-16), 14 (2020), ~20 (2021).
+  - Q3 foreshock result only marginal (20 km only).
+
+## 2026-11-29 — Creep-beside-rupture rows, post-rupture spread (repeaters vs non-repeaters), rupture maps; page v5-v10
+
+- Page https://claude.ai/artifact/6edd8wh4X6qSuVxTnYV1PQ (web/dynamics, v10). User feedback: show only data carrying the message (no background clutter), true-scale sections; the user's families are not all families -> use all nearby families; show figures before adding them to the page.
+- Rows 'each rupture started beside families that had just been active' (scripts/make_dynamics_loading.py -> web/dynamics/data/loading.json): all families within 15 km (3-D, family centre) existing before each rupture; repeats in the 12 months before vs every earlier 12-month window since 2013 (monthly steps, ~9-10 independent years):
+  - ML 5.65: 107 fams, 23 active, 24 repeats vs median 13 / max 20.
+  - Mw 6.2: 25 fams, 8 active (incl. F4405, not in the user's selection), 13 vs 2 / 6.
+  - M6.4: 11 fams, 4 active, 6 vs 0 / 5.
+  - Nearest active family: 2.9 km (ML 5.65; nearest family of any age 1.8 km, F200 quiet since 2008), 9.9 km (Mw 6.2, deep trio, 1.5 km deeper), 10.3 km (M6.4, new cluster, same depth).
+  - Quick (not reviewed) depth-matched comparison: ordinary M2-4 at +-5 km depth within 30 km: nearest-family median 5.4 km near Mw 6.2 (16 % farther than it), 1.4 km near M6.4 (10 %), 1.7 km near ML 5.65 (48 %); 2024 M7.0 not judgeable (depth fixed 10 km).
+- Post-rupture spread: scripts/sci_radiate.py (Fable plan review GO-with-changes, 10 changes; code review GO-after-fixes on wording).
+  - Jump (user idea: jump in cumulative count) = contiguous log-time bins with excess >= 10 and P < 0.01: ~30 d for both doublet (149 non-repeaters, 7 % background) and M6.4 (219, 5 %).
+  - Spearman(distance, log t) in the jump: doublet 0.25 (P 0.013-0.023 depending on kernel), M6.4 0.21 (P 0.031-0.060, marginal); no trend within 0.01-10 d (P 0.46, 0.13).
+  - Trend comes from the 10-30 d bin = delayed secondary sequences 12-15 km out: doublet M3.8 day 11 at 40.48 N 124.32 W (near the new repeater cluster) and M4.6 day 16 offshore 124.76-124.86 W; M6.4: M5.35 2023-01-01 18:35 UTC at 40.409 N 123.971 W, 30.6 km.
+  - Wording: fixed zone for 10 d, then delayed sequences; NOT an outward front.
+  - Repeaters: existing families excess only 0-10 d (doublet 4 vs 0.51); early new families mostly aftershock pairs (rise ~33x like ordinary aftershocks); new-family background 2017-19 is the lowest birth period (7, 13, 6 per yr vs 12-41 in 2020-25); pushed repeats 0 of 7 and 0 of 10.
+- Rupture maps: scripts/fig_rupture_maps.py -> figures/rupture_maps_draft.png (user: 'I love it'), on the page as data/rupture_maps.png. Per rupture 4 time windows (14 min-2.4 h, 2.4 h-1 d, 1-10 d, 10-30 d), large events labelled (doublet M4.84 +3 min 23 km W, M4.58 day 16; M6.4 M4.92 +5 min at 124.19 W 26.6 km, M5.35 2023-01-01).
+
+## 2026-11-29 — Case 3: 2024 M7.0 locked stretch vs creeping zone (Fable plan x2 + code reviewed); page v11-v12
+
+- User ideas: gap in repeaters across the M7 rupture (locked), west-side repeaters approaching, gap filling after. Plans in scratchpad plan_m7.md and plan_m7_v2.md (Fable: GO-with-changes, 11 + 12 changes).
+- Script scripts/sci_m7_locked.py -> data/sci/m7_locked/ (profile_M2.9.csv, profile_allM.csv, E7_detectability.csv, E4_filling.csv, summary.json).
+  - Denominator = searched candidate lists (clusters.csv of each run) with base-station SNR>=5 counts; each run on its own rule (old fixed_95 E of 125.2 W; west_95).
+  - Mh magnitudes excluded; pre-M7 families >= 2 events before the M7; within 10 km of the FFM top trace.
+- Results:
+  - M>=2.9: slipped stretch 125.1-124.65 W (old run) 0/70 repeater events vs creeping strip 124.65-124.45 W 27/108 (14 families), Fisher P 5e-7.
+  - Synthetic recovery (station- and magnitude-matched to the strip): ~19 expected; pooled upper limit ~1/6 of the strip.
+  - West run: west flank 125.3-125.1 W 6/40 vs hypocentre segment 0/35 (P 0.027).
+  - M 2.5-2.9: slipped stretch 16/218 (7 %) vs strip 75/238 (32 %), ~1/4.
+  - 29 pre-M7 repeater events in 16 families under the rupture at all M (R_fade 10 families ~19 km deep beneath the eastern end of slip) -> 'repeater-poor', not repeater-free.
+  - Depth-matched contrast survives (>=17 km, M>=2.9: 23/73 vs 0/21).
+  - FFM slip >=20 % ends 124.66-124.71 W; strip starts 124.65 W; 3-d aftershocks p95 124.48 W.
+  - Block circular-shift (10 km, 7 blocks) r -0.49, P 0.29.
+  - Slip budget: no M>=6.5 in 125.0-124.7 W since 1970 (1994 M7.1 at 125.68 W; 1992 M6.45/6.57 at 124.56 W); >= 54 yr x assumed 3.5 cm/yr >= 1.9 m vs FFM mean ~1 m, peak 2.3 m (consistency box).
+  - b-value Mc 2.9: west 0.86+-0.08, rupture 0.73+-0.10, east 1.07+-0.04 (unstable; table only).
+- 2024 west side:
+  - Apr-May swarm, largest M3.99 5th in time (swarm-like); repeats with pre-M7-defined families 2 vs max 2 in other 7-week windows -> NOT unusual. My interim 'more than any other window' is withdrawn: 3 of 4 events defined by post-M7 partners.
+  - F6107 first event 2024-12-05 06:30 UTC M2.35 6 km W of the hypocentre, 12 h before the M7; hindsight base rate (pre-M7 events within 10 km gaining only post-M7 partners) 2.7-6.2 % excluding F6107.
+- After M7 (2 d..): peak-slip stretch 5/35 M>=2.9 non-Mh events in >=3-event families vs strip 0/30 (two families, P 0.057); 3 of 4 such families in the slipped stretch repeat > 1 yr after (full membership).
+- Edge/E5 dropped (hindsight, 5 km = scatter).
+- Figures: figures/m7_before_after_draft.png (2024 3-month windows vs 14 min-30 d), figures/m7_profile_draft.png (slip, repeater share per segment, time-longitude), figures/ferndale_leadup_draft.png (Ferndale lead-up: the four nearest families active in the year before, found among all families: F4725, F4815, F4749, F4878 at 10.3-11.0 km; F4676 16.7 km; F2551 inactive). All on the page v11-v12 (https://claude.ai/artifact/6edd8wh4X6qSuVxTnYV1PQ).
+- Offered (not started): rerun west-flank comparison with the looser west_90 rule; extend the repeater search back to 2000-2008.
+
+## 2026-11-29 — M7.0 looser-rule check (user: "looser-rule version now")
+- scripts/sci_m7_locked.py loose (fixed_90 / west_90) -> data/sci/m7_locked_90/. M>=2.9 pre-M7 within 10 km of the trace: west flank 125.3-125.1 W (west run) 11/40 (28 %); slipped stretch 125.1-124.65 W (old run) 4/70 (6 %; R_hyp 3/35, R_peak 0/20, R_fade 1/15); creeping strip 32/108 (30 %, 16 families). Fisher: slipped vs strip P 4.5e-5; west flank 11/40 vs west-run hypocentre segment 2/35 P 0.013; west flank vs strip P 0.84. All M: west flank 29 %, peak-slip 7 %, strip 47 %. Null-pair links 10 (0.90) vs 6 (0.95) of 21,643 west test pairs. Added to the page (v13) as a sensitivity paragraph; strict rule remains primary.
+- 2026-11-29 Literature search for the page findings: papers/lit_creep_repeaters_MTJ_2026-11-29.md (33 verified refs; flags: Yoon & Shelly 2024 doublet Mw 6.1/6.0 vs our ML 5.65/Mw 6.2; Pollitz 2025 M7 nucleation 20-30 km; Atterholt 2025 stall then supershear; Liu 2026 no pre-M7 accelerating slip).
+- 2026-11-29 Priority check (M7 gap): rupture end at the repeater-dense creeping zone already stated (Ulrich et al. 2025 preprint; Pollitz et al. 2025 snippet); repeater afterslip after M7 (Mohanna et al. 2025 ESSOAr, closest competitor, full text unread); new sequences (Song et al. SSA 2025, withdrawn). Not found: pre-M7 repeater-poor slip patch (detection-matched), two-sided flanks, filling of the slipped segment. Details papers/lit_creep_repeaters_MTJ_2026-11-29.md.
+
+## 2026-11-29 — Dynamics page v14
+Added the strict-vs-looser repeater-rule profile (figures/m7_profile_rules_draft.png -> web/dynamics/data/m7_profile_rules.png) to the M7.0 section, right after the looser-rule paragraph. Artifact https://claude.ai/artifact/6edd8wh4X6qSuVxTnYV1PQ v14.
+
+## 2026-11-29 — Dynamics page v15 (fix)
+Page was broken since v13: an unescaped apostrophe ("catalog's 54 years") in a single-quoted JS string in the Holds/Limits table (line 296) threw a SyntaxError, so no charts drew (0 SVGs). Replaced it with a typographic apostrophe; headless check: no errors, 25 SVGs. Republished as v15.
+
+## 2026-11-29 — Dynamics page v16: manuscript layout
+User asked for a paper look ("not like an AI website"), white background. Restyled web/dynamics/index.html: white page, STIX Two Text serif body (justified), Source Sans 3 for chart labels; title block, Abstract, Key points; numbered sections (Data and methods moved to section 1, no longer collapsed); 12 numbered figures with captions below (s1 intro and radiate legend text moved into captions); booktabs Table 1 (holds/limits); References (Bakun 1984; Materna et al. 2018; Nadeau & Johnson 1998). Supporting Figures S1/S2 stay collapsible. "your selection" wording in chart tooltips/labels changed to "atlas selection"/"creeping patch S". No content numbers changed. Backup of v15: scratchpad index_v15_backup.html. Headless check: no JS errors, 25 charts.
+
+## 2026-11-29 — Repeater tides (user: "final check: how do the repeaters respond to tides")
+Earlier answer (2026-11-25, sci_repeater_tides.py): no detectable M2 modulation in 1002 NCSN repeater events 2015-26 (-0.02 +/- 0.08, limit ~12-16%), astronomical phase only. New plan (scratchpad plan_tides_repeaters.md, copy data/sci/plan_tides_repeaters.md): full 2008-26 repeater set, tidal stress (body + SPOTL ocean load incl. direct water load offshore) on the MFZ/slab planes, Schuster + modulation fits, creeping patches vs ordinary quakes, sensitivity through time before the doublet/M6.4/M7 (Tanaka-style), synthetic recovery test for power. Sent to Fable plan review.
+
+## 2026-11-29 — Repeater tides v2 (scripts/sci_repeater_tides_v2.py -> data/sci/repeater_tides_v2/)
+Fable plan review GO-with-changes; Fable code review NO-GO -> fixed (my common integer-day shift null was an identity for the phase-free amplitude; replaced by independent shifts per 30-day block, 1000 draws; Bernoulli thinning in the synthetic recovery test; Q3 null without overlap, leave-window-out background, block-shift p; diurnal off-tide band; same 80 km volume). Run ~10 min single-thread.
+- Data: 1104 repeater events (allM, within 80 km), 904 kept after excluding 60 d after each of 11 M>=5.5; 3166 ordinary M>=2 kept.
+- M2 amplitude (signed, day-block debiased; p from block-shift null; 5 predeclared groups -> p<0.01):
+  all repeaters 0.02 +/- 0.08 (p 0.33) -> none; ordinary all -0.03 (p 0.68).
+  ONSHORE repeaters (E of 124.35 W; 174 events, 89 families, median depth 18 km): 0.33 +/- 0.16, p 0.007 (all-times 0.20; M>=2 0.34); ordinary quakes onshore 0.05 (p 0.23). N2/O1/K1 not detected (O1 -0.09).
+  patch S repeaters 0.18 +/- 0.18 (p 0.09); O1 0.21 (p 0.03, not corrected); ordinary in patch S -0.14 (none).
+  creeping zone 0.08 (p 0.17); Mendocino offshore -0.15 (p 0.87); deep>=20 km (report only) 0.19 (p 0.06).
+- Power (synthetic recovery, 80%): all ~0.15; creeping zone ~0.27; patch S, offshore, onshore ~0.33-0.38.
+- Q3 (last 3 yr before vs 2008-18, projected on full-set phase, which is itself noise p 0.33): doublet repeaters +0.06 (p 0.40-0.50; detectable 0.31); doublet ordinary +0.17 (p 0.03-0.07); M6.4 repeaters untestable (11 events); M6.4 ordinary +0.30 (p 0.09-0.18); M7 repeaters -0.09 (p 0.6), ordinary -0.01.
+- Reading: no regional tidal response of repeaters; onshore repeaters respond to the M2 tide (~33%), like the onshore LFEs (0.20-0.32), while ordinary earthquakes there do not. No measurable rise in repeater tidal sensitivity before the ruptures (limit ~0.3-0.4). Stress-model stage (offshore load, FE kernels 5-15 km) not run.
+
+## 2026-11-29 — Dynamics page v18: tides section
+Added section "Onshore repeaters follow the tides; ordinary earthquakes there do not" (before Aftershocks of the doublet) with Figure 13 (figures/repeater_tides_draft.png from scripts/fig_repeater_tides.py -> web/dynamics/data/repeater_tides.png) and a Holds/Limits row. Numbers from data/sci/repeater_tides_v2. Tidal-stress model (phase interpretation) still not run.
+
+## 2026-11-30 — Slip atlas v20: M>=4 diamonds
+User: show M>4 earthquakes in the 3-D atlas (the M5.21 2020-03-18 nc73355700 and M5.12 2021-07-18 nc73594531 near the Mw 6.2 are ordinary ComCat events, not repeaters, so they were only small grey dots). Added layers m4 (hollow ink diamond, size 14+6(M-4) px, M 4-5.5; M>=5.5 keep their stars) and m4rep (ink diamond with a depth-coloured dot when the event is itself a repeat: 4 events, incl. nc73666136, the M3.98 repeater 5.7 h before the doublet, rounded to 4.0 in the atlas catalog); toggle "M >= 4 earthquakes (diamonds)"; two key entries. 274 M>=4 events. Artifact https://claude.ai/artifact/Rph3auCYcwcWXQAip64TyF v20; backup scratchpad atlas_backup.html. Diamonds tried on the dynamics page Figure 1 were reverted at the user's request (page stays v18).
+
+## 2026-11-30 — Slip atlas v21: rolled back the diamonds, stars for M >= 5
+User: no M>=5 event is a repeater (only two M>=5 pairs were comparable: 2015 M5.7 / 2021 ML5.65 median CC 0.24, 2020 M5.2 / 2021 M5.1 median CC 0.26, 1-12 Hz, not suited to M5s), so roll back the v20 diamonds and show stars for M >= 5 instead of 5.5. index.html restored from v19 (scratchpad atlas_backup.html) + star size 5.5 + 4.5 (M - 5) px, timeline stem height (M - 4.8)/2.2, key and about text "M >= 5"; data/quakes.json rebuilt with M >= 5.0 (17 -> 35 events; old entries unchanged); scripts/make_slip_atlas_web.py threshold changed to 5.0. Labels still only for M >= 6. Artifact v21.
+
+## 2026-11-30 — Dynamics page v19: Figure 1 clipping fixed
+Depth sections now span hypocentre depth +/- 16 km and +/- 16.5 km across, so the whole 15 km circle shows; axis title moved below the tick labels; M5.21/M5.12 star labels shortened and placed beside the stars; timeline event labels moved above the raster (no overlap with date ticks or repeat ticks). No numbers changed.
+
+## 2026-11-30 — Publication figures started; dynamics page v20 uses the new Figure 1
+User asked for publication-quality figures for all page figures and did not understand the running 12-month count panel.
+- scripts/paperfig.py: shared style (AGU widths 95/190 mm, Nimbus Sans 7 pt, panel letters, Okabe-Ito/blue ramp, PDF + 600 dpi PNG to figures/paper/).
+- scripts/fig01_families_near_hypocentres.py -> figures/paper/fig01_families_near_hypocentres.pdf/png: per rupture (a) true-scale depth section, (b) repeats of active families in the final 2 yr with M>=5 stars above, (c) repeats per 12 months ending on the rupture anniversary since 2013 (replaces the running count). Final year 24/13/6 vs highest earlier year 17/5/4 (the running monthly windows gave 20/6/5; same final values).
+- Page v20: interactive Figure 1 rows replaced by the image (web copy 2200 px), static caption with the bar numbers, drawRows() no longer called; p-gap text says "any earlier year since 2013 (Figure 1c, f, i)".
+
+## 2026-11-30 — Patch near the M6.4 crept before (2015-16 swarm); page v21; all figures being redone
+- The four new 2021-22 families near the M6.4 (F4725, F4815, F4749, F4878; 40.47-40.49 N, 124.31 W, 19 km) sit within 1-2 km of F2702 and F2716 (40.50 N, 124.30 W, 18 km), which repeated in a swarm of ~25 events (M1.1-2.9) within ~2 km, 2015-12-19 to 2016-03-11, with no local M>=4 trigger (nearest M4.3 24 km, M4.4 38 km, both in early January after the swarm began). F2551 at the same spot repeated 2015-07 and 2020-07. -> the patch creeps in episodes; 2021-22 episode followed by the M6.4. This is the '16 bar (4 repeats) in Figure 1i, now annotated.
+- Page v21: Figure 1 image updated, sentence added to the M6.4 section, caption line.
+- User: other page figures are low resolution / not publication quality -> all to be redone in scripts/paperfig.py style (figures 2-13, S1, S2) by four parallel agents, brief scratchpad fig_brief.md; outputs figures/paper/figNN_*.pdf/png; integration into the page after the user sees the drafts.
+
+## 2026-11-30 — "patch S" renamed "Petrolia creeping patch"
+User OK. Page v22: defined once in section 3 (40.27-40.345 N, 124.645-124.455 W, 17.5-25 km, 64 families; part of Materna et al. 2018 creeping zone), all page mentions renamed; the four figure agents told to use "Petrolia creeping patch" and avoid bare S/D letters. Analysis scripts and data keep the internal name S.
+
+## 2026-11-30 — Publication figures 2-13, S1, S2 drafted (four agents, brief scratchpad fig_brief.md)
+Scripts scripts/fig02_patchS_repeaters.py, fig03_creep.py, fig04_slab_m5.py, fig05_doublet_timing.py, fig06_ferndale_leadup.py, fig07_m64_families.py, fig08_aftershock_spread.py, fig09_rupture_maps.py, fig10_m7_profile.py, fig10_11_m7_common.py, fig11_m7_rules.py, fig12_m7_maps.py, fig13_repeater_tides.py, figS1_synthetic_tests.py, figS2_aftershock_front.py -> figures/paper/*.pdf/png (paperfig style). Same data/numbers. Sent to the user as drafts; not yet on the page.
+Text/caption corrections found while redrawing (to apply when integrating):
+- Fig 4: deep families "repeated 2-5 times" -> 2-5 events (1-4 repeats) in the first two months (F4390 2, F4401 4, F4410 5 + one 2 d after the doublet); 27 cm per family OK.
+- Fig 8 / p-rad: doublet "typical 6-7 km" in the first 10 d -> bins 7.3, 7.0, 6.8, 11.0, 6.2 km, i.e. 6-11 km. "Existing families repeated in excess only in the first 10 d": doublet yes (4 vs 0.51, P 0.002); M6.4 2 vs 0.5 (P 0.09), not significant.
+- Fig 7 tick colours now as Fig 1 (blue = existed before, black = new) - page caption had the opposite.
+- Figs 10-11 panel (a) is depth-averaged slip (peak 1.17 m); text 2.3 m is the peak patch slip -> caption "depth-averaged slip".
+- Fig 10 keeps the east-catalogue west-flank point 0/19; Fig 11 omits it (old script) - consider dropping in Fig 10.
+- Fig 2 shared axis now starts 2008 (page started (b),(d) at 2012); Okabe-Ito depth colours; open diamond = first event.
+- Fig 5 adds the S arrival at 8.3 s (2.7 s before the Mw 6.2), from the text.
+- Fig 9 legend lacks the grey stars (M >= 4.5 of earlier windows).
+
+## 2026-11-30 — Dynamics page v23: all figures replaced by publication figures
+All 13 figures + S1 + S2 on the page are now static publication figures (web copies data/figNN.png, 2200 px two-column / 1100 px one-column; originals figures/paper/*.pdf/png). drawAll() emptied (no interactive charts left); S2 and S1 inside their details blocks. Captions rewritten with panel letters. Text/caption corrections applied: Fig 4 "2-5 events (1-4 repeats)"; p-rad "typically 6-11 km (6-7 km in most bins, 11 km at 1-3 d)" and existing-family excess "4 vs 0.5 (P 0.002) after the doublet, 2 vs 0.5 (P 0.09) after the M6.4"; M7.0 "up to 2.3 m (about 1.2 m averaged over depth)"; Fig 10 caption "depth-averaged slip"; Fig 7 tick colours as Fig 1. Headless check: no JS errors, all text filled, all images load. Backup of v22 scratchpad index_v22_backup.html.
+
+## 2026-11-30 — PARKED IDEAS 2026-11-30 (user: "add these to ideas to pursue a bit later")
+1. New vs reactivated patches after each big quake (repeats of pre-existing families vs families born after the quake). Start: data/sci/slip_history families.csv (born_after_quake), response_matrix.csv (rep_newfam_*).
+2. General M >= 5 activation test: do repeater families activate before M >= 5 earthquakes? Motivating case: F4725/F4749/F4815/F4878 before the 2022 M6.4, same spot as the 2015-16 swarm (F2702, F2716).
+3. Tidal-stress model for the onshore repeaters (M2 0.33, P 0.007; data/sci/repeater_tides_v2): body tide + SPOTL ocean load; FE kernels 5-15 km (new file), offshore direct-load validation, two fault planes (Fable plan review changes 3, 4, 9).
+4. Low-frequency (0.05-1 Hz, unclipped broadband) correlation, moment tensors and relative relocation of the two M5 pairs: 2015-01-28 M5.7 (nc72387946) / 2021-12-20 ML 5.65 (nc71127029); 2020-03-18 M5.2 (nc73355700) / 2021-07-18 M5.1 (nc73594531). 1-12 Hz CC median 0.24 / 0.26.
+5. M7.0 "Related work" paragraph on the page (Ulrich et al. 2025; Pollitz et al. 2025; Mohanna et al. 2025) — user to read Mohanna et al. first (papers/lit_creep_repeaters_MTJ_2026-11-29.md).
+Earlier parked: extend repeater search to 2000-2008. Memory file user-ideas-to-return-to.md updated.

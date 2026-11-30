@@ -1,0 +1,1 @@
+{"station": "SPRL", "chans": ["SPRL_HHE", "SPRL_HHN", "SPRL_HHZ"], "trend_pct_yr": -0.07572594764678767, "trend_err_pct_yr": 0.05090332491969458, "std_pct": 0.20262511799758087, "median_cc": 0.9829052963534632, "weaver_pct": Infinity, "n_indep": 19.0}

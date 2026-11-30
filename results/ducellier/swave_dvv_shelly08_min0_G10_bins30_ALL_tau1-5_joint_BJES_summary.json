@@ -1,0 +1,1 @@
+{"station": "BJES", "chans": ["BJES_HHE", "BJES_HHN", "BJES_HHZ"], "trend_pct_yr": -0.049616589044414725, "trend_err_pct_yr": 0.03662224925732116, "std_pct": 0.5464653713429092, "median_cc": 0.7486093378679187, "weaver_pct": Infinity, "n_indep": 64.0}

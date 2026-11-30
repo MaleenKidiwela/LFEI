@@ -1,0 +1,1 @@
+{"station": "KMPB", "chans": ["KMPB_HHE", "KMPB_HHN", "KMPB_HHZ"], "trend_pct_yr": 0.00046073293730384526, "trend_err_pct_yr": 0.004046875623689617, "std_pct": 0.21064495120025917, "median_cc": 0.6823154845738042, "weaver_pct": 0.12158711061219767, "n_indep": 110.0}

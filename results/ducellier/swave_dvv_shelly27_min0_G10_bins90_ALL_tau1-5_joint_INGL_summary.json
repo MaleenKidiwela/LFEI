@@ -1,0 +1,1 @@
+{"station": "INGL", "chans": ["INGL_HHE", "INGL_HHZ"], "trend_pct_yr": 0.08294567664242239, "trend_err_pct_yr": 0.4434188009548243, "std_pct": 0.5597227552975576, "median_cc": 0.5898865026340971, "weaver_pct": Infinity, "n_indep": 8.0}

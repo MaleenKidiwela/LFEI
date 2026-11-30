@@ -1,0 +1,1 @@
+{"station": "KCPC", "chans": ["KCPC_HHE", "KCPC_HHN", "KCPC_HHZ"], "trend_pct_yr": 0.09701168648146156, "trend_err_pct_yr": 0.08268593709127972, "std_pct": 0.4664629409667595, "median_cc": 0.8551002857201958, "weaver_pct": Infinity, "n_indep": 20.0}

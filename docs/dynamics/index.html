@@ -1,0 +1,893 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Dynamics before large earthquake rupture</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+/* Layout: a journal manuscript on white paper. Text and figures share one full-width column (1040 px);
+   sections, figures and tables are numbered as in a submitted paper. Single light look by choice (printed page). */
+:root {
+  color-scheme: light;
+  --bg: #ffffff; --ink: #161616; --muted: #4f5458; --line: #c4c8cb; --grid: #eceeef; --grey: #8a9196;
+  --d1: #e6a100; --d2: #d9541e; --d3: #a12a8c; --d4: #4338b0; --ffm: #c8321e; --accent: #1f5f80; --band: rgba(31,95,128,.07);
+  --c1: #9cc9d6; --c2: #3a8fab; --c3: #0b4a61;
+  --f-text: "STIX Two Text", "Times New Roman", Times, serif;
+  --f-head: "STIX Two Text", "Times New Roman", Times, serif;
+  --f-body: "STIX Two Text", "Times New Roman", Times, serif;
+  --f-sans: "Source Sans 3", "Helvetica Neue", Arial, sans-serif;
+  --f-mono: "Source Sans 3", "Helvetica Neue", Arial, sans-serif; /* chart labels and data: sans, tabular figures */
+}
+* { box-sizing: border-box }
+html { background: var(--bg) }
+body { background: var(--bg); color: var(--ink); font: 18px/1.6 var(--f-text); margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 72px;
+  counter-reset: sec fig tab; font-kerning: normal; font-variant-numeric: lining-nums }
+.col { max-width: 1040px; margin: 0 auto }
+.wide { max-width: 1040px; margin: 0 auto }
+p { margin: 0; text-align: justify; hyphens: auto; -webkit-hyphens: auto }
+p + p { text-indent: 1.5em }
+a { color: var(--accent) }
+
+/* title block */
+header.top { padding-block: 44px 6px; text-align: center }
+.runhead { font: 13px/1.4 var(--f-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 22px }
+h1 { font: 700 clamp(26px, 4vw, 33px)/1.22 var(--f-head); margin: 0 auto 14px; max-width: 620px; text-wrap: balance }
+.byline { font: italic 16px/1.5 var(--f-text); color: var(--muted); margin: 0 0 30px }
+.abstract { text-align: left; margin: 0 auto 4px; padding-block: 16px; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--line) }
+.abstract h2, .keypts h2 { font: 700 16px/1.4 var(--f-head); margin: 0 0 6px; counter-increment: none }
+.abstract h2::before, .keypts h2::before { content: none }
+.abstract p { font-size: 16px }
+.keypts { text-align: left; margin: 14px auto 0 }
+.keypts ul { margin: 0; padding-left: 1.3em; font-size: 16px }
+.keypts li { margin: 0 0 4px; text-align: left }
+
+/* sections */
+section { margin-top: 38px }
+h2 { font: 700 20px/1.3 var(--f-head); margin: 0 0 10px; text-wrap: balance }
+section > h2 { counter-increment: sec }
+section > h2::before { content: counter(sec) "\2002" }
+h3 { font: italic 600 17px/1.35 var(--f-head); margin: 18px 0 6px }
+.num { font-variant-numeric: tabular-nums }
+.stat { font: 14px/1.5 var(--f-sans); color: var(--muted); font-variant-numeric: tabular-nums; text-indent: 0 !important; text-align: left;
+  margin: 12px 0; padding: 8px 0 8px 12px; border-left: 2px solid var(--line) }
+.stat::before { content: "Statistics. "; font-weight: 600; color: var(--ink) }
+.col > p:not(.stat) + p, section > p + p { text-indent: 1.5em }
+.col + .col > p:first-child { text-indent: 1.5em }
+
+/* figures */
+figure.fig { margin: 30px auto 28px; max-width: 1040px; counter-increment: fig }
+figure.fig > figcaption { max-width: 1040px; margin: 12px auto 0; font: 14.5px/1.5 var(--f-text); text-align: justify; hyphens: auto }
+figure.fig > figcaption::before { content: "Figure " counter(fig) ". "; font-weight: 700 }
+figure.fig > figcaption p { text-align: justify; text-indent: 0 !important; margin: 0 0 4px }
+.panel { font: italic 14px/1.4 var(--f-text); color: var(--muted); margin: 18px 0 2px; max-width: 960px }
+.cap { font: 14px/1.5 var(--f-text); color: var(--muted); margin: 4px auto 10px; max-width: 1040px; text-indent: 0 !important }
+.fig-note { font: 13px/1.5 var(--f-sans); color: var(--muted) }
+.chart { width: 100%; margin: 10px 0 4px; position: relative }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font: 13px/1.4 var(--f-sans); color: var(--muted); margin: 6px 0 0 }
+.legend i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: -1px }
+.mapfig { margin: 0; overflow-x: auto }
+.mapfig img { display: block; width: 100%; height: auto; min-width: 640px }
+.row-map { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; margin-top: 14px }
+@media (max-width: 720px) { .row-map { grid-template-columns: minmax(0, 1fr) } }
+.row-rad { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.4fr) minmax(0, .8fr); gap: 16px; align-items: end; margin-top: 10px }
+@media (max-width: 720px) { .row-rad { grid-template-columns: minmax(0, 1fr) } }
+.row3 { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 18px; align-items: end; margin-top: 22px }
+@media (max-width: 720px) { .row3 { grid-template-columns: minmax(0, 1fr) } }
+
+/* supporting information */
+details { margin: 14px 0 6px }
+summary { cursor: pointer; font: 600 14px/1.6 var(--f-sans); color: var(--accent) }
+summary:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+
+/* tables: booktabs rules */
+.tabcap { font: 14.5px/1.5 var(--f-text); margin: 0 0 6px; text-indent: 0 !important; text-align: left }
+.tabcap b::before { counter-increment: tab; content: "Table " counter(tab) ". " }
+.tbl { overflow-x: auto; border-top: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink) }
+table { border-collapse: collapse; width: 100%; font: 15px/1.45 var(--f-text) }
+th, td { text-align: left; vertical-align: top; padding: 7px 14px 7px 0 }
+thead th { font: 600 15px/1.4 var(--f-text); border-bottom: 1px solid var(--ink) }
+tbody tr + tr td { border-top: 1px solid var(--grid) }
+
+/* references */
+.refs { list-style: none; padding: 0; margin: 0; font-size: 15px }
+.refs li { padding-left: 1.6em; text-indent: -1.6em; margin: 0 0 6px; text-align: left }
+
+/* chart text */
+.axis text { font: 12px var(--f-sans); fill: var(--muted); font-variant-numeric: tabular-nums }
+.axis path, .axis line { stroke: var(--grey) }
+.gridl line { stroke: var(--grid) }
+.lbl { font: 12px var(--f-sans); fill: var(--muted) }
+.lbl-ink { font: 12px var(--f-sans); fill: var(--ink) }
+.atitle { font: 600 12px var(--f-sans); fill: var(--ink) }
+#tip { position: absolute; pointer-events: none; background: var(--bg); color: var(--ink); border: 1px solid var(--line); padding: 6px 8px;
+  font: 13px/1.4 var(--f-sans); max-width: 260px; z-index: 5; box-shadow: 0 1px 4px rgba(0,0,0,.12) }
+.toggle { font: 13px var(--f-sans); color: var(--accent); background: none; border: 1px solid var(--line); border-radius: 2px; padding: 3px 8px; cursor: pointer }
+.toggle[aria-pressed="true"] { background: var(--band) }
+@media (max-width: 560px) { body { font-size: 16px } p { text-align: left } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }
+</style>
+
+<div id="tip" hidden></div>
+<header class="top col">
+  <div class="runhead">Manuscript draft · Mendocino Triple Junction · 29 November 2026</div>
+  <h1>Dynamics before large earthquake rupture</h1>
+  <p class="byline" style="text-align:center">Repeating earthquakes, creep and the 2021 Petrolia doublet, the 2022 Ferndale M6.4 and the 2024 M7.0</p>
+  <div class="abstract">
+    <h2>Abstract</h2>
+    <p>On 2021-12-20 at 20:10 UTC an ML 5.65 started at 16.5 km depth offshore Petrolia. Eleven seconds later an Mw 6.2 started 30 km to the east-northeast at 27 km depth (31.5 km apart in 3-D). Repeating earthquakes show creeping patches all around, but both large earthquakes started just outside them: the ML 5.65 at the upper edge of a patch that had been creeping 30–40 mm/yr for five years, and the Mw 6.2 in a 9.5 km gap with no repeaters. The creeping patch slowed to about a quarter of its rate for a year afterwards. In the slab between the two hypocentres, two M5 events came first. A year later the 2022 M6.4 also started in a repeater-free gap, 6.6 km from the nearest family and about 10 km from a cluster of new repeating patches that the doublet had set going. In 2024 the M7.0 broke a stretch of the Mendocino fault that had few repeaters, between repeater-rich fault on both sides, and stopped where the creeping zone begins. The creeping patches look like they loaded the locked ones next to them.</p>
+  </div>
+  <div class="keypts">
+    <h2>Key points</h2>
+    <ul>
+      <li>The ML 5.65 and the Mw 6.2 started 11.0 s and 31.5 km apart (16.5 and 27 km deep), each beside a creeping patch rather than inside one.</li>
+      <li>Repeaters beside the ML 5.65 recorded 30–40 mm/yr of creep in 2017–2021; none of 2000 steady-rate synthetic catalogs shows this rise and fall.</li>
+      <li>Before the 2024 M7.0, 0 of 70 M ≥ 2.9 earthquakes in the stretch that slipped were repeaters, against about 19 expected from the creeping zone next to it.</li>
+    </ul>
+  </div>
+</header>
+
+<section class="col" id="s9">
+  <h2>Data and methods</h2>
+  <p><b>Repeaters.</b> Families of waveform-matched earthquakes (cross-correlation ≥ 0.95, 2008–2026), linked across catalogs; quick chains under 1 day keep the largest event. Family location is the median of its events. Slip per repeat from Nadeau and Johnson (1998) with the Bakun (1984) moment–magnitude relation; a crack model with 3 MPa stress drop for comparison.</p>
+  <p><b>Rates.</b> Fixed family sets: families with at least two earthquakes before a set date; only their later earthquakes are counted. Ratios tested with conditional binomial tests and against 2000 synthetic catalogs (constant rate per family, gamma renewal with the pooled variability, with and without detection thinning from the yearly magnitude of completeness). Random-date null tests slide the same window across 2012–2026.</p>
+  <p><b>Variants.</b> M ≥ 2.2 floor, ≥ 3-event families, in-patch M ≥ 4 aftershocks masked, nearby-mainshock masks, event-location assignment, the looser 0.90 repeater catalog, box edges moved by ±0.02° and ±2 km, each family left out.</p>
+  <p><b>Aftershocks.</b> ComCat, within 60 km of either hypocentre, doublet to the 2022 M6.4 origin. Magnitude cut M ≥ 3.0 in the first day and M ≥ 2.5 after. Background from the quiet years 2012, 2013, 2017, 2018, 2019, subtracted per distance band (cumulative excess curve); medians shown only in bins where the excess over background has Poisson P &lt; 0.01; bootstrap 90 % intervals, none for bins with fewer than 5 events. Synthetic recovery test: fixed spatial kernels (aftershocks of 0.05–10 d) with the observed count per bin plus resampled background.</p>
+  <p style="text-align:left"><b>Code.</b> scripts/sci_pre2021_buildup.py, sci_doublet_after.py, sci_radiate.py, sci_m7_locked.py and make_dynamics_web.py (MTJ project). Each plan and each script was reviewed independently before the production run.</p>
+</section>
+
+<section class="col" id="s1">
+  <h2>Each rupture started beside a patch that had just been creeping</h2>
+  <p>We take three ruptures and, around each one, every repeating family within 15 km of its hypocentre, not only the families picked in the atlas (Figure 1).</p>
+</section>
+<figure class="fig wide">
+  <div class="mapfig"><img src="data/fig01.png" alt="Three rows, one per rupture (ML 5.65, Mw 6.2, M6.4): a true-scale depth section of the repeating families within 15 km of the hypocentre, every repeat of the active families in the final two years, and repeats per year since 2013 with the final year highest each time." width="2200" height="2305" style="min-width:0"></div>
+  <figcaption>Repeating families within 15 km of each hypocentre. (a, d, g) Depth sections drawn to true scale, looking along the direction from the hypocentre (red star) toward the families that were active in the year before the rupture. Blue families repeated in that year (darker = more repeats), a black ring marks a family that first appeared in that year, open grey circles are quiet families, and the line gives the 3-D distance to the nearest active family. Purple stars are M ≥ 5 earthquakes within 15 km in the two years before (the 2020 M5.2 and the 2021 M5.1, both ordinary earthquakes, not repeaters). (b, e, h) Every event of the active families in the final two years, nearest family first: blue ticks are repeats of older families, black ticks repeats of families new in the final year, grey ticks first events; shading marks the final year. (c, f, i) Repeats per year in all families within 15 km, for years ending on the rupture's anniversary; the final year (red) has more repeats than any earlier year since 2013: 24 against at most 17 (ML 5.65), 13 against at most 5 (Mw 6.2) and 6 against at most 4 (M6.4). The 2016 bar in (i) is a swarm at the same spot as the 2021–22 families (December 2015 to March 2016).</figcaption>
+</figure>
+<div class="col">
+  <p id="p-gap"></p>
+</div>
+
+<section class="col" id="s2">
+  <h2>The repeaters beside the first hypocentre switched back on in 2017</h2>
+  <p>A family is a small fault patch that breaks again and again; each repeat means the fault around it slipped by a known amount. We call the patch just below and east of where the ML 5.65 started the Petrolia creeping patch (40.27–40.345 N, 124.645–124.455 W, 17.5–25 km depth, 64 families; part of the creeping zone of Materna et al., 2018). In 2015–16 its established families were almost silent. From early 2017 they repeated steadily until the doublet, and in the year after it they slowed to about a quarter of that rate (Figure 2).</p>
+</section>
+<figure class="fig wide">
+  <div class="mapfig"><img src="data/fig02.png" alt="Four stacked panels on one time axis 2008-2026: the 15 atlas families, all 64 families of the Petrolia creeping patch, the repeat rate of fixed family sets, and M 4 and larger earthquakes; repeats rise from 2017 to the doublet and drop after it." width="2200" height="1954" style="min-width:0"></div>
+  <figcaption>Repeating families in the Petrolia creeping patch beside the ML 5.65, 2008–2026 (shaded: 2015–16; red lines: the doublet and the M6.4). (a) The 15 families selected in the atlas (window 2016-12-16 to 2021-12-20) with their depths; diamonds are coloured by depth class, open diamonds are first events. (b) All 64 families of the patch, one row each, the 15 selected in colour. (c) Repeats per 100 family-years for fixed family sets: families with at least two events before 2015 (black, n = 21) and sets defined before 2012, 2014 and 2017 (grey). (d) M ≥ 4 earthquakes within 15 km of the line from the ML 5.65 to the Mw 6.2 hypocentre (height = magnitude, colour = depth class); stars mark M ≥ 5.</figcaption>
+</figure>
+<div class="col">
+  <p class="stat" id="stat-rate"></p>
+  <p>The test counts only families that already existed before each test window, so a new family cannot inflate its own count. Families with at least two events before 2015 repeated <span class="num" id="t-step"></span> as often in 2017–2021 as in 2015–16. In 2000 synthetic catalogs where every family repeats at a constant rate, a step this large appears <span class="num" id="t-stepP"></span>. After the doublet, the families established before 2017 fell to <span class="num" id="t-drop"></span> of their 2017–21 rate for a year; the step and the drop together appear in <span class="num" id="t-joint"></span> of the synthetic catalogs (without detection loss).</p>
+  <details><summary>Supporting Figure S1: synthetic tests</summary><div class="mapfig"><img src="data/figS1.png" alt="Histograms of the step and drop ratios in 2000 synthetic catalogs with the observed values." width="2200" height="546" style="min-width:0"></div>
+    <p class="cap"><b>Figure S1.</b> (a) Step ratio (2017–21 against 2015–16) and (b) drop ratio (year after the doublet against 2017–21) in 2000 synthetic catalogs with a constant rate per family (gamma renewal with the observed variability); black lines: the observed 3.32 and 0.28.</p></details>
+  <p>Ordinary earthquakes in the same patch did not step up (<span class="num" id="t-cat"></span> in 2017–21 against 2015–16), so the rise is in the repeating patches themselves, which is what aseismic creep looks like. Detection did not help it: the median number of stations recording these events was 24–26 in 2015–16, 14 in 2020 and about 20 in 2021, yet the repeats increased.</p>
+</div>
+
+<section class="col" id="s3">
+  <h2>Creep: about 30–40 mm per year until the rupture</h2>
+  <p>Converting each repeat to slip (Nadeau &amp; Johnson, 1998) turns the families into creepmeters (Figure 3). The patch crept 5–16 mm/yr in 2015–16, 30–40 mm/yr from 2017 to the doublet, 9 mm/yr in the year after, and 15–22 mm/yr since. The 2017–21 rate is about the long-term rate of this fault zone: Materna et al. (2018) found 29 ± 12 mm/yr at 18–25 km depth for 2008–2017 (26–37 mm/yr for their zones in our catalog), and they noted a possible quiet period after the 2015 M5.7, which matches the 2015–16 lull here.</p>
+</section>
+<figure class="fig wide">
+  <div class="mapfig" style="max-width:560px;margin:0 auto"><img src="data/fig03.png" alt="Creep rate of the Petrolia creeping patch through time: 5-16 mm/yr in 2015-16, 30-40 mm/yr from 2017 to the doublet, 9 mm/yr in the year after." width="1100" height="695" style="min-width:0"></div>
+  <figcaption>Creep rate of the Petrolia creeping patch from its repeating earthquakes (Nadeau &amp; Johnson, 1998) for families with at least two events before 2015 (black) and sets defined before 2012 and 2017 (grey). Absolute slip depends on the scaling law: a 3 MPa crack model gives about 13 times less (right axis). The changes from year to year do not depend on it.</figcaption>
+</figure>
+<div class="col"><p class="stat" id="stat-creep"></p></div>
+
+<section class="col" id="s4">
+  <h2>In the slab between the two hypocentres, M5 events came first</h2>
+  <p>Apart from the doublet itself, only three M ≥ 5 occurred within 15 km of the line between the two hypocentres since 2008: the 2015 M5.7 beside S, and two deep in the slab in 2020–21 (M5.2 at 28.6 km near the middle of the line, M5.1 at 30.9 km, 13–14 km west-southwest of D). Then an M3.98 struck inside the creeping patch 5.7 hours before the doublet. It was itself the third repeat of family 672 (2010, 2019, 2021) (Figure 4).</p>
+</section>
+<figure class="fig wide">
+  <div class="mapfig"><img src="data/fig04.png" alt="M 4 and larger earthquakes 2016-2022 between the two hypocentres, and the three deep families starting within 12 days of the 2021 M5.1." width="2200" height="1092" style="min-width:0"></div>
+  <figcaption>(a) Every M ≥ 4 within 15 km of the line from the ML 5.65 to the Mw 6.2 hypocentre, 2016–2022 (height = magnitude, colour = depth class); the dashed stem is the M3.98 repeat 5.7 h before the doublet; shaded: the window of (b). (b) The three deep families selected in the atlas (28–31 km) with the M5.12 of 2021-07-18 (purple star) and its M ≥ 4 aftershocks (dashed). Each family started within 12 days of the M5.12 and had 2–5 events (1–4 repeats) in the following two months: about 27 cm of slip per family (Nadeau &amp; Johnson), afterslip of the M5.12, 13–14 km from where the Mw 6.2 started five months later.</figcaption>
+</figure>
+<div class="col">
+  <p class="stat" id="stat-q3"></p>
+  <p>Since 1970, M ≥ 6 earthquakes in this region were preceded by an M ≥ 5 within 20 km in the 1–2 years before marginally more often than random dates give (only at 20 km; at 10 or 30 km it is not distinguishable). The cases are few, so this says the doublet followed a pattern seen before here; it is not a forecast rule (about 5 % of M5s here are followed by an M6).</p>
+</div>
+
+<section class="col" id="s5">
+  <h2>The rupture: 11 seconds, 31 kilometres</h2>
+  <p>The ML 5.65 came first and shallower. The Mw 6.2 started 11.0 s later, 31.5 km away (29.6 km at the surface) and 10.5 km deeper (Figure 5). An ML 5.65 ruptures only about 3 km, so its own rupture cannot have run to the second hypocentre: the Mw 6.2 nucleated separately. Its S waves reached the second hypocentre after about 8.3 s, 2.7 s before the Mw 6.2 started, so triggering by the passing waves is possible.</p>
+</section>
+<figure class="fig wide">
+  <div class="mapfig" style="max-width:560px;margin:0 auto"><img src="data/fig05.png" alt="Distance from the first hypocentre against time for the 2021 doublet, with P and S wave lines." width="1100" height="645" style="min-width:0"></div>
+  <figcaption>3-D distance from the ML 5.65 hypocentre against time. The Mw 6.2 started 11.0 s later and 31.5 km away (red dashed line; apparent speed 2.9 km/s). Grey lines: P waves (6.5 km/s) and S waves (3.8 km/s) from the first hypocentre; the S waves reached the second hypocentre after about 8.3 s, 2.7 s before the Mw 6.2 started.</figcaption>
+</figure>
+
+<section class="col" id="s7">
+  <h2>New repeating patches near where the 2022 M6.4 would start</h2>
+  <p>Between the doublet and the 2022 M6.4, four new repeating families appeared 10–11 km from the future Ferndale hypocentre (Figures 6 and 7). New families are patches not seen repeating since 2008; the others existed before and broke again. The same spot had crept before: from 19 December 2015 to 11 March 2016 a swarm of about 25 earthquakes (M 1.1–2.9) within 2 km of it, with no larger earthquake nearby to set it off, included repeats of two families there (F2702 and F2716; Figure 1i). The patch creeps in episodes, and its 2021–22 episode was the one followed by a rupture.</p>
+</section>
+<figure class="fig wide">
+  <div class="mapfig"><img src="data/fig06.png" alt="Four maps of the year between the 2021 doublet and the 2022 Ferndale M6.4 in 3-month windows; four new repeating families 10-11 km from the future Ferndale hypocentre." width="2200" height="751" style="min-width:0"></div>
+  <figcaption>Leading up to the Ferndale M6.4, in 3-month windows. Among all repeating families, the four closest to the Ferndale hypocentre that were active in the year before it are F4725, F4815, F4749 and F4878 (10.3–11.0 km, 19 km depth, all born after the doublet); no family within 10 km was active. The next is F4676 (16.7 km, 25 km deep, active only in December 2021 to January 2022), then three old families 22 km away near the creeping patch. (a–d) Four 3-month windows from the doublet to the M6.4: ordinary earthquakes of each window in orange, earlier windows in grey; diamonds are repeats (filled: the family existed before; open: a new family); the four nearest families are ringed in green, and the tables under each map count their events.</figcaption>
+</figure>
+<figure class="fig wide">
+  <div class="mapfig"><img src="data/fig07.png" alt="Timelines and map of repeating families between the doublet and the M6.4, with the 2015-16 swarm at the same spot." width="2200" height="1510" style="min-width:0"></div>
+  <figcaption>(a) The families selected in the atlas near the future M6.4 hypocentre: F2551 is an older family (2015–2020); the other four were born after the doublet, 11 to 151 days later, and repeated until about three months before the M6.4. Shaded: the December 2015 – March 2016 swarm at the same spot (Figure 1i). (b) All 38 families active between the doublet and the M6.4, grouped by area: blue ticks are repeats of families that existed before the doublet, black ticks repeats of families new after it, grey ticks first events. (c) Map of the same families (blue: existed before; black: new) with the M ≥ 2 earthquakes from the doublet to the M6.4 (grey) and the 15 km circle around the M6.4 hypocentre (dashed).</figcaption>
+</figure>
+<div class="col">
+  <p class="stat" id="stat-new"></p>
+  <p id="p-new"></p>
+  <p>The overall share of new families after the doublet was normal for this region (<span class="num" id="t-newfrac"></span>). Away from the Mw 6.2 aftershock zone, the M6.4 source area had no more earthquakes than usual in the year before it, and in its last one to two months there was no final acceleration in the catalog.</p>
+</div>
+
+<section class="col" id="s6r">
+  <h2>After each rupture: a fixed aftershock zone, then delayed sequences farther out</h2>
+  <p>After a large earthquake the cumulative number of earthquakes nearby jumps. Only the earthquakes inside that jump are mostly triggered; after it, the area is back to its normal background, whose earthquakes sit at their usual distances and would fake an outward spread. So for each rupture we first find the jump, then ask how far from the rupture the earthquakes inside it were, and when (Figures 8 and 9).</p>
+</section>
+<figure class="fig wide">
+  <div class="mapfig"><img src="data/fig08.png" alt="Two rows (doublet, M6.4): cumulative earthquake count with the jump, distance against log time, and repeats against the normal rate." width="2200" height="1520" style="min-width:0"></div>
+  <figcaption>Aftershock spread after the 2021 doublet (a–c; distance to the nearer of the two hypocentres) and the 2022 M6.4 (d–f; distance to its mapped rupture, USGS finite-fault model). (a, d) Cumulative number of ordinary earthquakes (M ≥ 2, within 40 km, repeaters excluded) against the normal background rate (dashed); shaded: the jump (30 days). (b, e) Distance against time after the rupture: orange dots are earthquakes inside the jump, pale ones after it; grey dots are background earthquakes from quiet years placed at random times at the normal rate, which is what the plot would look like with no earthquake. Diamonds are repeats (filled blue: families that existed before; open: new families); the black line is the typical distance after the background is removed (90 % intervals); red dotted lines in (b) are the rupture half-lengths. (c, f) Repeats of existing (filled) and new (open) families in three periods against the number expected at the normal rate (orange).</figcaption>
+</figure>
+<figure class="fig wide">
+  <div class="mapfig"><img src="data/fig09.png" alt="Eight maps of the doublet and M6.4 sequences from 14 minutes to 30 days." width="2200" height="1142" style="min-width:0"></div>
+  <figcaption>Maps of each sequence in four time windows from 14 minutes to 30 days after the rupture: (a–d) the 2021 doublet and (e–h) the 2022 M6.4. Only earthquakes inside the jump are shown; orange: the window's earthquakes (larger circles M ≥ 4), grey: earlier windows; diamonds are repeats (filled: the family existed before; open: a new family); stars: rupture hypocentres (red), M 4.5–5 (orange, grey in later windows) and M ≥ 5 (purple), labelled; pale red squares: M6.4 slip ≥ 20 % of peak.</figcaption>
+</figure>
+<div class="col"><p id="p-rad"></p></div>
+
+<section class="col" id="s7m7">
+  <h2>The 2024 M7.0 broke a repeater-poor stretch and stopped where a creeping zone begins</h2>
+  <p>The 2024-12-05 M7.0 slipped up to about 2.3 m on the offshore Mendocino fault (about 1.2 m averaged over depth). Before it, that stretch had plenty of earthquakes but few repeating earthquakes: none at M ≥ 2.9 and about a quarter of its neighbour's share at smaller magnitudes (Figure 10). The creeping zone to the east (the same patch that crept beside the 2021 ML 5.65) was rich in them, and the fault to the west had some. The rupture ended where the creeping zone begins, and after it the slipped stretch filled with repeating families that kept repeating for more than a year.</p>
+</section>
+<figure class="fig wide">
+  <div class="mapfig"><img src="data/fig10.png" alt="Along the Mendocino fault: M7.0 slip, the share of earthquakes that were repeaters per segment, and every repeat through time by longitude." width="2200" height="1735" style="min-width:0"></div>
+  <figcaption>Along the Mendocino fault. (a) Depth-averaged M7.0 slip from the USGS finite-fault model (single fault patches reach 2.3 m); shading marks the west flank, the slipped stretch and the creeping zone; the star and dashed line mark the hypocentre. (b) Share of earthquakes (M ≥ 2.9, within 10 km of the fault trace) that were repeaters before the M7.0, per segment, with 95 % intervals and counts; blue: east catalogue, orange: west catalogue, each judged by its own linking rule (dotted line: the 125.2 W seam between them). (c) Every repeat through time by longitude, blue before and green after the M7.0 (red line); circles: the April–June 2024 west-side burst; diamond: the first event of family F6107, 12 h before the M7.0.</figcaption>
+</figure>
+<div class="col">
+  <p class="stat" id="stat-m7">before the M7.0, within 10 km of the trace · M ≥ 2.9: slipped stretch (125.1–124.65 W, east catalogue) 0 / 70 repeater events, about 19 expected if like the creeping zone (station- and magnitude-matched; Fisher P 5 × 10⁻⁷) · creeping zone 124.65–124.45 W 27 / 108 (14 families) · west flank 125.3–125.1 W (west catalogue) 6 / 40 vs 0 / 35 at the hypocentre (same catalogue, P 0.03) · M 2.5–2.9: slipped stretch 16 / 218 (7 %) vs creeping zone 75 / 238 (32 %) · slip ≥ 20 % of peak ends 124.66–124.71 W; creeping zone starts 124.65 W · along-strike 10 km block test r = −0.49, P 0.29 (7 blocks)</p>
+  <p>Repeaters can only be found where earthquakes happen and are recorded well, so each segment is measured as the share of its earthquakes (M ≥ 2.9, before the M7.0, within 10 km of the fault trace) that were repeaters, with each of the two repeater catalogues judged by its own linking rule. Under the slip, 0 of 70 earthquakes of M ≥ 2.9 were repeaters. The stations recorded those earthquakes about as well as the ones in the creeping zone (median 20–22 good stations against 23), and if the slipped stretch had the creeping zone's repeater share about 19 would have been found. So, at these magnitudes, it had at most about one sixth of the creeping zone's repeating patches. Smaller earthquakes tell the same story less starkly: 7 % of the M 2.5–2.9 earthquakes under the slip were repeaters against 32 % in the creeping zone, and some deep families (about 19 km) reach beneath the eastern end of the slip. The slipped stretch was creeping far less than its neighbour: mostly locked.</p>
+  <p>With a looser linking rule (correlation 0.90 instead of 0.95) the picture is the same on both sides (Figure 11): the west flank becomes as rich in repeaters as the creeping zone (11 of 40 earthquakes, 28 %, against 32 of 108, 30 %), while the slipped stretch stays low (4 of 70, 6 %; P = 5 × 10⁻⁵ against the creeping zone and P = 0.013 against the west flank in the same catalogue). So the M7.0 broke a repeater-poor stretch with repeater-rich fault on both sides. The looser rule links unrelated events slightly more often (10 against 6 in 21,643 test pairs), so the strict rule remains the main result.</p>
+</div>
+<figure class="fig wide">
+  <div class="mapfig"><img src="data/fig11.png" alt="As Figure 10 for the strict and looser linking rules." width="2200" height="1802" style="min-width:0"></div>
+  <figcaption>As Figure 10, comparing the strict (0.95, filled circles) and looser (0.90, open squares) linking rules. In (c), filled symbols are families found under both rules and open symbols families found only under the looser rule. Both rules show repeater-rich fault on the west flank and in the creeping zone and a repeater-poor stretch where the M7.0 slipped.</figcaption>
+</figure>
+<div class="col">
+  <p>The slip (above 20 % of its peak) ends at 124.66–124.71 W and the creeping zone starts at 124.65 W, with its repeaters east of and beneath the end of the slip (19–20 km). Creeping fault segments are known to stop ruptures, and this is what the repeaters show here. No M ≥ 6.5 struck this stretch since at least 1970; at a plate rate of about 3.5 cm/yr that is at least about 1.9 m of slip deficit, the same size as the 1–2.3 m released.</p>
+  <p>Before the M7.0, the west flank had a swarm in April–May 2024 whose largest event (M3.99) was not the first, the pattern of a slowly driven sequence; counted only with families known before the M7.0, its repeats were not unusual (2 in 7 weeks, as in the busiest other windows). Twelve hours before the M7.0, an M2.35 6 km west of the hypocentre was the first event of a family (F6107) that repeated after it; only 3–6 % of earlier events near the hypocentre gained such partners. After the M7.0, 14 % of the aftershocks in the peak-slip stretch belonged to families with three or more events, against none in the creeping zone or the west flank (two families; P 0.06), and three of the four such families in the slipped stretch were still repeating more than a year later: lasting creep where the fault had been locked (Figure 12).</p>
+</div>
+<figure class="fig wide">
+  <div class="mapfig"><img src="data/fig12.png" alt="Eight maps: 2024 before the M7.0 in 3-month windows and the M7.0 sequence from 14 minutes to 30 days." width="2200" height="2294" style="min-width:0"></div>
+  <figcaption>(a–d) 2024 before the M7.0, in 3-month windows; (e–h) the M7.0 sequence from 14 minutes to 30 days after it. Orange: the window's earthquakes; grey: earlier windows; diamonds are repeats (filled: older family; open: a family new in 2024 or after the M7.0); red band: M7.0 slip ≥ 20 % of peak (pale before it slipped). No repeaters lay inside the future slip area before; new repeating families filled it after. Offshore depths are mostly fixed at 10 km and epicentres scatter 4–6 km; the two repeater catalogues meet at 125.2 W and use different linking rules, so each is judged on its own; the west catalogue finds only about 55 % of repeats; a "new" family is one not seen repeating since 2008. The absence of repeaters shows the patch was not creeping during 2008–2024, not how it behaved before.</figcaption>
+</figure>
+
+<section class="col" id="s10tide">
+  <h2>Onshore repeaters follow the tides; ordinary earthquakes there do not</h2>
+  <p>Creeping faults often slip faster when the tidal stress favours slip, and the low-frequency earthquakes deep beneath this region rise and fall by 20–30 % with the tide. We counted repeats against the phase of the twice-daily (M2) tide for five groups declared in advance, leaving out the 60 days after each M ≥ 5.5 so that aftershock bursts cannot fake a signal (Figure 13). The test cancels day–night differences in detection by shifting blocks of events by whole days.</p>
+  <p>Repeaters east of 124.35 W (174 events in 89 families, median depth 18 km) repeat about a third more often at one phase of the tide than at the opposite phase: M2 amplitude 0.33 ± 0.16, P = 0.007, with 0.34 for M ≥ 2 alone. Ordinary earthquakes in the same area show nothing (0.05, P = 0.23). The repeating patches there respond to the tide the way the deep low-frequency earthquakes do, which is the behaviour expected of creeping fault. Repeaters in the Petrolia creeping patch lean the same way (0.18, P = 0.09) while ordinary earthquakes in it do not (−0.14), but 195 events can only detect modulation above about 0.35. Taken together, the repeaters show no tidal response (0.02 ± 0.08), and neither do those on the offshore Mendocino fault.</p>
+  <p>In the three years before the doublet and the M7.0 the repeaters' tidal sensitivity did not change measurably (+0.06, P = 0.4; −0.09), although only a change larger than about 0.3–0.4 could be seen; the M6.4 area has too few repeaters to test. Ordinary earthquakes near the doublet became somewhat more tidal in the three years before it (+0.17, P = 0.03–0.07).</p>
+</section>
+<figure class="fig wide">
+  <div class="mapfig"><img src="data/fig13.png" alt="Repeat rate against M2 tidal phase for four groups and the M2 modulation amplitude of every group." width="2200" height="1339" style="min-width:0"></div>
+  <figcaption>Repeating earthquakes and the M2 tide, 2008–2026, events within 80 km of 40.35 N 124.5 W, 60 days after each M ≥ 5.5 removed. (a–d) Number of events per 30° of M2 tidal phase divided by the mean for onshore repeaters (a), onshore ordinary M ≥ 2 earthquakes (b), repeaters of the Petrolia creeping patch (c) and all repeaters (d) (Poisson errors), with the fitted 1 + a cos(φ − φ₀). The phase origin is astronomical and arbitrary; a tidal-stress model is needed to say whether the peak falls at the time of greatest shear on the fault. (e) M2 modulation amplitude for each group (signed, corrected for clustering within days; ± day-block bootstrap), repeaters as circles and ordinary M ≥ 2 earthquakes as squares; pale bars are the 95th percentile of a null made by shifting 30-day blocks of events by random whole days. Filled: P &lt; 0.01, the threshold for five groups declared in advance.</figcaption>
+</figure>
+
+<section class="col" id="s6">
+  <h2>Aftershocks of the doublet</h2>
+  <p>Distance of each aftershock from its own hypocentre (the nearer one), against time. The shallow ML 5.65 side was back to the normal background rate after about a month. The deep Mw 6.2 side stayed above background for about half a year (<span class="num" id="t-exc"></span>). Most of the first-day aftershocks were on the deep side.</p>
+  <details id="det-front"><summary>Supporting Figure S2: how the aftershock zone filled (all catalog events, statistics)</summary><div class="mapfig" style="max-width:560px;margin:0 auto"><img src="data/figS2.png" alt="Distance of each aftershock from its own hypocentre against log time after the doublet, ML 5.65 side and Mw 6.2 side, with medians and the synthetic band." width="1100" height="873" style="min-width:0"></div><p class="cap"><b>Figure S2.</b> Distance of each M ≥ 2 aftershock from its own hypocentre against time after the doublet, up to the M6.4: ML 5.65 side orange, Mw 6.2 side blue; lines: medians after the background is removed (90 % intervals, significant bins only); shaded: synthetic recovery test with fixed aftershock zones (5–95 %); dotted: 30 and 200 days.</p></details>
+</section>
+<div class="col" id="front-text" hidden>
+  <p class="stat" id="stat-front"></p>
+  <p>After the normal background is removed, the typical distance from the Mw 6.2 hypocentre stays at 6–9 km; on the shallow side it is 7 km in 3–10 days and 13 km in 10–30 days, at the upper edge of what a stationary zone gives (4 % of synthetic catalogs reach it, one bin of many). A synthetic recovery test with fixed aftershock zones (no migration) and the real background gives distances in the same range (shaded band), and distance does not correlate with log time on either side (<span class="num" id="t-sp"></span>). So the aftershocks mostly filled the zone around each hypocentre rather than marching outward. Earthquakes more than about a month after the doublet on the shallow side, and half a year on the deep side, are mostly the normal background of this area (its median distance from the hypocentres is about 15 km and its median depth about 20 km). Dots beyond 40 km are drawn at 40 km; 30 events in the first 45 minutes are not shown.</p>
+</div>
+
+<section class="col" id="s8">
+  <h2>Discussion: what holds and what limits it</h2>
+  <p class="tabcap"><b></b>Results that hold, and the limits on each.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Holds</th><th>Limits</th></tr></thead>
+    <tbody id="hl"></tbody>
+  </table></div>
+</section>
+
+<section class="col" id="sref">
+  <h2>References</h2>
+  <ul class="refs">
+    <li>Bakun, W. H. (1984). Seismic moments, local magnitudes, and coda-duration magnitudes for earthquakes in central California. <i>Bulletin of the Seismological Society of America</i>, 74(2), 439–458.</li>
+    <li>Materna, K., Taira, T., &amp; Bürgmann, R. (2018). Aseismic transform fault slip at the Mendocino Triple Junction from characteristically repeating earthquakes. <i>Geophysical Research Letters</i>, 45. https://doi.org/10.1002/2017GL075899</li>
+    <li>Nadeau, R. M., &amp; Johnson, L. R. (1998). Seismological studies at Parkfield VI: Moment release rates and estimates of source parameters for small repeating earthquakes. <i>Bulletin of the Seismological Society of America</i>, 88(3), 790–814.</li>
+  </ul>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js" integrity="sha384-su5kReKyYlIFrI62mbQRKXHzFobMa7BHp1cK6julLPbnYcCW9NIZKJiTODjLPeDh" crossorigin="anonymous"></script>
+<script>
+(async function () {
+  const J = async n => (await fetch(`data/${n}.json`)).json();
+  const [G, B, A, U, LD, RA] = await Promise.all([J('geo'), J('before'), J('after'), J('user'), J('loading'), J('radiate')]);
+  const TD = G.TD, T64 = G.T64, tip = document.getElementById('tip');
+  const dcls = z => z < 10 ? 'var(--d1)' : z < 17.5 ? 'var(--d2)' : z < 25 ? 'var(--d3)' : 'var(--d4)';
+  const fmtP = p => p == null ? 'n/a' : p < 0.001 ? '< 0.001' : p < 0.01 ? p.toFixed(3) : p.toFixed(2);
+  const oneIn = p => p <= 0 ? 'never' : `about 1 in ${Math.round(1 / p)}`;
+  const set = (id, h) => { const e = document.getElementById(id); if (e) e.innerHTML = h; };
+  function showTip(ev, html) { tip.innerHTML = html; tip.hidden = false; const r = document.body.getBoundingClientRect();
+    tip.style.left = Math.min(ev.pageX + 12, window.innerWidth - 270) + 'px'; tip.style.top = (ev.pageY + 12) + 'px'; }
+  function hideTip() { tip.hidden = true; }
+  const W = id => Math.max(320, document.getElementById(id).clientWidth);
+  const yearDate = y => { const d = new Date(Date.UTC(1970, 0, 1) + (y - 1970) * 365.25 * 864e5); return d.toISOString().slice(0, 10); };
+
+  // depth legend
+  set('deplegend', [['< 10 km', 'var(--d1)'], ['10–17.5 km', 'var(--d2)'], ['17.5–25 km', 'var(--d3)'], ['> 25 km', 'var(--d4)']]
+    .map(([t, c]) => `<span><i style="background:${c}"></i>${t}</span>`).join('') + '<span><i style="background:var(--ffm)"></i>hypocentres</span>');
+
+  // ---------- numbers in text (from the data)
+  const v = B.variants, sn = B.synth.allM;
+  set('t-step', `${v.primary.step.toFixed(1)}×`); set('t-stepP', oneIn(sn.P_no_thinning.step_ratio));
+  set('t-drop', `${v.primary.drop.toFixed(2)}× (2 repeats in the year after against about 7 a year before; P ${fmtP(v.primary.drop_P)})`);
+  const nj = Math.round(sn.joint_step_and_drop * (sn.nsim + 1) - 1); set('t-joint', nj <= 0 ? `none of ${sn.nsim}` : `${nj} of ${sn.nsim}`);
+  const catS = B.catalog.find(c => c.patch === 'S' && c.mmin === 2.2);
+  const rateIn = (bins, a, b) => { let n = 0, y = 0; bins.forEach(r => { if (r[0] >= a - 1e-6 && r[1] <= b + 1e-6) { n += r[2]; y += r[3]; } }); return n / y; };
+  set('t-cat', `${(rateIn(catS.bins, 2017, TD) / rateIn(catS.bins, 2015, 2017)).toFixed(2)}×`);
+  set('stat-rate', `step ${v.primary.step.toFixed(2)}× · synthetic P ${fmtP(sn.P_no_thinning.step_ratio)} (${fmtP(Math.min(...Object.keys(sn).filter(k => k.startsWith('P_')).map(k => sn[k].step_ratio)))}–${fmtP(Math.max(...Object.keys(sn).filter(k => k.startsWith('P_')).map(k => sn[k].step_ratio)))} across null models) · edges moved ${B.jitter.step[0].toFixed(1)}–${B.jitter.step[2].toFixed(1)}× · each family left out ${B.lofo.step[0].toFixed(1)}–${B.lofo.step[1].toFixed(1)}× · drop ${v.primary.drop.toFixed(2)}× (P ${fmtP(v.primary.drop_P)}) · step + drop together ${fmtP(sn.joint_step_and_drop)} · ramp within 2017–21 P ${fmtP(v.primary.ramp_P)} (no ramp: a step)`);
+  const c15 = B.creep.find(c => c.set === 2015);
+  set('stat-creep', 'families with ≥ 2 events before 2015 (n = ' + c15.nfam + ') · ' + c15.bins.map(b => `${b[0] < 2021.5 ? Math.floor(b[0]) : (b[0] < TD - 0.01 ? '2021 to the doublet' : 'year ' + Math.round(b[0] - TD + 1) + ' after')}: ${Math.round(b[3])}`).join(' · ') + ' mm/yr');
+  const q = B.q3.find(r => r.R_km === 20 && r.dt_yr === 1);
+  const q2 = B.q3.find(r => r.R_km === 20 && r.dt_yr === 2);
+  set('stat-q3', `M ≥ 6 with an M ≥ 5 within 20 km in the year before (excluding the last day): ${q.M6_with_M5_before} of ${q.n_M6} vs ${q.expected_random_time.toFixed(1)} expected at random dates (P ${fmtP(q.P_ge)}); within 2 yr: ${q2.M6_with_M5_before} of ${q2.n_M6} vs ${q2.expected_random_time.toFixed(1)} (P ${fmtP(q2.P_ge)}) · 1970–2026, within 80 km · two 1992 M6.5 aftershocks of the M7.2 not counted`);
+  const S2 = A.summary; const pD = S2.pooled_30_200d_D, pS = S2.pooled_30_200d_S;
+  set('t-exc', `30–200 days: ${pD.n_obs} events against ${pD.n_exp.toFixed(1)} expected, P ${fmtP(pD.P)}; shallow side ${pS.n_obs} against ${pS.n_exp.toFixed(1)}`);
+  const spr = S2['spearman_distance_vs_logt_0.05_30d']; set('t-sp', `Spearman ρ ${spr.S.rho.toFixed(2)} (P ${fmtP(spr.S.P)}) shallow, ${spr.D.rho.toFixed(2)} (P ${fmtP(spr.D.P)}) deep, 0.05–30 d`);
+  const nf = S2.new_family_fraction, n64 = S2.new_families_M64_zone;
+  set('t-newfrac', `${Math.round(nf.obs * 100)} % against a median of ${Math.round(nf.null_median * 100)} % in random windows`);
+  const ring = S2.new_families_ring_around_D;
+  set('p-new', `In the five months after the doublet, <b>a new repeating cluster</b> formed about 10 km north of the Mw 6.2 hypocentre (new families within 15 km of the M6.4 hypocentre: ${n64.families.join(', ')}; born ${n64.birth_days_after_doublet.join(', ')} days after the doublet). These patches had not been seen repeating since 2008; their timing is consistent with afterslip of the Mw 6.2. A year after the doublet, the 2022 M6.4 started 10 km from this cluster. Within 15 km of the M6.4 hypocentre, ${n64.obs} new families were born in that year; in the same-length windows of 2012–2021 that zone produced a median of ${n64.null_median} and at most ${n64.null_max}. The spot is not unique in the aftershock zone: other directions at the same distance from the Mw 6.2 also gained up to ${Math.max(...ring.counts_by_azimuth.map(r => r[1]))} new families.  Four of the five (${n64.families.filter(f => f !== 4676).join(', ')}) form one tight cluster at 19 km depth, 10.2–10.9 km from the M6.4 hypocentre; family 4676 lies deeper (25 km). The new patches after the doublet formed an arc north and west-southwest of the Mw 6.2 (none to the east), and the M6.4 started inside that arc. This is consistent with afterslip of the Mw 6.2 spreading to the area that failed a year later.`);
+  set('stat-new', `new families within 15 km of the M6.4 hypocentre: ${n64.obs} (random windows: median ${n64.null_median}, max ${n64.null_max}; about ${n64.n_independent} independent windows) · same count on a ring ${ring.radius_km} km around the Mw 6.2, by azimuth: ${ring.counts_by_azimuth.map(r => r[0] + '° ' + r[1]).join(', ')} (M6.4 at ${ring.az_M64_deg}°)`);
+  const t = S2.S_vs_D_timing ? S2.S_vs_D_timing['M2.5'] : null;
+  const fb = A.front; const ex = c => fb.find(f => f.cluster === c).rows;
+  set('stat-front', `observed / background, 10–30 d: S ${ex('S')[4][5].toFixed(1)}, D ${ex('D')[4][5].toFixed(1)}; 30–100 d: S ${ex('S')[5][5].toFixed(1)}, D ${ex('D')[5][5].toFixed(1)}; 100–200 d: S ${ex('S')[6][5].toFixed(1)}, D ${ex('D')[6][5].toFixed(1)}` + (t ? ` · median time of M ≥ 2.5 aftershocks within 15 km (0.05–30 d): S ${t.median_S_d.toFixed(1)} d, D ${t.median_D_d.toFixed(1)} d (two-sided P ${fmtP(t.P_two_sided)})` : '') + ' · background: quiet years 2012, 2013, 2017–2019');
+
+  const gp = LD.gaps;
+  set('p-gap', `In the 12 months before each of the three ruptures, the repeating families within 15 km of its hypocentre repeated more often than in any earlier year since 2013 (Figure 1c, f, i). None of the ruptures started inside the active families; each started a few km beside them, at about the same depth: after years of creep on the shallow patch (ML 5.65), five months of afterslip of the 2021 M5.1 (Mw 6.2), and a year of creep set off by the doublet (M6.4). The hypocentres themselves sat where no repeaters existed: the nearest family that existed at the time was ${gp.S.nearest_km.toFixed(1)} km from the ML 5.65, ${gp.D.nearest_km.toFixed(1)} km from the Mw 6.2 and ${gp.M64.nearest_km.toFixed(1)} km from the M6.4, while ordinary small earthquakes at the same depth nearby usually have one within 1–5 km. This is the picture of locked patches loaded by creep around them. Two things this figure cannot settle: the deep patch's creep is afterslip of the M5.1, and the M5.1 itself also changed the stress at the Mw 6.2 (only a stress calculation can separate them); and the groups of active families are small (8 near the Mw 6.2, 4 near the M6.4), and each final year contains triggered activity (afterslip of the M5.1, creep set off by the doublet).`);
+
+  set('p-rad', `For the first 10 days after both ruptures the triggered earthquakes stayed in a fixed zone: after the doublet typically 6–11 km from the nearer hypocentre (6–7 km in most time bins, 11 km at 1–3 days), around the Mw 6.2 rupture half-length (about 8 km); after the M6.4 about 4 km from its mapped rupture; distance did not grow with time in that period (P 0.46 and 0.13). At 10–30 days new, separate sequences started farther out, 12–15 km away: after the doublet an M3.8 on day 11 near the cluster of new repeating families north of the Mw 6.2 (where the M6.4 later started) and an M4.6 on day 16 offshore to the west; after the M6.4 the M5.35 of 2023-01-01, 20 km south-east of its rupture at 31 km depth. Counted over the whole jump this gives a trend of distance with time (P ${fmtP(RA.doublet.synth[0].P)} for the doublet; about 0.05 for the M6.4, depending on the test kernel), but it is these delayed secondary sequences, not a front marching outward. Repeaters are too few for a trend of their own: families that existed before repeated in excess in the first 10 days after the doublet (4 against 0.5 expected, P 0.002), less clearly after the M6.4 (2 against 0.5, P 0.09), and at the normal rate after that, and the new families of the first days are mostly aftershock pairs (two events days apart), rising by the same factor as ordinary aftershocks. None of the ${RA.pushed.doublet.families_with_3plus_prior_and_a_repeat + RA.pushed['M6.4'].families_with_3plus_prior_and_a_repeat} older families with enough history repeated at less than half its usual interval.`);
+
+  // ---------- holds / limits
+  const rows = [
+    ['The established families of the 17.5–25 km patch beside the ML 5.65 switched from near-silence (2015–16) to steady repeating (2017–21): synthetic P ' + fmtP(sn.P_no_thinning.step_ratio) + '; ' + B.jitter.step[0].toFixed(1) + '–' + B.jitter.step[2].toFixed(1) + '× when the patch edges move, ' + B.lofo.step[0].toFixed(1) + '–' + B.lofo.step[1].toFixed(1) + '× with any family left out.',
+     'With an M ≥ 2.2 floor the step is ' + v['mag_floor_2.2'].step.toFixed(1) + '× (P ' + fmtP(v['mag_floor_2.2'].step_P) + '), with in-patch M ≥ 4 aftershocks masked ' + v.inpatch_M4_aftershock_mask.step.toFixed(1) + '× (P ' + fmtP(v.inpatch_M4_aftershock_mask.step_P) + '), with nearby mainshocks masked ' + v.local_quake_mask.step.toFixed(1) + '× (P ' + fmtP(v.local_quake_mask.step_P) + '); the looser 0.90 catalog shows no step. The 2017–21 rate is ' + v.primary.recov.toFixed(2) + '× the 2012–14 rate, so the 2015–16 lull (after the 2014 M6.8 and 2015 M5.7) may be the unusual part.'],
+    ['The established families slowed to about a quarter in the year after the doublet (' + v.primary.drop.toFixed(2) + '×, from 2 repeats) while ordinary earthquakes there doubled: 0.18–0.44× across variants.',
+     'Detection worsened after the doublet; a synthetic test with detection thinning gives P 0.09–0.23 for the drop.'],
+    ['Repeats rose although the station count fell (median 24–26 in 2015–16, 14 in 2020, about 20 in 2021).', 'Creep in mm depends on the scaling law (crack model about 13 times less).'],
+    ['M5.2 (2020) and M5.1 (2021) in the slab between the two hypocentres, M4.4 in the patch, and an M3.98 repeater 5.7 h before; M ≥ 6 here have marginally more M5s within 20 km in the year or two before than random dates give.',
+     'Few cases since 1970 (7 M ≥ 6, two of them the doublet and the 2022 M6.4); about 5 % of M5s are followed by an M6.'],
+    [`A new repeating cluster formed 10 km from the Mw 6.2 within five months, and the 2022 M6.4 started 10–11 km from it a year after the doublet (${n64.obs} new families within 15 km of the M6.4 hypocentre; same-length windows 2012–2021 give at most ${n64.null_max}).`,
+     'Other directions around the Mw 6.2 (north and west-southwest) gained as many new families, so the spot is part of the afterslip arc, not unique; the zone is named after the M6.4, which happened there. One case, no final acceleration before the M6.4.'],
+    ['The Mw 6.2 (9.5 km) and the M6.4 (6.6 km) started in repeater-free gaps ringed by creeping families; the ML 5.65 started at the upper edge of the creeping patch.',
+     'Few cases; each is suggestive alone (10–16 % of ordinary quakes are as far from repeaters). A gap could partly be a detection blind spot. Not yet tested for all mainshocks (the 2024 M7.0 depth is fixed).'],
+    ['2024 M7.0 (looser 0.90 rule): repeater-rich on both sides (west flank 28 %, creeping zone 30 %), repeater-poor where it slipped (6 %).', 'More chance links with the looser rule (10 vs 6 per 21,643 test pairs); west catalogue recall about 55 %.'],
+    ['Tides: repeaters east of 124.35 W rise and fall with the M2 tide (amplitude 0.33, P 0.007); ordinary earthquakes there do not (0.05). The Petrolia creeping patch leans the same way (0.18, P 0.09).', 'One group of five; the daily O1 tide is not seen in it; phase not yet tied to fault stress; no regional or pre-rupture change detectable below about 0.3.'],
+    ['2024 M7.0: the slipped stretch had 0 of 70 repeaters at M ≥ 2.9 (about 19 expected if it crept like its eastern neighbour, with the same station coverage), the rupture stopped where the creeping zone begins, and the slipped stretch then hosted repeating families that lasted more than a year.',
+     'Below M 2.9 the stretch had some repeaters (7 % vs 32 %); offshore depths are fixed and epicentres scatter 4–6 km; the creeping-zone repeaters lie 19–20 km deep, beneath the end of the slip; the 2024 west-side swarm was not unusual in repeats once families are defined before the M7.0; the plate-rate deficit (≥ 1.9 m) uses an assumed 3.5 cm/yr and only the catalog’s 54 years.'],
+    ['After both ruptures the aftershock zone stayed fixed for 10 days, then delayed sequences started 12–15 km out (doublet: near the future M6.4 cluster and offshore west; M6.4: the 2023-01-01 M5.35).',
+     'There is no outward front: the distance-time trend over 30 days (P ' + fmtP(RA.doublet.synth[0].P) + ' doublet, about 0.05 M6.4) comes from those few secondary sequences. Repeaters are too few for a trend; early new families are mostly aftershock pairs.'],
+    ['The aftershock zone filled around both hypocentres; the deep side stayed active for about half a year, the shallow side about a month.',
+     'No outward migration beyond what a stationary zone gives. The shallow side looks a few days later than the deep side, but that is not significant (two-sided P ' + fmtP(S2.S_vs_D_timing['M2.5'].P_two_sided) + ') and offshore detection is weaker.']];
+  set('hl', rows.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join(''));
+
+  // ---------- charts
+  function axisX(g, x, h, fmt, n) { g.append('g').attr('class', 'axis').attr('transform', `translate(0,${h})`).call(d3.axisBottom(x).ticks(n || 8).tickFormat(fmt || d3.format('d')).tickSizeOuter(0)); }
+  function axisY(g, y, fmt, n) { g.append('g').attr('class', 'axis').call(d3.axisLeft(y).ticks(n || 5).tickFormat(fmt || null).tickSizeOuter(0)); }
+  function vline(g, x, t, h, lab, col) { g.append('line').attr('x1', x(t)).attr('x2', x(t)).attr('y1', 0).attr('y2', h).style('stroke', col || 'var(--ffm)').style('stroke-width', 1.2);
+    if (lab) g.append('text').attr('class', 'lbl').attr('x', x(t) + 4).attr('y', 10).text(lab); }
+  const yrX = (w, m) => d3.scaleLinear().domain([2012, 2026.9]).range([0, w - m.l - m.r]);
+
+  function drawMap() {
+    const el = document.getElementById('map'); el.innerHTML = ''; const w = W('map'), [lo0, lo1, la0, la1] = G.bounds;
+    const k = Math.cos(40.35 * Math.PI / 180), m = { l: 44, r: 10, t: 10, b: 28 };
+    const iw = w - m.l - m.r, ih = iw * (la1 - la0) / ((lo1 - lo0) * k);
+    const x = d3.scaleLinear().domain([lo0, lo1]).range([0, iw]), y = d3.scaleLinear().domain([la0, la1]).range([ih, 0]);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${w} ${ih + m.t + m.b}`), g = svg.append('g').attr('transform', `translate(${m.l},${m.t})`);
+    g.append('defs').append('clipPath').attr('id', 'mclip').append('rect').attr('width', iw).attr('height', ih);
+    const gc = g.append('g').attr('clip-path', 'url(#mclip)');
+    const line = d3.line().x(d => x(d[0])).y(d => y(d[1]));
+    G.faults.forEach(f => gc.append('path').attr('d', line(f)).style('fill', 'none').style('stroke', 'var(--line)').style('stroke-width', 1));
+    gc.append('path').attr('d', line(G.coast)).style('fill', 'none').style('stroke', 'var(--muted)').style('stroke-width', 1.4);
+    const pre = G.events.filter(e => e[0] >= 2016 && e[0] < TD);
+    gc.selectAll('circle.e').data(pre).join('circle').attr('cx', d => x(d[2])).attr('cy', d => y(d[1])).attr('r', 1.6).style('fill', d => dcls(d[3])).style('opacity', .55);
+    const b = G.box; gc.append('rect').attr('x', x(b.lon[0])).attr('y', y(b.lat[1])).attr('width', x(b.lon[1]) - x(b.lon[0])).attr('height', y(b.lat[0]) - y(b.lat[1]))
+      .style('fill', 'none').style('stroke', 'var(--ink)').style('stroke-width', 1.2);
+    gc.append('text').attr('class', 'lbl-ink').attr('x', x(b.lon[0])).attr('y', y(b.lat[0]) + 14).text('creeping patch (17.5–25 km)');
+    const H = G.hyp; gc.append('line').attr('x1', x(H.S[1])).attr('y1', y(H.S[0])).attr('x2', x(H.D[1])).attr('y2', y(H.D[0])).style('stroke', 'var(--ffm)').style('stroke-dasharray', '4 3');
+    [['S', 'ML 5.65 · 16.5 km'], ['D', 'Mw 6.2 · 27 km'], ['M64', '2022 M6.4 · 17.9 km']].forEach(([k_, lab]) => {
+      const p = H[k_], cx = x(p[1]), cy = y(p[0]);
+      gc.append('path').attr('d', d3.symbol(d3.symbolDiamond, k_ === 'M64' ? 70 : 110)()).attr('transform', `translate(${cx},${cy})`)
+        .style('fill', k_ === 'M64' ? 'none' : 'var(--ffm)').style('stroke', 'var(--ffm)').style('stroke-width', 1.5);
+      gc.append('text').attr('class', 'lbl-ink').attr('x', cx + 8).attr('y', cy - 6).text(lab); });
+    gc.append('text').attr('class', 'lbl').attr('x', (x(H.S[1]) + x(H.D[1])) / 2).attr('y', (y(H.S[0]) + y(H.D[0])) / 2 + 16).attr('text-anchor', 'middle').text('29.6 km at the surface · 31.5 km in 3-D · 11.0 s');
+    axisX(g, x, ih, d3.format('.1f'), 6); axisY(g, y, d3.format('.1f'), 5);
+    // scale bar 10 km
+    const kmPx = (x(lo0 + 10 / (111.2 * k)) - x(lo0));
+    g.append('line').attr('x1', iw - kmPx - 10).attr('x2', iw - 10).attr('y1', ih - 12).attr('y2', ih - 12).style('stroke', 'var(--ink)').style('stroke-width', 2);
+    g.append('text').attr('class', 'lbl-ink').attr('x', iw - 10 - kmPx / 2).attr('y', ih - 18).attr('text-anchor', 'middle').text('10 km');
+    gc.selectAll('circle.e').on('mousemove', (ev, d) => showTip(ev, `${yearDate(d[0])} · M${d[4]} · ${d[3]} km`)).on('mouseleave', hideTip);
+  }
+  function drawSection() {
+    const el = document.getElementById('sec'); el.innerHTML = ''; const w = W('sec'), m = { l: 44, r: 10, t: 14, b: 30 }, iw = w - m.l - m.r, ih = Math.min(220, iw * 0.32);
+    const x = d3.scaleLinear().domain([-15, 45]).range([0, iw]), y = d3.scaleLinear().domain([0, 40]).range([0, ih]);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${w} ${ih + m.t + m.b}`), g = svg.append('g').attr('transform', `translate(${m.l},${m.t})`);
+    const pre = G.events.filter(e => e[0] >= 2016 && e[0] < TD && Math.abs(e[6]) <= 10 && e[5] >= -15 && e[5] <= 45);
+    g.selectAll('circle').data(pre).join('circle').attr('cx', d => x(d[5])).attr('cy', d => y(d[3])).attr('r', 1.6).style('fill', d => dcls(d[3])).style('opacity', .55);
+    [[0, 16.51, 'ML 5.65'], [G.line_len_km, 27.04, 'Mw 6.2']].forEach(([a, z, l]) => {
+      g.append('path').attr('d', d3.symbol(d3.symbolDiamond, 110)()).attr('transform', `translate(${x(a)},${y(z)})`).style('fill', 'var(--ffm)');
+      g.append('text').attr('class', 'lbl-ink').attr('x', x(a) + 8).attr('y', y(z) - 6).text(l); });
+    g.append('rect').attr('x', x(-2)).attr('y', y(17.5)).attr('width', x(14) - x(-2)).attr('height', y(25) - y(17.5)).style('fill', 'none').style('stroke', 'var(--ink)').style('stroke-dasharray', '3 2');
+    axisX(g, x, ih, d => d + ' km', 8); axisY(g, y, d => d + ' km', 4);
+    g.append('text').attr('class', 'atitle').attr('x', iw).attr('y', ih + 26).attr('text-anchor', 'end').text('along S → D');
+    g.append('text').attr('class', 'fig-note').attr('x', x(-1)).attr('y', y(25) + 14).style('fill', 'var(--muted)').text('patch (approx. along-line extent)');
+  }
+  function drawRaster() {
+    const el = document.getElementById('raster'); el.innerHTML = ''; const w = W('raster'), m = { l: 44, r: 10, t: 10, b: 4 };
+    const fams = B.families.filter(f => f.ev.some(e => e[0] >= 2012)); const rh = 4;
+    const ih = fams.length * rh, x = yrX(w, m);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${w} ${ih + m.t + m.b}`), g = svg.append('g').attr('transform', `translate(${m.l},${m.t})`);
+    g.append('rect').attr('x', x(2015)).attr('width', x(2017) - x(2015)).attr('height', ih).style('fill', 'var(--band)');
+    g.append('rect').attr('x', x(2017)).attr('width', x(TD) - x(2017)).attr('height', ih).style('fill', 'none');
+    fams.forEach((f, i) => f.ev.filter(e => e[0] >= 2012).forEach(e => g.append('line').attr('x1', x(e[0])).attr('x2', x(e[0])).attr('y1', i * rh + 0.5).attr('y2', (i + 1) * rh - 0.5)
+      .style('stroke', USERS.has(f.fam) ? dcls(f.depth) : 'var(--grey)').style('opacity', USERS.has(f.fam) ? 1 : .45).style('stroke-width', 2).on('mousemove', ev => showTip(ev, `family ${f.fam}${USERS.has(f.fam) ? ' (atlas selection)' : ''} · ${f.depth} km<br>${yearDate(e[0])} · M${e[1]}`)).on('mouseleave', hideTip)));
+    vline(g, x, TD, ih, 'doublet'); vline(g, x, T64, ih, 'M6.4', 'var(--muted)');
+    g.append('text').attr('class', 'lbl').attr('x', x(2015) + 3).attr('y', ih - 4).text('2015–16');
+    g.append('text').attr('class', 'atitle').attr('x', -38).attr('y', -2).text(`${fams.length} families`);
+  }
+  const USERS = new Set(U.S.map(f => f.fam));
+  function drawUser(id, fams, t0, t1, marks) {
+    const el = document.getElementById(id); el.innerHTML = ''; const w = W(id), m = { l: 112, r: 12, t: 18, b: 26 }, rh = 15;
+    const ih = fams.length * rh, x = d3.scaleLinear().domain([t0, t1]).range([0, w - m.l - m.r]);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${w} ${ih + m.t + m.b}`), g = svg.append('g').attr('transform', `translate(${m.l},${m.t})`);
+    marks.forEach(([t, l, c]) => { g.append('line').attr('x1', x(t)).attr('x2', x(t)).attr('y1', -4).attr('y2', ih).style('stroke', c).style('stroke-width', 1.2);
+      g.append('text').attr('class', 'lbl').attr('x', x(t) + 3).attr('y', -6).text(l); });
+    fams.forEach((f, i) => {
+      g.append('line').attr('x1', 0).attr('x2', w - m.l - m.r).attr('y1', (i + .5) * rh).attr('y2', (i + .5) * rh).style('stroke', 'var(--grid)');
+      g.append('text').attr('class', 'lbl-ink').attr('x', -8).attr('y', (i + .5) * rh + 4).attr('text-anchor', 'end').text(`F${f.fam} · ${f.depth} km`);
+      f.ev.filter(e => e[0] >= t0 && e[0] <= t1).forEach((e, j) => g.append('path').attr('d', d3.symbol(d3.symbolDiamond, 34)()).attr('transform', `translate(${x(e[0])},${(i + .5) * rh})`)
+        .style('fill', dcls(e[2])).style('stroke', 'var(--bg)').style('stroke-width', .6)
+        .on('mousemove', ev => showTip(ev, `F${f.fam} · nc${e[4]}<br>${yearDate(e[0])} · M${e[1]} · ${e[2]} km<br>slip ${e[3] > 0 ? (e[3] * 10).toFixed(0) + ' mm (repeat)' : '— (first event)'}`)).on('mouseleave', hideTip)); });
+    axisX(g, x, ih, t1 - t0 < 2 ? d3.format('.1f') : d3.format('d'), 8);
+  }
+  function drawRate() {
+    const el = document.getElementById('rate'); el.innerHTML = ''; const w = W('rate'), m = { l: 44, r: 10, t: 16, b: 26 }, iw = w - m.l - m.r, ih = 170;
+    const x = yrX(w, m), y = d3.scaleLinear().domain([0, 100]).range([ih, 0]);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${w} ${ih + m.t + m.b}`), g = svg.append('g').attr('transform', `translate(${m.l},${m.t})`);
+    g.append('g').attr('class', 'gridl').call(d3.axisLeft(y).ticks(4).tickSize(-iw).tickFormat('')).select('.domain').remove();
+    B.fixed_sets.forEach(s => {
+      const pts = []; s.bins.forEach(b => { pts.push([b[0], Math.min(b[3], 100)]); pts.push([b[1], Math.min(b[3], 100)]); });
+      g.append('path').attr('d', d3.line().x(d => x(Math.max(2012, d[0]))).y(d => y(d[1]))(pts.filter(p => p[0] >= 2012 || true)))
+        .style('fill', 'none').style('stroke', 'var(--d3)').style('stroke-width', s.set === 2015 ? 2.4 : 1).style('opacity', s.set === 2015 ? 1 : .55);
+      if (s.set === 2015) g.append('text').attr('class', 'lbl-ink').attr('x', x(2017.1)).attr('y', y(48)).text(`families with ≥ 2 events before 2015 (n = ${s.nfam})`); });
+    g.append('text').attr('class', 'lbl').attr('x', x(2017.1)).attr('y', y(88)).text('thin: sets defined before 2012, 2014 and 2017');
+    vline(g, x, TD, ih); axisX(g, x, ih); axisY(g, y, null, 4);
+    g.append('text').attr('class', 'atitle').attr('x', 2).attr('y', -4).text('repeats per 100 family-years (fixed family sets)');
+  }
+  const DBL = new Map([['nc71127029', 'ML 5.65'], ['nc73666231', 'Mw 6.2']]);
+  function drawM4(id, t0, t1) {
+    const el = document.getElementById(id); el.innerHTML = ''; const w = W(id), m = { l: 44, r: 10, t: 16, b: 26 }, ih = 70;
+    const x = d3.scaleLinear().domain([t0, t1]).range([0, w - m.l - m.r]), y = d3.scaleLinear().domain([3.8, 6.4]).range([ih, 0]);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${w} ${ih + m.t + m.b}`), g = svg.append('g').attr('transform', `translate(${m.l},${m.t})`);
+    const ev = B.m4.filter(e => e[0] >= t0 && e[0] <= t1);
+    g.selectAll('line.s').data(ev).join('line').attr('x1', d => x(d[0])).attr('x2', d => x(d[0])).attr('y1', ih).attr('y2', d => y(d[1]))
+      .style('stroke', d => DBL.has(d[4]) ? 'var(--ffm)' : dcls(d[2])).style('stroke-width', d => d[1] >= 5 ? 2.2 : 1.3)
+      .on('mousemove', (e, d) => showTip(e, `${yearDate(d[0])} · M${d[1]} · ${d[2]} km · ${d[3]} km from the S–D line`)).on('mouseleave', hideTip);
+    ev.filter(e => e[1] >= 5).forEach(e => g.append('text').attr('class', 'lbl-ink').attr('x', x(e[0]) + 3).attr('y', y(e[1]) + 2).text(DBL.get(e[4]) || `M${e[1].toFixed(1)}`));
+    if (id === 'seq') { const tf = TD - 5.75 / 24 / 365.25; g.append('line').attr('x1', x(tf) - 3).attr('x2', x(tf) - 3).attr('y1', ih).attr('y2', y(4.0)).style('stroke', 'var(--d3)').style('stroke-dasharray', '2 2').style('stroke-width', 1.6); }
+    axisX(g, x, ih, null, 8); g.append('text').attr('class', 'atitle').attr('x', 2).attr('y', -4).text('M ≥ 4 within 15 km of the S–D line (height = magnitude)');
+  }
+  function drawCreep() {
+    const el = document.getElementById('creep'); el.innerHTML = ''; const w = W('creep'), m = { l: 44, r: 44, t: 18, b: 26 }, iw = w - m.l - m.r, ih = 230;
+    const x = yrX(w, m), y = d3.scaleLinear().domain([0, 110]).range([ih, 0]);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${w} ${ih + m.t + m.b}`), g = svg.append('g').attr('transform', `translate(${m.l},${m.t})`);
+    g.append('g').attr('class', 'gridl').call(d3.axisLeft(y).ticks(7).tickSize(-iw).tickFormat('')).select('.domain').remove();
+    B.creep.forEach(s => {
+      const pts = []; s.bins.forEach(b => { pts.push([b[0], Math.min(b[3], 110)]); pts.push([b[1], Math.min(b[3], 110)]); });
+      g.append('path').attr('d', d3.line().x(d => x(Math.max(2012, d[0]))).y(d => y(d[1]))(pts)).style('fill', 'none').style('stroke', 'var(--accent)')
+        .style('stroke-width', s.set === 2015 ? 2.6 : 1).style('opacity', s.set === 2015 ? 1 : .5); });
+    const c = B.creep.find(s => s.set === 2015);
+    c.bins.forEach(b => g.append('rect').attr('x', x(b[0])).attr('width', Math.max(1, x(b[1]) - x(b[0]))).attr('y', y(Math.min(b[3], 110))).attr('height', ih - y(Math.min(b[3], 110)))
+      .style('fill', 'transparent').on('mousemove', ev => showTip(ev, `${b[2]} repeats · ${b[3].toFixed(0)} mm/yr (crack model ${b[4].toFixed(1)})`)).on('mouseleave', hideTip));
+    vline(g, x, TD, ih, 'doublet'); axisX(g, x, ih); axisY(g, y, null, 7);
+    const rat = d3.median(c.bins.filter(b => b[3] > 0).map(b => b[4] / b[3]));
+    g.append('g').attr('class', 'axis').attr('transform', `translate(${iw},0)`).call(d3.axisRight(y.copy().domain([0, 110 * rat])).ticks(6).tickSizeOuter(0));
+    g.append('text').attr('class', 'atitle').attr('x', 2).attr('y', -6).text('creep, mm/yr (Nadeau & Johnson) · right axis: crack model');
+    g.append('text').attr('class', 'lbl-ink').attr('x', x(2018.9)).attr('y', y(42)).attr('text-anchor', 'middle').text('30–40 mm/yr');
+    g.append('text').attr('class', 'lbl-ink').attr('x', x(2015.9)).attr('y', y(20)).attr('text-anchor', 'middle').text('5–16');
+    g.append('text').attr('class', 'lbl-ink').attr('x', x(TD + .5)).attr('y', y(13)).attr('text-anchor', 'middle').text('9');
+    g.append('text').attr('class', 'lbl').attr('x', iw - 4).attr('y', y(100)).attr('text-anchor', 'end').text('thick: families before 2015 (n = 21) · thin: before 2012, 2017');
+  }
+  function drawNull() {
+    const el = document.getElementById('nullh'); el.innerHTML = ''; const w = W('nullh'), m = { l: 36, r: 10, t: 16, b: 28 }, iw = w - m.l - m.r, ih = 130;
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${w} ${2 * (ih + m.t + m.b)}`);
+    [['null_step', 0.2, 8, v.primary.step, 'step ratio 2017–21 / 2015–16'], ['null_drop', 0.1, 3, v.primary.drop, 'drop ratio: year after / 2017–21']].forEach(([k_, dw, mx, ob, lab], j) => {
+      const g = svg.append('g').attr('transform', `translate(${m.l},${m.t + j * (ih + m.t + m.b)})`); const h = B[k_];
+      const x = d3.scaleLinear().domain([0, mx]).range([0, iw]), y = d3.scaleLinear().domain([0, d3.max(h)]).range([ih, 0]);
+      h.forEach((n, i) => g.append('rect').attr('x', x(i * dw) + .5).attr('width', Math.max(1, x(dw) - x(0) - 1)).attr('y', y(n)).attr('height', ih - y(n)).style('fill', 'var(--grey)'));
+      g.append('line').attr('x1', x(ob)).attr('x2', x(ob)).attr('y1', 0).attr('y2', ih).style('stroke', 'var(--ffm)').style('stroke-width', 2);
+      g.append('text').attr('class', 'lbl-ink').attr('x', x(ob) + 4).attr('y', 12).text(`observed ${ob.toFixed(2)}`);
+      axisX(g, x, ih, d3.format('.1f'), 8); g.append('text').attr('class', 'atitle').attr('x', 0).attr('y', -4).text(lab); });
+  }
+  function drawRupture() {
+    const el = document.getElementById('rup'); el.innerHTML = ''; const w = W('rup'), m = { l: 44, r: 20, t: 20, b: 30 }, iw = w - m.l - m.r, ih = 110;
+    const x = d3.scaleLinear().domain([0, 16]).range([0, iw]), y = d3.scaleLinear().domain([0, 40]).range([ih, 0]);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${w} ${ih + m.t + m.b}`), g = svg.append('g').attr('transform', `translate(${m.l},${m.t})`);
+    [[3.8, 'S waves 3.8 km/s'], [6.5, 'P waves 6.5 km/s']].forEach(([vv, l]) => { g.append('line').attr('x1', x(0)).attr('y1', y(0)).attr('x2', x(Math.min(16, 40 / vv))).attr('y2', y(Math.min(16 * vv, 40)))
+      .style('stroke', 'var(--line)').style('stroke-width', 1.2); g.append('text').attr('class', 'lbl').attr('x', x(Math.min(16, 40 / vv)) + 4).attr('y', y(Math.min(16 * vv, 40)) + 10).text(l); });
+    g.append('line').attr('x1', x(0)).attr('y1', y(0)).attr('x2', x(11)).attr('y2', y(31.5)).style('stroke', 'var(--ffm)').style('stroke-dasharray', '4 3');
+    g.append('path').attr('d', d3.symbol(d3.symbolDiamond, 110)()).attr('transform', `translate(${x(0)},${y(0)})`).style('fill', 'var(--ffm)');
+    g.append('path').attr('d', d3.symbol(d3.symbolDiamond, 150)()).attr('transform', `translate(${x(11)},${y(31.5)})`).style('fill', 'var(--ffm)');
+    g.append('text').attr('class', 'lbl-ink').attr('x', x(0) + 8).attr('y', y(0) - 6).text('ML 5.65, 20:10:20.3');
+    g.append('text').attr('class', 'lbl-ink').attr('x', x(11) + 8).attr('y', y(31.5) + 4).text('Mw 6.2, +11.0 s, 31.5 km (2.9 km/s)');
+    axisX(g, x, ih, d => d + ' s', 8); axisY(g, y, d => d + ' km', 4);
+    g.append('text').attr('class', 'atitle').attr('x', 2).attr('y', -8).text('3-D distance from the first hypocentre against time');
+  }
+  function drawFront() {
+    const el = document.getElementById('front'); el.innerHTML = ''; const w = W('front'), m = { l: 44, r: 10, t: 18, b: 30 }, iw = w - m.l - m.r, ih = 260;
+    const x = d3.scaleLog().domain([0.03, 400]).range([0, iw]), y = d3.scaleLinear().domain([0, 40]).range([ih, 0]);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${w} ${ih + m.t + m.b}`), g = svg.append('g').attr('transform', `translate(${m.l},${m.t})`);
+    g.append('g').attr('class', 'gridl').call(d3.axisLeft(y).ticks(4).tickSize(-iw).tickFormat('')).select('.domain').remove();
+    const ev = A.events.filter(e => e[1] >= 0.03 && e[0] < T64 && e[5] >= 2.0);
+    const col = c => c === 'S' ? 'var(--d2)' : 'var(--d4)';
+    g.selectAll('circle').data(ev).join('circle').attr('cx', d => x(d[1])).attr('cy', d => y(Math.min(40, d[6] === 'S' ? Math.hypot((d[3] - G.hyp.S[1]) * 85.0, (d[2] - G.hyp.S[0]) * 111.2) : Math.hypot((d[3] - G.hyp.D[1]) * 85.0, (d[2] - G.hyp.D[0]) * 111.2))))
+      .attr('r', d => d[5] >= 3 ? 2.6 : 1.7).style('fill', d => col(d[6])).style('opacity', .6)
+      .on('mousemove', (e, d) => showTip(e, `${d[1].toFixed(2)} d after · M${d[5]} · ${d[4]} km · nearer ${d[6] === 'S' ? 'ML 5.65' : 'Mw 6.2'}`)).on('mouseleave', hideTip);
+    const SV = A.summary.front_synthetic_vs_observed.rows;
+    A.front.forEach(f => { const c = col(f.cluster); const mid = r => Math.sqrt(r[0] * r[1]);
+      const sig = new Set(f.rows.filter(r => r[11] != null && r[11] < 0.01 && r[6] != null).map(r => r[0]));
+      const sv = SV.filter(s => s[0] === f.cluster && s[3] != null && sig.has(s[1])).map(s => { const rr = f.rows.find(r => r[0] === s[1]); return [mid(rr), s[3], s[4]]; });
+      g.append('path').attr('d', d3.area().x(d => x(d[0])).y0(d => y(Math.min(40, d[1]))).y1(d => y(Math.min(40, d[2])))(sv)).style('fill', c).style('opacity', .08);
+      const pts = f.rows.filter(r => r[11] != null && r[11] < 0.01 && r[6] != null).map(r => [mid(r), r[6], r[7], r[8]]);
+      g.append('path').attr('d', d3.line().x(d => x(d[0])).y(d => y(d[1]))(pts)).style('fill', 'none').style('stroke', c).style('stroke-width', 2.4);
+      pts.forEach(p => { if (p[2] != null) g.append('line').attr('x1', x(p[0])).attr('x2', x(p[0])).attr('y1', y(p[2])).attr('y2', y(p[3])).style('stroke', c).style('stroke-width', 1.2);
+        g.append('circle').attr('cx', x(p[0])).attr('cy', y(p[1])).attr('r', 3.2).style('fill', c); });
+    });
+    [[30, 'shallow side at background after ~30 d'], [200, 'deep side after ~200 d']].forEach(([d, l], i) => {
+      g.append('line').attr('x1', x(d)).attr('x2', x(d)).attr('y1', 0).attr('y2', ih).style('stroke', 'var(--muted)').style('stroke-dasharray', '2 3');
+      g.append('text').attr('class', 'lbl').attr('x', x(d) - 4).attr('y', 12 + 14 * i).attr('text-anchor', 'end').text(l); });
+    g.append('g').attr('class', 'axis').attr('transform', `translate(0,${ih})`).call(d3.axisBottom(x).tickValues([0.1, 1, 10, 30, 100, 364]).tickFormat(d => d === 364 ? '1 yr' : d + ' d').tickSizeOuter(0));
+    axisY(g, y, d => d + ' km', 4);
+    g.append('text').attr('class', 'atitle').attr('x', 2).attr('y', -6).text('distance from own hypocentre, M ≥ 2 · doublet to the 2022 M6.4');
+    set('frontlegend', '<span><i style="background:var(--d2)"></i>nearer the ML 5.65 (S)</span><span><i style="background:var(--d4)"></i>nearer the Mw 6.2 (D)</span><span>dots and solid line: background-removed median (bins with significant excess), 90 % bootstrap interval</span><span>band: synthetic recovery test without migration, 5–95 %</span>');
+  }
+  function drawRaster2() {
+    const el = document.getElementById('raster2'); el.innerHTML = ''; const w = W('raster2'), m = { l: 44, r: 120, t: 18, b: 26 };
+    const order = ['M6.4 zone', 'D (Mw 6.2) zone', 'S patch', 'S (ML 5.65) zone', 'other'];
+    const fams = A.repeaters.slice().sort((a, b) => order.indexOf(a.region) - order.indexOf(b.region) || a.first - b.first);
+    const rh = 9, ih = fams.length * rh, x = d3.scaleLinear().domain([2017, 2024]).range([0, w - m.l - m.r]);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${w} ${ih + m.t + m.b}`), g = svg.append('g').attr('transform', `translate(${m.l},${m.t})`);
+    let prev = null;
+    fams.forEach((f, i) => { if (f.region !== prev) { g.append('line').attr('x1', 0).attr('x2', w - m.l - m.r).attr('y1', i * rh).attr('y2', i * rh).style('stroke', 'var(--line)');
+        g.append('text').attr('class', 'lbl-ink').attr('x', w - m.l - m.r + 6).attr('y', i * rh + 9).text(f.region); prev = f.region; }
+      f.times.filter(t => t >= 2017 && t <= 2024).forEach((t, j) => g.append('line').attr('x1', x(t)).attr('x2', x(t)).attr('y1', i * rh + 1).attr('y2', (i + 1) * rh - 1)
+        .style('stroke', f.new ? 'var(--accent)' : 'var(--ink)').style('stroke-width', 2)
+        .on('mousemove', ev => showTip(ev, `family ${f.fam} · ${f.region} · ${f.depth} km<br>${f.new ? 'new after the doublet' : 'existed before'} · ${yearDate(t)}<br>${f.d64} km from the M6.4 hypocentre`)).on('mouseleave', hideTip)); });
+    vline(g, x, TD, ih, 'doublet'); vline(g, x, T64, ih, 'M6.4', 'var(--ffm)'); axisX(g, x, ih, null, 7);
+    g.append('text').attr('class', 'atitle').attr('x', 2).attr('y', -6).text('families active between the doublet and the M6.4 (blue: new, ink: existed before)');
+  }
+  function drawMap2() {
+    const el = document.getElementById('map2'); el.innerHTML = ''; const w = Math.min(W('map2'), 560), m = { l: 44, r: 10, t: 10, b: 28 };
+    const lo0 = -124.75, lo1 = -124.15, la0 = 40.22, la1 = 40.6, k = Math.cos(40.4 * Math.PI / 180), iw = w - m.l - m.r, ih = iw * (la1 - la0) / ((lo1 - lo0) * k);
+    const x = d3.scaleLinear().domain([lo0, lo1]).range([0, iw]), y = d3.scaleLinear().domain([la0, la1]).range([ih, 0]);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${w} ${ih + m.t + m.b}`), g = svg.append('g').attr('transform', `translate(${m.l},${m.t})`);
+    g.append('defs').append('clipPath').attr('id', 'm2c').append('rect').attr('width', iw).attr('height', ih); const gc = g.append('g').attr('clip-path', 'url(#m2c)');
+    gc.append('path').attr('d', d3.line().x(d => x(d[0])).y(d => y(d[1]))(G.coast)).style('fill', 'none').style('stroke', 'var(--muted)').style('stroke-width', 1.4);
+    const ev = A.events.filter(e => e[1] >= 0 && e[0] < T64 && e[5] >= 2); gc.selectAll('circle.a').data(ev).join('circle').attr('cx', d => x(d[3])).attr('cy', d => y(d[2])).attr('r', 1.5).style('fill', 'var(--grey)').style('opacity', .5);
+    const H = G.hyp; const r15 = x(lo0 + 15 / (111.2 * k)) - x(lo0);
+    gc.append('circle').attr('cx', x(H.M64[1])).attr('cy', y(H.M64[0])).attr('r', r15).style('fill', 'none').style('stroke', 'var(--ffm)').style('stroke-dasharray', '3 3');
+    A.repeaters.forEach(f => gc.append('circle').attr('cx', x(f.lon)).attr('cy', y(f.lat)).attr('r', 4).style('fill', f.new ? 'var(--accent)' : 'none').style('stroke', f.new ? 'var(--accent)' : 'var(--ink)').style('stroke-width', 1.4)
+      .on('mousemove', ev => showTip(ev, `family ${f.fam} · ${f.depth} km · ${f.new ? 'new' : 'existed before'}`)).on('mouseleave', hideTip));
+    [['S', 'ML 5.65'], ['D', 'Mw 6.2'], ['M64', 'M6.4 (a year later)']].forEach(([k_, l]) => { const p = H[k_];
+      gc.append('path').attr('d', d3.symbol(d3.symbolDiamond, 110)()).attr('transform', `translate(${x(p[1])},${y(p[0])})`).style('fill', k_ === 'M64' ? 'none' : 'var(--ffm)').style('stroke', 'var(--ffm)').style('stroke-width', 1.5);
+      gc.append('text').attr('class', 'lbl-ink').attr('x', x(p[1]) + 8).attr('y', y(p[0]) - 6).text(l); });
+    gc.append('text').attr('class', 'lbl').attr('x', x(H.M64[1])).attr('y', y(H.M64[0]) - r15 - 4).attr('text-anchor', 'middle').text('15 km from the M6.4 hypocentre');
+    axisX(g, x, ih, d3.format('.1f'), 5); axisY(g, y, d3.format('.1f'), 4);
+  }
+  function drawSeq() { drawM4('seq', 2016, 2022.2); }
+  function drawUsers() {
+    const sortT = a => a.slice().sort((p, q) => p.ev[0][0] - q.ev[0][0]);
+    drawUser('uS', sortT(U.S), 2008, 2026.9, [[TD, 'doublet', 'var(--ffm)'], [T64, 'M6.4', 'var(--muted)'], [2015, '2015', 'var(--line)'], [2017, '2017', 'var(--line)']]);
+    const m51 = 2021.5442, m4 = B.m4.filter(e => e[0] > 2021.5 && e[0] < 2022.05 && e[2] > 25).map(e => [e[0], `M${e[1].toFixed(1)}`, 'var(--d4)']);
+    drawUser('uD', sortT(U.D), 2021.45, 2022.05, [[m51, 'M5.12', 'var(--ffm)'], [TD, 'doublet', 'var(--ffm)']].concat(m4.filter(e => Math.abs(e[0] - m51) > 0.01)));
+    drawUser('uM', sortT(U.M64), 2015, 2023.1, [[TD, 'doublet', 'var(--ffm)'], [T64, 'M6.4', 'var(--ffm)']]);
+  }
+  let AFT = 'all';
+  const AW = { day: [0, 1, 'first day'], month: [1, 30, '1–30 days'], later: [30, 400, '30 days to the M6.4'], all: [0, 400, 'all'] };
+  const tcol = d => d < 1 ? 'var(--ffm)' : d < 30 ? 'var(--d1)' : 'var(--grey)';
+  const KX = 111.2 * Math.cos(40.35 * Math.PI / 180);
+  const lineXY = (la, lo) => { const x = (lo - G.hyp.S[1]) * KX, y = (la - G.hyp.S[0]) * 111.2, dx = (G.hyp.D[1] - G.hyp.S[1]) * KX, dy = (G.hyp.D[0] - G.hyp.S[0]) * 111.2, L = Math.hypot(dx, dy);
+    return [(x * dx + y * dy) / L, (-x * dy + y * dx) / L]; };
+  const LABEL = new Set([4305, 2694, 4648, 4410, 4676]); const CLU = [4725, 4749, 4815, 4878];
+  function aftEvents() { const [a, b] = AW[AFT]; return A.events.filter(e => e[1] > 0.0002 && e[0] < T64 - 1e-6 && e[5] >= 2 && e[1] >= a && e[1] < b); }
+  function aftReps() { const [a, b] = AW[AFT]; return A.repeaters.filter(f => f.times.some(t => t >= TD && t < T64 && (t - TD) * 365.25 >= a && (t - TD) * 365.25 < b)); }
+  function drawAftMap() {
+    const el = document.getElementById('aftmap'); el.innerHTML = ''; const w = W('aftmap'), m = { l: 44, r: 10, t: 10, b: 28 };
+    const lo0 = -125.0, lo1 = -124.05, la0 = 40.15, la1 = 40.62, k = Math.cos(40.38 * Math.PI / 180), iw = w - m.l - m.r, ih = iw * (la1 - la0) / ((lo1 - lo0) * k);
+    const x = d3.scaleLinear().domain([lo0, lo1]).range([0, iw]), y = d3.scaleLinear().domain([la0, la1]).range([ih, 0]);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${w} ${ih + m.t + m.b}`), g = svg.append('g').attr('transform', `translate(${m.l},${m.t})`);
+    g.append('defs').append('clipPath').attr('id', 'amc').append('rect').attr('width', iw).attr('height', ih); const gc = g.append('g').attr('clip-path', 'url(#amc)');
+    const line = d3.line().x(d => x(d[0])).y(d => y(d[1]));
+    G.faults.forEach(f => gc.append('path').attr('d', line(f)).style('fill', 'none').style('stroke', 'var(--line)'));
+    gc.append('path').attr('d', line(G.coast)).style('fill', 'none').style('stroke', 'var(--muted)').style('stroke-width', 1.4);
+    const H = G.hyp, r15 = x(lo0 + 15 / (111.2 * k)) - x(lo0);
+    gc.append('circle').attr('cx', x(H.M64[1])).attr('cy', y(H.M64[0])).attr('r', r15).style('fill', 'none').style('stroke', 'var(--ffm)').style('stroke-dasharray', '3 3').style('opacity', .6);
+    const b = G.box; gc.append('rect').attr('x', x(b.lon[0])).attr('y', y(b.lat[1])).attr('width', x(b.lon[1]) - x(b.lon[0])).attr('height', y(b.lat[0]) - y(b.lat[1])).style('fill', 'none').style('stroke', 'var(--ink)').style('stroke-dasharray', '3 2');
+    const ev = aftEvents().sort((p, q) => q[1] - p[1]);
+    gc.selectAll('circle.a').data(ev).join('circle').attr('cx', d => x(d[3])).attr('cy', d => y(d[2])).attr('r', d => d[5] >= 4 ? 5 : d[5] >= 3 ? 3 : 1.9)
+      .style('fill', d => tcol(d[1])).style('opacity', .8).style('stroke', d => d[5] >= 4 ? 'var(--ink)' : 'none')
+      .on('mousemove', (e, d) => showTip(e, `${d[1] < 1 ? (d[1] * 24).toFixed(1) + ' h' : d[1].toFixed(1) + ' d'} after · M${d[5]} · ${d[4]} km`)).on('mouseleave', hideTip);
+    aftReps().forEach(f => { gc.append('path').attr('d', d3.symbol(d3.symbolDiamond, 70)()).attr('transform', `translate(${x(f.lon)},${y(f.lat)})`)
+      .style('fill', f.new ? 'var(--accent)' : 'var(--bg)').style('stroke', f.new ? 'var(--accent)' : 'var(--ink)').style('stroke-width', 1.4)
+      .on('mousemove', e => showTip(e, `F${f.fam} · ${f.depth} km · ${f.new ? 'new after the doublet' : 'existed before'}<br>repeats after the doublet: ${f.times.filter(t => t >= TD && t < T64).map(t => ((t - TD) * 365.25).toFixed(1) + ' d').join(', ')}`)).on('mouseleave', hideTip);
+      if (LABEL.has(f.fam)) gc.append('text').attr('class', 'lbl-ink').attr('x', x(f.lon) + 6).attr('y', y(f.lat) + 12).style('font-size', '10px').text('F' + f.fam); });
+    const cl = aftReps().filter(f => CLU.includes(f.fam));
+    if (cl.length) gc.append('text').attr('class', 'lbl-ink').attr('x', x(d3.max(cl, f => f.lon)) + 8).attr('y', y(d3.max(cl, f => f.lat)) - 4).style('font-size', '10px').text(cl.map(f => 'F' + f.fam).join(' '));
+    [['S', 'ML 5.65'], ['D', 'Mw 6.2'], ['M64', 'M6.4 (2022-12-20)']].forEach(([k_, l]) => { const p = H[k_];
+      gc.append('path').attr('d', d3.symbol(d3.symbolStar, 150)()).attr('transform', `translate(${x(p[1])},${y(p[0])})`).style('fill', k_ === 'M64' ? 'none' : 'var(--ffm)').style('stroke', 'var(--ffm)').style('stroke-width', 1.4);
+      gc.append('text').attr('class', 'lbl-ink').attr('x', x(p[1]) + 9).attr('y', y(p[0]) - 7).text(l); });
+    const kmPx = x(lo0 + 10 / (111.2 * k)) - x(lo0);
+    g.append('line').attr('x1', iw - kmPx - 10).attr('x2', iw - 10).attr('y1', ih - 12).attr('y2', ih - 12).style('stroke', 'var(--ink)').style('stroke-width', 2);
+    g.append('text').attr('class', 'lbl-ink').attr('x', iw - 10 - kmPx / 2).attr('y', ih - 18).attr('text-anchor', 'middle').text('10 km');
+    axisX(g, x, ih, d3.format('.1f'), 6); axisY(g, y, d3.format('.1f'), 5);
+  }
+  function drawAftSec() {
+    const el = document.getElementById('aftsec'); el.innerHTML = ''; const w = W('aftsec'), m = { l: 44, r: 10, t: 14, b: 30 }, iw = w - m.l - m.r, ih = Math.min(240, iw * 0.34);
+    const x = d3.scaleLinear().domain([-25, 45]).range([0, iw]), y = d3.scaleLinear().domain([0, 40]).range([0, ih]);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${w} ${ih + m.t + m.b}`), g = svg.append('g').attr('transform', `translate(${m.l},${m.t})`);
+    g.append('rect').attr('x', x(-2)).attr('y', y(17.5)).attr('width', x(14) - x(-2)).attr('height', y(25) - y(17.5)).style('fill', 'none').style('stroke', 'var(--ink)').style('stroke-dasharray', '3 2');
+    const ev = aftEvents().map(e => [e, ...lineXY(e[2], e[3])]).filter(d => Math.abs(d[2]) <= 12).sort((p, q) => q[0][1] - p[0][1]);
+    g.selectAll('circle').data(ev).join('circle').attr('cx', d => x(d[1])).attr('cy', d => y(d[0][4])).attr('r', d => d[0][5] >= 4 ? 5 : d[0][5] >= 3 ? 3 : 1.9)
+      .style('fill', d => tcol(d[0][1])).style('opacity', .8).style('stroke', d => d[0][5] >= 4 ? 'var(--ink)' : 'none');
+    aftReps().forEach(f => { const [al, ac] = lineXY(f.lat, f.lon); if (Math.abs(ac) > 12) return;
+      g.append('path').attr('d', d3.symbol(d3.symbolDiamond, 70)()).attr('transform', `translate(${x(al)},${y(f.depth)})`)
+        .style('fill', f.new ? 'var(--accent)' : 'var(--bg)').style('stroke', f.new ? 'var(--accent)' : 'var(--ink)').style('stroke-width', 1.4);
+      if (LABEL.has(f.fam)) g.append('text').attr('class', 'lbl-ink').attr('x', x(al) + 6).attr('y', y(f.depth) + 12).style('font-size', '10px').text('F' + f.fam); });
+    const cl = aftReps().filter(f => CLU.includes(f.fam)).map(f => lineXY(f.lat, f.lon)[0]);
+    if (cl.length) g.append('text').attr('class', 'lbl-ink').attr('x', x(d3.max(cl)) + 8).attr('y', y(17) ).style('font-size', '10px').text('M6.4-zone cluster');
+    [[0, 16.51, 'ML 5.65'], [G.line_len_km * 29.6 / 31.5 * 0 + lineXY(G.hyp.D[0], G.hyp.D[1])[0], 27.04, 'Mw 6.2'], [lineXY(G.hyp.M64[0], G.hyp.M64[1])[0], 17.91, 'M6.4 (off-line ' + Math.abs(lineXY(G.hyp.M64[0], G.hyp.M64[1])[1]).toFixed(0) + ' km)']].forEach(([a, z, l], i) => {
+      g.append('path').attr('d', d3.symbol(d3.symbolStar, 150)()).attr('transform', `translate(${x(a)},${y(z)})`).style('fill', i === 2 ? 'none' : 'var(--ffm)').style('stroke', 'var(--ffm)').style('stroke-width', 1.4);
+      g.append('text').attr('class', 'lbl-ink').attr('x', x(a) + 9).attr('y', y(z) - 7).text(l); });
+    axisX(g, x, ih, d => d + ' km', 8); axisY(g, y, d => d + ' km', 4);
+    g.append('text').attr('class', 'atitle').attr('x', iw).attr('y', ih + 26).attr('text-anchor', 'end').text('along ML 5.65 → Mw 6.2 (west ← → east)');
+  }
+  function drawAft() { drawAftMap(); drawAftSec();
+    set('aftbtns', Object.entries(AW).map(([k_, v_]) => `<button class="toggle" type="button" data-w="${k_}" aria-pressed="${k_ === AFT}">${v_[2]}</button>`).join(''));
+    document.querySelectorAll('#aftbtns button').forEach(bt => bt.addEventListener('click', () => { AFT = bt.dataset.w; drawAft(); }));
+    set('aftlegend', `<span><i style="background:var(--ffm)"></i>first day</span><span><i style="background:var(--d1)"></i>1–30 days</span><span><i style="background:var(--grey)"></i>30 days to the M6.4</span><span>large dot: M ≥ 4 · ◆ blue: new repeating family · ◇ open: existed before · stars: hypocentres · dashed box: creeping patch · dashed circle: 15 km around the M6.4</span>`);
+  }
+  const ccls = v => v <= 0 ? null : v < 20 ? 'var(--c1)' : v < 60 ? 'var(--c2)' : 'var(--c3)';
+  function drawLoad(ph) {
+    const key = ph === 'A' ? 'creep_before' : 'creep_after', nk = ph === 'A' ? 'n_before' : 'n_after';
+    const fams = LD.families.filter(f => ph === 'A' ? f.first < TD : f.first < T64);
+    const H = LD.hyp, Gp = LD.gaps;
+    const stars = ph === 'A' ? [['S', 'ML 5.65 · 16.5 km', true], ['D', 'Mw 6.2 · 27 km', true], ['M64', 'M6.4 (a year later)', false]] : [['S', 'ML 5.65', false], ['D', 'Mw 6.2', false], ['M64', 'M6.4 · 17.9 km', true]];
+    // map
+    { const id = 'ld' + ph, el = document.getElementById(id); el.innerHTML = ''; const w = W(id), m = { l: 44, r: 10, t: 8, b: 26 };
+      const lo0 = -124.78, lo1 = -124.12, la0 = 40.2, la1 = 40.62, k = Math.cos(40.4 * Math.PI / 180), iw = w - m.l - m.r, ih = iw * (la1 - la0) / ((lo1 - lo0) * k) * 0.92;
+      const x = d3.scaleLinear().domain([lo0, lo1]).range([0, iw]), y = d3.scaleLinear().domain([la0, la1]).range([ih, 0]), kmPx = (x(lo0 + 1 / (111.2 * k)) - x(lo0));
+      const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${w} ${ih + m.t + m.b}`), g = svg.append('g').attr('transform', `translate(${m.l},${m.t})`);
+      g.append('defs').append('clipPath').attr('id', 'lc' + ph).append('rect').attr('width', iw).attr('height', ih); const gc = g.append('g').attr('clip-path', `url(#lc${ph})`);
+      gc.append('path').attr('d', d3.line().x(d => x(d[0])).y(d => y(d[1]))(G.coast)).style('fill', 'none').style('stroke', 'var(--muted)').style('stroke-width', 1.4);
+      gc.append('text').attr('class', 'lbl').attr('x', x(-124.2)).attr('y', y(40.6)).text('land');
+      if (ph === 'A') { const b = G.box; gc.append('rect').attr('x', x(b.lon[0])).attr('y', y(b.lat[1])).attr('width', x(b.lon[1]) - x(b.lon[0])).attr('height', y(b.lat[0]) - y(b.lat[1]))
+        .style('fill', 'none').style('stroke', 'var(--ink)').style('stroke-dasharray', '3 2'); gc.append('text').attr('class', 'lbl-ink').attr('x', x(b.lon[0])).attr('y', y(b.lat[0]) + 13).text('Petrolia creeping patch, 17.5–25 km'); }
+      const order = fams.slice().sort((a, b) => (a[key] > 0) - (b[key] > 0) || a[key] - b[key]);
+      gc.selectAll('circle.f').data(order).join('circle').attr('cx', d => x(d.lon)).attr('cy', d => y(d.lat)).attr('r', d => d[key] > 0 ? 4.2 : 2)
+        .style('fill', d => ccls(d[key]) || 'none').style('stroke', d => d[key] > 0 ? (ph === 'B' && d.new_after ? 'var(--ink)' : 'var(--bg)') : 'var(--grey)').style('stroke-width', d => ph === 'B' && d.new_after ? 1.6 : .8).style('opacity', d => d[key] > 0 ? 1 : .55)
+        .on('mousemove', (e, d) => showTip(e, `F${d.fam} · ${d.depth} km<br>${d[key] > 0 ? d[nk] + ' repeats · ' + Math.round(d[key]) + ' mm/yr' : 'no repeat in this period'}${ph === 'B' && d.new_after ? '<br>new after the doublet' : ''}`)).on('mouseleave', hideTip);
+      stars.forEach(([kq, l, on]) => { const p = H[kq], cx = x(p[1]), cy = y(p[0]);
+        if (on) gc.append('circle').attr('cx', cx).attr('cy', cy).attr('r', Gp[kq].nearest_km * kmPx).style('fill', 'none').style('stroke', 'var(--ffm)').style('stroke-dasharray', '4 3').style('stroke-width', 1.3);
+        gc.append('path').attr('d', d3.symbol(d3.symbolStar, on ? 190 : 110)()).attr('transform', `translate(${cx},${cy})`).style('fill', on ? 'var(--ffm)' : 'none').style('stroke', 'var(--ffm)').style('stroke-width', 1.3).style('opacity', on ? 1 : .6);
+        gc.append('text').attr('class', on ? 'lbl-ink' : 'lbl').attr('x', cx + 10).attr('y', cy - 8).text(on ? `${l} · gap ${Gp[kq].nearest_km.toFixed(1)} km` : l); });
+      g.append('line').attr('x1', iw - 10 * kmPx - 10).attr('x2', iw - 10).attr('y1', ih - 12).attr('y2', ih - 12).style('stroke', 'var(--ink)').style('stroke-width', 2);
+      g.append('text').attr('class', 'lbl-ink').attr('x', iw - 10 - 5 * kmPx).attr('y', ih - 18).attr('text-anchor', 'middle').text('10 km');
+      axisX(g, x, ih, d3.format('.1f'), 6); axisY(g, y, d3.format('.1f'), 4); }
+    // section along the line between the two stars of the phase (A: ML 5.65 -> Mw 6.2; B: Mw 6.2 -> M6.4)
+    { const id = 'ls' + ph, el = document.getElementById(id); el.innerHTML = ''; const w = W(id), m = { l: 44, r: 10, t: 14, b: 30 }, iw = w - m.l - m.r;
+      const P0 = ph === 'A' ? H.S : H.D, P1 = ph === 'A' ? H.D : H.M64, KX = 111.2 * Math.cos(40.4 * Math.PI / 180);
+      const dx = (P1[1] - P0[1]) * KX, dy = (P1[0] - P0[0]) * 111.2, Lk = Math.hypot(dx, dy);
+      const prj = (la, lo) => { const xx = (lo - P0[1]) * KX, yy = (la - P0[0]) * 111.2; return [(xx * dx + yy * dy) / Lk, (-xx * dy + yy * dx) / Lk]; };
+      const x = d3.scaleLinear().domain([-12, Lk + 12]).range([0, iw]), pxkm = x(1) - x(0), ih = Math.min(300, 36 * pxkm * 0.55), y = d3.scaleLinear().domain([5, 35]).range([0, ih]);
+      const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${w} ${ih + m.t + m.b}`), g = svg.append('g').attr('transform', `translate(${m.l},${m.t})`);
+      g.append('defs').append('clipPath').attr('id', 'sc' + ph).append('rect').attr('width', iw).attr('height', ih); const gc = g.append('g').attr('clip-path', `url(#sc${ph})`);
+      const pts = fams.map(f => [f, ...prj(f.lat, f.lon)]).filter(d => Math.abs(d[2]) <= 8).sort((a, b) => (a[0][key] > 0) - (b[0][key] > 0) || a[0][key] - b[0][key]);
+      gc.selectAll('circle.f').data(pts).join('circle').attr('cx', d => x(d[1])).attr('cy', d => y(d[0].depth)).attr('r', d => d[0][key] > 0 ? 4.2 : 2)
+        .style('fill', d => ccls(d[0][key]) || 'none').style('stroke', d => d[0][key] > 0 ? (ph === 'B' && d[0].new_after ? 'var(--ink)' : 'var(--bg)') : 'var(--grey)').style('stroke-width', d => ph === 'B' && d[0].new_after ? 1.6 : .8).style('opacity', d => d[0][key] > 0 ? 1 : .55)
+        .on('mousemove', (e, d) => showTip(e, `F${d[0].fam} · ${d[0].depth} km · ${d[0][key] > 0 ? Math.round(d[0][key]) + ' mm/yr' : 'quiet'}`)).on('mouseleave', hideTip);
+      stars.forEach(([kq, l, on]) => { const p = H[kq], [al, ac] = prj(p[0], p[1]); if (Math.abs(ac) > 8) return;
+        if (on) gc.append('ellipse').attr('cx', x(al)).attr('cy', y(p[2])).attr('rx', Gp[kq].nearest_km * pxkm).attr('ry', y(p[2] + Gp[kq].nearest_km) - y(p[2])).style('fill', 'none').style('stroke', 'var(--ffm)').style('stroke-dasharray', '4 3');
+        gc.append('path').attr('d', d3.symbol(d3.symbolStar, on ? 190 : 110)()).attr('transform', `translate(${x(al)},${y(p[2])})`).style('fill', on ? 'var(--ffm)' : 'none').style('stroke', 'var(--ffm)').style('stroke-width', 1.3);
+        gc.append('text').attr('class', on ? 'lbl-ink' : 'lbl').attr('x', x(al) + 10).attr('y', y(p[2]) - 8).text(l.split(' · ')[0]); });
+      axisX(g, x, ih, d => d + ' km', 8); axisY(g, y, d => d + ' km', 4);
+      g.append('text').attr('class', 'atitle').attr('x', iw).attr('y', ih + 26).attr('text-anchor', 'end').text(ph === 'A' ? 'depth section along ML 5.65 → Mw 6.2 (families within 8 km)' : 'depth section along Mw 6.2 → M6.4 (families within 8 km)');
+    }
+  }
+  function cumCreep(fams, t0, t1) {     // mean cumulative slip per family (mm), Nadeau & Johnson, events in [t0, t1]
+    const ev = []; fams.forEach(f => f.ev.forEach(e => { if (e[0] >= t0 && e[0] <= t1 && e[3] > 0) ev.push([e[0], e[3] * 10 / fams.length]); }));
+    ev.sort((a, b) => a[0] - b[0]); let c = 0; const pts = [[t0, 0]]; ev.forEach(e => { pts.push([e[0], c]); c += e[1]; pts.push([e[0], c]); }); pts.push([t1, c]); return pts;
+  }
+  function drawRow(r) {
+    const KX = 111.2 * Math.cos(40.4 * Math.PI / 180), H = LD.hyp, P0 = H[r.hyp], V = LD.volumes[r.hyp], t = r.t;
+    const act = f => f.ev.filter(e => e[2] > 0 && e[0] >= t - 1 && e[0] < t).length;
+    const born = f => f.first >= t - 1 && f.first < t;
+    const fams = V.fams.map(f => Object.assign({}, f, { nA: act(f) }));
+    const actv = fams.filter(f => f.nA > 0);
+    const cen = [d3.mean(actv, f => f.lat), d3.mean(actv, f => f.lon)];
+    const az = Math.atan2((cen[1] - P0[1]) * KX, (cen[0] - P0[0]) * 111.2), ux = Math.sin(az), uy = Math.cos(az);
+    const prj = (la, lo) => { const xx = (lo - P0[1]) * KX, yy = (la - P0[0]) * 111.2; return [xx * ux + yy * uy, -xx * uy + yy * ux]; };
+    const col = f => f.nA >= 3 ? 'var(--c3)' : f.nA >= 2 ? 'var(--c2)' : 'var(--c1)';
+    { const id = r.id + 's', el = document.getElementById(id); el.innerHTML = ''; const w = W(id), m = { l: 44, r: 10, t: 26, b: 44 }, iw = w - m.l - m.r;
+      const x = d3.scaleLinear().domain([-16.5, 16.5]).range([0, iw]), pk = x(1) - x(0), z0 = P0[2] - 16, z1 = P0[2] + 16, ih = (z1 - z0) * pk, y = d3.scaleLinear().domain([z0, z1]).range([0, ih]);
+      const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${w} ${ih + m.t + m.b}`), g = svg.append('g').attr('transform', `translate(${m.l},${m.t})`);
+      g.append('text').attr('class', 'atitle').attr('x', 0).attr('y', -12).text(r.title);
+      g.append('g').attr('class', 'gridl').call(d3.axisLeft(y).ticks(5).tickSize(-iw).tickFormat('')).select('.domain').remove();
+      g.append('defs').append('clipPath').attr('id', 'rc' + r.id).append('rect').attr('width', iw).attr('height', ih); const gc = g.append('g').attr('clip-path', `url(#rc${r.id})`);
+      gc.append('circle').attr('cx', x(0)).attr('cy', y(P0[2])).attr('r', 15 * pk).style('fill', 'none').style('stroke', 'var(--line)').style('stroke-dasharray', '2 3');
+      const near = actv.reduce((a, f) => f.d3 < a.d3 ? f : a, actv[0]); const [na] = prj(near.lat, near.lon);
+      gc.append('line').attr('x1', x(0)).attr('y1', y(P0[2])).attr('x2', x(na)).attr('y2', y(near.depth)).style('stroke', 'var(--ink)').style('stroke-width', 1.2);
+      gc.append('text').attr('class', 'lbl-ink').attr('x', (x(0) + x(na)) / 2 + 4).attr('y', (y(P0[2]) + y(near.depth)) / 2 - 6).text(`${near.d3.toFixed(1)} km`);
+      const pts = fams.map(f => [f, prj(f.lat, f.lon)[0]]).sort((a, b) => a[0].nA - b[0].nA);
+      gc.selectAll('circle.f').data(pts).join('circle').attr('cx', d => x(d[1])).attr('cy', d => y(d[0].depth)).attr('r', d => d[0].nA ? 4.4 : 2.2)
+        .style('fill', d => d[0].nA ? col(d[0]) : 'none').style('stroke', d => d[0].nA ? (born(d[0]) ? 'var(--ink)' : 'var(--bg)') : 'var(--grey)').style('stroke-width', d => born(d[0]) ? 1.6 : .8).style('opacity', d => d[0].nA ? 1 : .6)
+        .on('mousemove', (e, d) => showTip(e, `F${d[0].fam} · ${d[0].depth} km · ${d[0].d3.toFixed(1)} km from the hypocentre<br>${d[0].nA} repeat(s) in the final year${born(d[0]) ? ' · new that year' : ''}`)).on('mouseleave', hideTip);
+      gc.append('path').attr('d', d3.symbol(d3.symbolStar, 210)()).attr('transform', `translate(${x(0)},${y(P0[2])})`).style('fill', 'var(--ffm)');
+      gc.append('text').attr('class', 'lbl-ink').attr('x', x(0) + 10).attr('y', y(P0[2]) - 10).text(r.label);
+      if (r.extra) r.extra(gc, x, y, prj);
+      axisX(g, x, ih, d => d + ' km', 6); axisY(g, y, d => d + ' km', 4);
+      g.append('text').attr('class', 'lbl').attr('x', iw).attr('y', ih + 40).attr('text-anchor', 'end').text('distance from the hypocentre toward the active families →'); }
+    { const id = r.id + 't', el = document.getElementById(id); el.innerHTML = ''; const w = W(id), m = { l: 44, r: 12, t: 26, b: 28 }, iw = w - m.l - m.r;
+      const rows = actv.slice().sort((a, b) => a.d3 - b.d3), rh = Math.max(7, Math.min(11, 150 / rows.length)), ih1 = rows.length * rh, gap = 46, ih2 = 120;
+      const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${w} ${ih1 + gap + ih2 + m.t + m.b}`), g = svg.append('g').attr('transform', `translate(${m.l},${m.t})`);
+      const x1 = d3.scaleLinear().domain([t - 2, t + 0.15]).range([0, iw]);
+      g.append('text').attr('class', 'atitle').attr('x', 0).attr('y', -14).text(`every repeat, ${rows.length} families active in the final year (nearest first)`);
+      g.append('rect').attr('x', x1(t - 1)).attr('width', x1(t) - x1(t - 1)).attr('height', ih1).style('fill', 'var(--band)');
+      rows.forEach((f, i) => f.ev.filter(e => e[0] >= t - 2 && e[0] <= t + 0.15).forEach(e => g.append('line').attr('x1', x1(e[0])).attr('x2', x1(e[0])).attr('y1', i * rh + 1).attr('y2', (i + 1) * rh - 1)
+        .style('stroke', e[2] > 0 ? (born(f) ? 'var(--ink)' : 'var(--c2)') : 'var(--muted)').style('stroke-width', 2.2)
+        .on('mousemove', ev => showTip(ev, `F${f.fam} · ${f.d3.toFixed(1)} km from the hypocentre · ${f.depth} km deep<br>${yearDate(e[0])} · M${e[1]}${e[2] > 0 ? ' · slip ' + Math.round(e[2] * 10) + ' mm' : ' · first event'}`)).on('mouseleave', hideTip)));
+      g.append('line').attr('x1', x1(t)).attr('x2', x1(t)).attr('y1', 0).attr('y2', ih1).style('stroke', 'var(--ffm)').style('stroke-width', 1.4);
+      r.marks.forEach(([tm, l]) => { if (tm > t - 2) { g.append('line').attr('x1', x1(tm)).attr('x2', x1(tm)).attr('y1', 0).attr('y2', ih1).style('stroke', 'var(--muted)').style('stroke-dasharray', '3 2');
+        g.append('text').attr('class', 'lbl').attr('x', x1(tm) + 3).attr('y', -2).text(l); } });
+      g.append('g').attr('class', 'axis').attr('transform', `translate(0,${ih1})`).call(d3.axisBottom(x1).ticks(5).tickFormat(d => yearDate(d).slice(0, 7)).tickSizeOuter(0));
+      const g2 = g.append('g').attr('transform', `translate(0,${ih1 + gap})`);
+      const x2 = d3.scaleLinear().domain([2013, t + 0.15]).range([0, iw]), y2 = d3.scaleLinear().domain([0, Math.max(V.final_year, V.prior_max) * 1.15]).nice().range([ih2, 0]);
+      g2.append('text').attr('class', 'atitle').attr('x', 0).attr('y', -10).text('repeats in the 12 months before each date, all families within 15 km');
+      g2.append('g').attr('class', 'gridl').call(d3.axisLeft(y2).ticks(4).tickSize(-iw).tickFormat('')).select('.domain').remove();
+      g2.append('line').attr('x1', 0).attr('x2', x2(t - 1)).attr('y1', y2(V.prior_max)).attr('y2', y2(V.prior_max)).style('stroke', 'var(--muted)').style('stroke-dasharray', '4 3');
+      g2.append('text').attr('class', 'lbl').attr('x', 2).attr('y', y2(V.prior_max) - 4).text(`highest earlier: ${V.prior_max}`);
+      g2.append('path').attr('d', d3.line().x(d => x2(d[0])).y(d => y2(d[1])).curve(d3.curveStepAfter)(V.series)).style('fill', 'none').style('stroke', 'var(--c2)').style('stroke-width', 1.8);
+      g2.append('circle').attr('cx', x2(t)).attr('cy', y2(V.final_year)).attr('r', 4.5).style('fill', 'var(--ffm)');
+      g2.append('text').attr('class', 'lbl-ink').attr('x', x2(t) - 6).attr('y', y2(V.final_year) - 6).attr('text-anchor', 'end').text(`${V.final_year} in the final year`);
+      g2.append('g').attr('class', 'axis').attr('transform', `translate(0,${ih2})`).call(d3.axisBottom(x2).ticks(6).tickFormat(d3.format('d')).tickSizeOuter(0));
+      g2.append('g').attr('class', 'axis').call(d3.axisLeft(y2).ticks(4).tickSizeOuter(0)); }
+    const nb = actv.filter(born).length;
+    set(r.id + 'c', r.cap(V, actv, nb, actv.reduce((a, f) => f.d3 < a.d3 ? f : a, actv[0])));
+  }
+  function drawRows() {
+    const H = LD.hyp;
+    const rows = [
+      { id: 'r1', hyp: 'S', t: TD, label: 'ML 5.65 · 16.5 km', title: 'ML 5.65: families within 15 km', marks: [],
+        cap: (V, a, nb, nr) => `<b>ML 5.65.</b> ${V.n_fam} families lie within 15 km; ${a.length} repeated in the final year (${V.final_year} repeats, ${nb} from new families). That is more than in any earlier 12 months since 2013 (median ${V.prior_median}, highest ${V.prior_max}; about ${V.n_indep} independent years), including the few repeats in the month after the in-patch M4.36 of April 2021. This volume contains the shallow patch, whose established families crept 30–40 mm/yr from 2017. The ML 5.65 started ${nr.d3.toFixed(1)} km from the nearest active family, above the patch.` },
+      { id: 'r2', hyp: 'D', t: TD, label: 'Mw 6.2 · 27 km', title: 'Mw 6.2: families within 15 km', marks: [[2021.5442, 'M5.12'], [2020.2113, 'M5.21']],
+        extra: (gc, x, y, prj) => [[40.3235, -124.4255, 30.91, 'M5.12'], [40.348, -124.456, 28.61, 'M5.21']].forEach(([la, lo, z, l]) => { const [aa] = prj(la, lo);
+          gc.append('path').attr('d', d3.symbol(d3.symbolStar, 110)()).attr('transform', `translate(${x(aa)},${y(z)})`).style('fill', 'none').style('stroke', 'var(--d4)').style('stroke-width', 1.4);
+          gc.append('text').attr('class', 'lbl').attr('x', x(aa) + 9).attr('y', y(z) + 4).text(l); }),
+        cap: (V, a, nb, nr) => `<b>Mw 6.2.</b> ${V.n_fam} families lie within 15 km; ${a.length} repeated in the final year (${V.final_year} repeats, ${nb} from families new that year), against a median of ${V.prior_median} and at most ${V.prior_max} in any earlier 12 months since 2013. Most came in the weeks after the M5.12 of July 2021 (open stars: M5.12 and the 2020 M5.21): afterslip of about 27 cm per family on the deep families at 28–31 km. The Mw 6.2 started ${nr.d3.toFixed(1)} km from the nearest of them.` },
+      { id: 'r3', hyp: 'M64', t: T64, label: 'M6.4 · 17.9 km', title: 'M6.4: families within 15 km', marks: [[TD, 'doublet']],
+        cap: (V, a, nb, nr) => `<b>M6.4.</b> ${V.n_fam} families lie within 15 km; ${a.length} repeated in the year after the doublet (${V.final_year} repeats, ${nb} from new families), against a median of ${V.prior_median} and at most ${V.prior_max} in any earlier 12 months since 2013. They kept repeating until September 2022, and the M6.4 started ${nr.d3.toFixed(1)} km from the nearest, at the same depth. This activity was set off by the doublet, so it is triggered creep rather than a spontaneous one.` }];
+    rows.forEach(drawRow);
+  }
+  function drawRad(c, i) {
+    const R_ = RA[c], jEnd = R_.jump.end_d, bgNon = R_.bg.find(b => b.cls === 'non');
+    const non = R_.ev.filter(e => e[0] === 'non'), Lend = c === 'doublet' ? (T64 - TD) * 365.25 : 365.25;
+    // (a) cumulative count vs time (linear days, 0..90)
+    { const id = 'radc' + i, el = document.getElementById(id); el.innerHTML = ''; const w = W(id), m = { l: 40, r: 8, t: 24, b: 28 }, iw = w - m.l - m.r, ih = 190;
+      const T = 90, x = d3.scaleLinear().domain([0, T]).range([0, iw]);
+      const ts = non.map(e => e[1]).filter(t => t <= T).sort((a, b) => a - b), cum = ts.map((t, k) => [t, k + 1]);
+      const y = d3.scaleLinear().domain([0, Math.max(ts.length, bgNon.n_per_yr * T / 365.25) * 1.08]).nice().range([ih, 0]);
+      const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${w} ${ih + m.t + m.b}`), g = svg.append('g').attr('transform', `translate(${m.l},${m.t})`);
+      g.append('text').attr('class', 'atitle').attr('x', 0).attr('y', -10).text('cumulative earthquakes (not repeaters)');
+      g.append('rect').attr('x', 0).attr('width', x(Math.min(jEnd, T))).attr('height', ih).style('fill', 'var(--band)');
+      g.append('path').attr('d', d3.line().x(d => x(d[0])).y(d => y(d[1])).curve(d3.curveStepAfter)([[0, 0], ...cum, [T, ts.length]])).style('fill', 'none').style('stroke', 'var(--d4)').style('stroke-width', 2);
+      g.append('line').attr('x1', x(0)).attr('y1', y(0)).attr('x2', x(T)).attr('y2', y(bgNon.n_per_yr * T / 365.25)).style('stroke', 'var(--muted)').style('stroke-dasharray', '4 3');
+      g.append('text').attr('class', 'lbl').attr('x', x(T) - 2).attr('y', y(bgNon.n_per_yr * T / 365.25) - 5).attr('text-anchor', 'end').text('normal rate');
+      g.append('text').attr('class', 'lbl-ink').attr('x', x(Math.min(jEnd, T)) + 3).attr('y', ih - 6).text(`jump ends ~${jEnd} d`);
+      axisX(g, x, ih, d => d + ' d', 4); axisY(g, y, null, 4); }
+    // (b) distance vs log time
+    { const id = 'radd' + i, el = document.getElementById(id); el.innerHTML = ''; const w = W(id), m = { l: 40, r: 10, t: 24, b: 28 }, iw = w - m.l - m.r, ih = 230;
+      const x = d3.scaleLog().domain([0.01, Lend]).range([0, iw]), y = d3.scaleLinear().domain([0, 40]).range([ih, 0]);
+      const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${w} ${ih + m.t + m.b}`), g = svg.append('g').attr('transform', `translate(${m.l},${m.t})`);
+      g.append('text').attr('class', 'atitle').attr('x', 0).attr('y', -10).text(c === 'doublet' ? 'distance from the nearer hypocentre (km)' : 'distance from the M6.4 rupture (km)');
+      g.append('rect').attr('x', 0).attr('width', x(jEnd)).attr('height', ih).style('fill', 'var(--band)');
+      g.selectAll('circle.bg').data(R_.ev.filter(e => e[0] === 'bg_non')).join('circle').attr('cx', d => x(Math.max(0.01, d[1]))).attr('cy', d => y(Math.min(40, d[2]))).attr('r', 1.6).style('fill', 'var(--grey)').style('opacity', .35);
+      g.selectAll('circle.n').data(non).join('circle').attr('cx', d => x(d[1])).attr('cy', d => y(Math.min(40, d[2]))).attr('r', 1.9)
+        .style('fill', d => d[1] < jEnd ? 'var(--d4)' : 'var(--grey)').style('opacity', d => d[1] < jEnd ? .75 : .45)
+        .on('mousemove', (e, d) => showTip(e, `${d[1] < 1 ? (d[1] * 24).toFixed(1) + ' h' : d[1].toFixed(1) + ' d'} after · M${d[3]} · ${d[2]} km`)).on('mouseleave', hideTip);
+      R_.ev.filter(e => e[0] === 'rep_existing' || e[0] === 'rep_new').forEach(e => g.append('path').attr('d', d3.symbol(d3.symbolDiamond, 30)()).attr('transform', `translate(${x(e[1])},${y(Math.min(40, e[2]))})`)
+        .style('fill', e[0] === 'rep_existing' ? 'var(--accent)' : 'var(--bg)').style('stroke', 'var(--accent)').style('stroke-width', 1.3)
+        .on('mousemove', ev => showTip(ev, `repeat · ${e[0] === 'rep_new' ? 'new family' : 'existing family'} · ${e[1].toFixed(2)} d · ${e[2]} km`)).on('mouseleave', hideTip));
+      const pts = R_.bins.filter(b => b.in_jump && b.excess_d50 != null).map(b => [Math.sqrt(Math.max(b.a_d, 0.01) * b.b_d), b.excess_d50, b.lo90, b.hi90]);
+      g.append('path').attr('d', d3.line().x(d => x(d[0])).y(d => y(d[1]))(pts)).style('fill', 'none').style('stroke', 'var(--ink)').style('stroke-width', 2.2);
+      pts.forEach(p => { if (p[2] != null) g.append('line').attr('x1', x(p[0])).attr('x2', x(p[0])).attr('y1', y(p[2])).attr('y2', y(p[3])).style('stroke', 'var(--ink)');
+        g.append('circle').attr('cx', x(p[0])).attr('cy', y(p[1])).attr('r', 3).style('fill', 'var(--ink)'); });
+      Object.entries(R_.rup).forEach(([n_, v_]) => { g.append('line').attr('x1', 0).attr('x2', iw).attr('y1', y(v_)).attr('y2', y(v_)).style('stroke', 'var(--ffm)').style('stroke-dasharray', '2 3');
+        g.append('text').attr('class', 'lbl').attr('x', iw - 2).attr('y', y(v_) - 3).attr('text-anchor', 'end').text(`${n_} rupture half-length ${v_.toFixed(1)} km`); });
+      g.append('line').attr('x1', 0).attr('x2', iw).attr('y1', y(bgNon.median_d)).attr('y2', y(bgNon.median_d)).style('stroke', 'var(--grey)').style('stroke-dasharray', '5 3');
+      g.append('text').attr('class', 'lbl').attr('x', 2).attr('y', y(bgNon.median_d) - 3).text(`background median ${bgNon.median_d.toFixed(0)} km`);
+      g.append('g').attr('class', 'axis').attr('transform', `translate(0,${ih})`).call(d3.axisBottom(x).tickValues([0.01, 0.1, 1, 10, 100]).tickFormat(d => d < 1 ? (d * 24 >= 1 ? Math.round(d * 24) + ' h' : Math.round(d * 1440) + ' min') : d + ' d').tickSizeOuter(0));
+      axisY(g, y, null, 4); }
+    // (c) repeaters observed vs expected
+    { const id = 'radr' + i, el = document.getElementById(id); el.innerHTML = ''; const w = W(id), m = { l: 40, r: 8, t: 24, b: 40 }, iw = w - m.l - m.r, ih = 170;
+      const rows = R_.reps, labs = ['0–10 d', '10–100 d', '100 d–1 yr'];
+      const x0 = d3.scaleBand().domain(labs).range([0, iw]).padding(.25), x1 = d3.scaleBand().domain(['rep_existing', 'rep_new']).range([0, x0.bandwidth()]).padding(.12);
+      const y = d3.scaleLinear().domain([0, d3.max(rows, r => Math.max(r.n_events, r.expected)) * 1.15]).nice().range([ih, 0]);
+      const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${w} ${ih + m.t + m.b}`), g = svg.append('g').attr('transform', `translate(${m.l},${m.t})`);
+      g.append('text').attr('class', 'atitle').attr('x', 0).attr('y', -10).text('repeats: observed vs normal rate');
+      rows.forEach((r, k) => { const lab = labs[k % 3], cx = x0(lab) + x1(r.cls);
+        g.append('rect').attr('x', cx).attr('width', x1.bandwidth()).attr('y', y(r.n_events)).attr('height', ih - y(r.n_events))
+          .style('fill', r.cls === 'rep_existing' ? 'var(--accent)' : 'var(--bg)').style('stroke', 'var(--accent)').style('stroke-width', 1.3)
+          .on('mousemove', ev => showTip(ev, `${r.cls === 'rep_new' ? 'new families' : 'existing families'}, ${lab}<br>${r.n_events} repeats (${r.n_families} families) vs ${r.expected} expected · P ${fmtP(r.P_ge)}`)).on('mouseleave', hideTip);
+        g.append('line').attr('x1', cx - 2).attr('x2', cx + x1.bandwidth() + 2).attr('y1', y(r.expected)).attr('y2', y(r.expected)).style('stroke', 'var(--ink)').style('stroke-width', 2); });
+      g.append('g').attr('class', 'axis').attr('transform', `translate(0,${ih})`).call(d3.axisBottom(x0).tickSizeOuter(0)); axisY(g, y, null, 4);
+      g.append('text').attr('class', 'lbl').attr('x', 0).attr('y', ih + 34).text('filled: existing · open: new · line: normal rate'); }
+    const sy = R_.synth[0], rr = R_.reps, f = (cls, k) => rr.filter(r => r.cls === cls)[k];
+    set('radcap' + i, `Jump: ${R_.jump.n_events} earthquakes in the first ${jEnd} days, of which about ${Math.round(R_.jump.expected_background)} (${Math.round(R_.jump.background_fraction * 100)} %) would have happened anyway. Over the whole jump, distance correlates with log time (Spearman ${sy.rho_obs.toFixed(2)}; a synthetic test with a fixed aftershock zone and real background gives ${sy.rho_null_median.toFixed(2)}, P = ${fmtP(sy.P)} with the leave-one-bin-out kernel), but the correlation comes from the 10–30 day bin, where delayed secondary sequences start farther out; within the first 10 days there is no trend. Repeats of existing families: ${f('rep_existing', 0).n_events} in the first 10 days vs ${f('rep_existing', 0).expected} expected, then at the normal rate. New families: ${f('rep_new', 0).n_families} / ${f('rep_new', 1).n_families} / ${f('rep_new', 2).n_families} families in the three periods vs ${f('rep_new', 0).expected_families} / ${f('rep_new', 1).expected_families} / ${f('rep_new', 2).expected_families} expected from 2017–19, the quietest period for new families in the catalog, so later excesses are relative to a low baseline.`);
+  }
+  const TB = [[0, 0.1, 'first 2.4 h', 'var(--ffm)'], [0.1, 1, '2.4 h – 1 day', 'var(--d2)'], [1, 10, '1–10 days', 'var(--d1)'], [10, 400, '10–30 days', 'var(--c2)']];
+  const tcl = t => (TB.find(b => t >= b[0] && t < b[1]) || TB[3])[3];
+  function drawRadMap(c, i) {
+    const R_ = RA[c], ev = R_.ev_map.slice().sort((a, b) => b[1] - a[1]), KX = 111.2 * Math.cos(40.4 * Math.PI / 180), H = LD.hyp;
+    const hyps = c === 'doublet' ? [['ML 5.65', H.S], ['Mw 6.2', H.D]] : [['M6.4', H.M64]];
+    const ff = c === 'M6.4' ? R_.ffm : [], fmax = ff.length ? d3.max(ff, f => f[3]) : 1;
+    // section direction: doublet S -> D; M6.4 principal axis of the slip >= 20 % subfaults
+    let P0 = hyps[0][1], ux, uy;
+    if (c === 'doublet') { const dx = (H.D[1] - H.S[1]) * KX, dy = (H.D[0] - H.S[0]) * 111.2, L = Math.hypot(dx, dy); ux = dx / L; uy = dy / L; }
+    else { const s_ = ff.filter(f => f[3] >= 0.2 * fmax), mx = d3.mean(s_, f => (f[1] - P0[1]) * KX), my = d3.mean(s_, f => (f[0] - P0[0]) * 111.2);
+      let sxx = 0, syy = 0, sxy = 0; s_.forEach(f => { const a = (f[1] - P0[1]) * KX - mx, b = (f[0] - P0[0]) * 111.2 - my; sxx += a * a; syy += b * b; sxy += a * b; });
+      const th = 0.5 * Math.atan2(2 * sxy, sxx - syy); ux = Math.cos(th); uy = Math.sin(th); if (ux < 0) { ux = -ux; uy = -uy; } }
+    const prj = (la, lo) => { const xx = (lo - P0[1]) * KX, yy = (la - P0[0]) * 111.2; return [xx * ux + yy * uy, -xx * uy + yy * ux]; };
+    // map
+    { const id = 'radm' + i, el = document.getElementById(id); el.innerHTML = ''; const w = W(id), m = { l: 44, r: 10, t: 22, b: 26 }, iw = w - m.l - m.r;
+      const lats = ev.map(e => e[2]).concat(hyps.map(h => h[1][0])), lons = ev.map(e => e[3]).concat(hyps.map(h => h[1][1]));
+      const la0 = d3.quantile(lats.slice().sort(d3.ascending), 0.02) - 0.04, la1 = d3.quantile(lats.slice().sort(d3.ascending), 0.98) + 0.04;
+      const lc = (d3.min(lons) + d3.max(lons)) / 2, half = Math.max((la1 - la0) * 111.2, (d3.quantile(lons.slice().sort(d3.ascending), 0.98) - d3.quantile(lons.slice().sort(d3.ascending), 0.02)) * KX + 8) / 2;
+      const lo0 = lc - half / KX, lo1 = lc + half / KX, laC = (la0 + la1) / 2, la0b = laC - half / 111.2, la1b = laC + half / 111.2;
+      const ih = iw, x = d3.scaleLinear().domain([lo0, lo1]).range([0, iw]), y = d3.scaleLinear().domain([la0b, la1b]).range([ih, 0]), kp = iw / (2 * half);
+      const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${w} ${ih + m.t + m.b}`), g = svg.append('g').attr('transform', `translate(${m.l},${m.t})`);
+      g.append('text').attr('class', 'atitle').attr('x', 0).attr('y', -8).text('map: earthquakes inside the jump only');
+      g.append('defs').append('clipPath').attr('id', 'rmc' + i).append('rect').attr('width', iw).attr('height', ih); const gc = g.append('g').attr('clip-path', `url(#rmc${i})`);
+      gc.append('path').attr('d', d3.line().x(d => x(d[0])).y(d => y(d[1]))(G.coast)).style('fill', 'none').style('stroke', 'var(--muted)').style('stroke-width', 1.3);
+      ff.filter(f => f[3] >= 0.2 * fmax).forEach(f => gc.append('rect').attr('x', x(f[1]) - 2.5 * kp).attr('y', y(f[0]) - 2.5 * kp).attr('width', 5 * kp).attr('height', 5 * kp)
+        .style('fill', 'var(--ffm)').style('opacity', 0.08 + 0.3 * f[3] / fmax));
+      gc.selectAll('circle.e').data(ev.filter(e => e[0] === 'non')).join('circle').attr('cx', d => x(d[3])).attr('cy', d => y(d[2])).attr('r', d => d[5] >= 4 ? 5 : d[5] >= 3 ? 3.2 : 2.1)
+        .style('fill', d => tcl(d[1])).style('opacity', .85).style('stroke', d => d[5] >= 4 ? 'var(--ink)' : 'none')
+        .on('mousemove', (e, d) => showTip(e, `${d[1] < 1 ? (d[1] * 24).toFixed(1) + ' h' : d[1].toFixed(1) + ' d'} after · M${d[5]} · ${d[4]} km`)).on('mouseleave', hideTip);
+      ev.filter(e => e[0] !== 'non').forEach(e => gc.append('path').attr('d', d3.symbol(d3.symbolDiamond, 60)()).attr('transform', `translate(${x(e[3])},${y(e[2])})`)
+        .style('fill', e[0] === 'rep_existing' ? tcl(e[1]) : 'var(--bg)').style('stroke', 'var(--ink)').style('stroke-width', 1.2)
+        .on('mousemove', ev_ => showTip(ev_, `repeat (${e[0] === 'rep_new' ? 'new family' : 'existing family'}) · ${e[1].toFixed(2)} d · ${e[4]} km`)).on('mouseleave', hideTip));
+      hyps.forEach(([l, p]) => { gc.append('path').attr('d', d3.symbol(d3.symbolStar, 190)()).attr('transform', `translate(${x(p[1])},${y(p[0])})`).style('fill', 'none').style('stroke', 'var(--ink)').style('stroke-width', 1.6);
+        gc.append('text').attr('class', 'lbl-ink').attr('x', x(p[1]) + 10).attr('y', y(p[0]) - 8).text(l); });
+      g.append('line').attr('x1', iw - 10 * kp - 8).attr('x2', iw - 8).attr('y1', ih - 10).attr('y2', ih - 10).style('stroke', 'var(--ink)').style('stroke-width', 2);
+      g.append('text').attr('class', 'lbl-ink').attr('x', iw - 8 - 5 * kp).attr('y', ih - 15).attr('text-anchor', 'middle').text('10 km');
+      axisX(g, x, ih, d3.format('.2f'), 4); axisY(g, y, d3.format('.2f'), 4); }
+    // section, true scale
+    { const id = 'rads' + i, el = document.getElementById(id); el.innerHTML = ''; const w = W(id), m = { l: 44, r: 10, t: 22, b: 30 }, iw = w - m.l - m.r;
+      const pe = ev.map(e => [e, ...prj(e[2], e[3])]).filter(d => Math.abs(d[2]) <= 15);
+      const xs = pe.map(d => d[1]).sort(d3.ascending), xa = Math.min(-5, d3.quantile(xs, 0.02) - 3), xb = Math.max(c === 'doublet' ? 35 : 10, d3.quantile(xs, 0.98) + 3);
+      const x = d3.scaleLinear().domain([xa, xb]).range([0, iw]), kp = x(1) - x(0), ih = 40 * kp, y = d3.scaleLinear().domain([0, 40]).range([0, ih]);
+      const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${w} ${ih + m.t + m.b}`), g = svg.append('g').attr('transform', `translate(${m.l},${m.t})`);
+      g.append('text').attr('class', 'atitle').attr('x', 0).attr('y', -8).text(c === 'doublet' ? 'section along ML 5.65 → Mw 6.2 (true scale, ±15 km)' : 'section along the M6.4 rupture (true scale, ±15 km)');
+      ff.filter(f => f[3] >= 0.2 * fmax).forEach(f => { const [a] = prj(f[0], f[1]); g.append('rect').attr('x', x(a) - 2.5 * kp).attr('y', y(f[2]) - 1.5 * kp).attr('width', 5 * kp).attr('height', 3 * kp).style('fill', 'var(--ffm)').style('opacity', 0.05 + 0.2 * f[3] / fmax); });
+      g.selectAll('circle.e').data(pe.filter(d => d[0][0] === 'non')).join('circle').attr('cx', d => x(d[1])).attr('cy', d => y(d[0][4])).attr('r', d => d[0][5] >= 4 ? 5 : d[0][5] >= 3 ? 3.2 : 2.1)
+        .style('fill', d => tcl(d[0][1])).style('opacity', .85).style('stroke', d => d[0][5] >= 4 ? 'var(--ink)' : 'none');
+      pe.filter(d => d[0][0] !== 'non').forEach(d => g.append('path').attr('d', d3.symbol(d3.symbolDiamond, 60)()).attr('transform', `translate(${x(d[1])},${y(d[0][4])})`)
+        .style('fill', d[0][0] === 'rep_existing' ? tcl(d[0][1]) : 'var(--bg)').style('stroke', 'var(--ink)').style('stroke-width', 1.2));
+      hyps.forEach(([l, p]) => { const [a] = prj(p[0], p[1]); g.append('path').attr('d', d3.symbol(d3.symbolStar, 190)()).attr('transform', `translate(${x(a)},${y(p[2])})`).style('fill', 'none').style('stroke', 'var(--ink)').style('stroke-width', 1.6);
+        g.append('text').attr('class', 'lbl-ink').attr('x', x(a) + 10).attr('y', y(p[2]) - 8).text(l); });
+      axisX(g, x, ih, d => d + ' km', 6); axisY(g, y, d => d + ' km', 4); }
+    set('radleg' + i, TB.map(b => `<span><i style="background:${b[3]}"></i>${b[2]}</span>`).join('') + '<span>◆ repeat of an existing family (coloured by time) · ◇ repeat of a new family · ☆ hypocentre</span>' + (c === 'M6.4' ? '<span><i style="background:var(--ffm);opacity:.35"></i>USGS slip model, subfaults ≥ 20 % of peak slip</span>' : '') + `<span>${R_.ev_map.length} earthquakes in the first ${R_.jump.end_d} days, M ≥ 2, within 40 km</span>`);
+  }
+  function drawAll() { }   // all figures are now static publication figures (figures/paper)
+  document.getElementById('det-front').addEventListener('toggle', ev => { document.getElementById('front-text').hidden = !ev.target.open; });
+  drawAll(); let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(drawAll, 150); });
+  document.querySelector('details summary').addEventListener('click', () => setTimeout(drawNull, 30));
+})();
+</script>
+
+</body></html>

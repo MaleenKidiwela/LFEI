@@ -1,0 +1,1 @@
+{"station": "B039", "chans": ["B039_EH1", "B039_EH2", "B039_EHZ"], "trend_pct_yr": 0.30383358131882043, "trend_err_pct_yr": 0.1277988620042711, "std_pct": 0.39170954678034164, "median_cc": 0.6871150825321428, "weaver_pct": Infinity, "n_indep": 6.0}

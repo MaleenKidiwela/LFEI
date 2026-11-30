@@ -1,0 +1,1 @@
+{"station": "HUNT", "chans": ["HUNT_HHE", "HUNT_HHN", "HUNT_HHZ"], "trend_pct_yr": 0.03896558987258701, "trend_err_pct_yr": 0.08668117234576696, "std_pct": 0.4566437744555913, "median_cc": 0.6213330655156719, "weaver_pct": Infinity, "n_indep": 22.0}
