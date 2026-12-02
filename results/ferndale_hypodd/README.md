@@ -12,5 +12,5 @@ damping for condition number 40-80; checks `scripts/hdd_checks.py`).
 Columns: id (ComCat/NCEDC event id), lat, lon, depth (km), x/y/z (hypoDD local Cartesian, m), ex/ey/ez (hypoDD errors, m; LSQR errors are
 known to be too small), yr..sc (origin time), mag (catalogue), nccp/nccs (cross-correlation P/S times used), nctp/ncts (catalogue P/S),
 rcc/rct (rms residuals, s), cid (cluster), grp (our group label: M6.4 + aftershocks, Fortuna 2014, 2015-16 swarm, patch, other),
-time (UTC), dh_km/dz_km (horizontal/vertical shift from the catalogue location), flag (quality note). Catalogue location columns are not
-included.
+latitude/longitude/depth_cat (catalogue location before relocation), time (UTC), dh_km/dz_km (horizontal/vertical shift from the
+catalogue location), flag (quality note).

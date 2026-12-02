@@ -107,12 +107,9 @@ for d in "$SRC"/data/sci/*/; do
        ! -iname '*pick*' ! -iname '*catalog*' ! -iname '*comcat*' ! -iname '*ncedc*' ! -iname '*phase*' ! -iname '*smoke*' \
        -exec sh -c 'mkdir -p "$0" && cp "$1" "$0/"' "$DST/results/$n" {} \;
 done
-# hypoDD relocations (our product): relocated positions only, catalogue columns dropped
+# hypoDD relocations (our product), with the catalogue location columns kept (user 2026-12-02)
 mkdir -p "$DST/results/ferndale_hypodd"
-for r in run_main run_cc_v2_main; do
-  /home/seismic/anaconda3/envs/lfe/bin/python -I -c "import pandas as pd,sys; R=pd.read_csv(sys.argv[1]); R.drop(columns=[c for c in ('latitude','longitude','depth_cat') if c in R]).to_csv(sys.argv[2],index=False)" \
-    "$SRC/data/sci/ferndale_hypodd/$r/reloc.csv" "$DST/results/ferndale_hypodd/reloc_$r.csv"
-done
+for r in run_main run_cc_v2_main; do cp "$SRC/data/sci/ferndale_hypodd/$r/reloc.csv" "$DST/results/ferndale_hypodd/reloc_$r.csv"; done
 cp "$SRC"/data/sci/ferndale_hypodd/checks_metrics*.csv "$DST/results/ferndale_hypodd/" 2>/dev/null || true
 echo "added Ferndale / lull / coda separation work"; du -sh "$DST" --exclude=.git
 # dv/v curves (user 2026-12-02): per-family x channel LFE-coda dv/v curves (no per-pair files) and the 27x27 source/receiver series
@@ -170,6 +167,46 @@ damping for condition number 40-80; checks `scripts/hdd_checks.py`).
 Columns: id (ComCat/NCEDC event id), lat, lon, depth (km), x/y/z (hypoDD local Cartesian, m), ex/ey/ez (hypoDD errors, m; LSQR errors are
 known to be too small), yr..sc (origin time), mag (catalogue), nccp/nccs (cross-correlation P/S times used), nctp/ncts (catalogue P/S),
 rcc/rct (rms residuals, s), cid (cluster), grp (our group label: M6.4 + aftershocks, Fortuna 2014, 2015-16 swarm, patch, other),
-time (UTC), dh_km/dz_km (horizontal/vertical shift from the catalogue location), flag (quality note). Catalogue location columns are not
-included.
+latitude/longitude/depth_cat (catalogue location before relocation), time (UTC), dh_km/dz_km (horizontal/vertical shift from the
+catalogue location), flag (quality note).
+MD
+# 3-D velocity models of the Ferndale region (user 2026-12-02)
+mkdir -p "$DST/results/velocity_models"
+cp "$SRC/data/sci/ferndale_static3d/model.csv" "$DST/results/velocity_models/ferndale_static3d_vpvs_model.csv"
+/home/seismic/anaconda3/envs/lfe/bin/python -I - "$SRC" "$DST/results/velocity_models/furlong2024_ferndale_region.csv.gz" <<'PY'
+import sys, numpy as np, pandas as pd
+src, out = sys.argv[1], sys.argv[2]
+g = {}; s = open(f'{src}/scripts/poster_ferndale_fault_slip.py').read(); sys.argv = sys.argv[:1]; exec(s[:s.index('Ev = pd.read_csv')], g); xy = g['xy']
+M = {}
+for k in ('pm', 'sm', 'pc', 'sc'):
+    D = pd.read_csv(f'{src}/data/velocity/furlong2024/{k}.llzv.gz', sep=r'\s+', header=None, names=['lon', 'lat', 'depth_km', 'v'])
+    M[k] = D[D.lon.between(-125.5, -123.0) & D.lat.between(39.9, 41.4) & (D.depth_km <= 40)].reset_index(drop=True)
+G = M['pm'][['lon', 'lat', 'depth_km']].copy(); G['x_fault_km'], G['y_fault_km'] = xy(G.lat.values, G.lon.values)
+G['Vp'], G['Vs'] = M['pm'].v.values, M['sm'].v.values; G['VpVs'] = G.Vp / G.Vs
+G['cov_P'], G['cov_S'] = M['pc'].v.values, M['sc'].v.values
+ok = (np.minimum(G.cov_P, G.cov_S) >= 10) & G.x_fault_km.between(-40, 80) & G.y_fault_km.between(-40, 40)
+ref = G[ok].groupby('depth_km')[['Vp', 'Vs', 'VpVs']].mean()
+for k in ('Vp', 'Vs', 'VpVs'):
+    G['d' + k + '_pct'] = 100 * (G[k] / G.depth_km.map(ref[k]) - 1)
+G.round({'x_fault_km': 3, 'y_fault_km': 3, 'Vp': 4, 'Vs': 4, 'VpVs': 4, 'cov_P': 1, 'cov_S': 1, 'dVp_pct': 3, 'dVs_pct': 3, 'dVpVs_pct': 3}).to_csv(out, index=False, compression='gzip')
+print(len(G), 'Furlong nodes written')
+PY
+cat > "$DST/results/velocity_models/README.md" <<'MD'
+# 3-D velocity models of the Ferndale / Mendocino triple junction region
+
+## `furlong2024_ferndale_region.csv.gz`
+Subset of the Furlong et al. (2024, Tectonics) northern-California 3-D Vp and Vs model (USGS data release Benz 2024,
+doi:10.5066/P14QGYIY; public domain, please cite both): lat 39.9-41.4 N, lon 125.5-123.0 W, depth <= 40 km (nodes ~3 km apart
+horizontally, 0.5 km in depth). Columns: lon, lat, depth_km; x_fault_km, y_fault_km (fault coordinates: x along the 2022 M6.4 Ferndale
+fault from its epicentre, + ENE, azimuth 72.3 deg; y across, + NNW; see `scripts/poster_ferndale_fault_slip.py`); Vp, Vs (km/s), VpVs;
+cov_P, cov_S (ray-derivative weight sums from the release; < 10 = poorly sampled); dVp_pct, dVs_pct, dVpVs_pct (% difference from the
+mean of well-sampled nodes at the same depth within x -40..80, y -40..40 km; as in figures `fd_tomo_faultplane_anom`).
+
+## `ferndale_static3d_vpvs_model.csv`
+Our static 3-D Vp and Vp/Vs inversion around the Ferndale fault (`scripts/sci_fd_static3d.py`; catalogue P and S-P times plus waveform
+cross-correlation P and S differential times of the hypoDD event set; reviewed 2026-12-01, see `docs/plans/ferndale_static3d_code_review.md`).
+One row per block in fault coordinates (x0-x1, y0-y1, z0-z1 km; finer blocks in the band around the fault plane). Main columns:
+dlnVp, dlnVpVs (fractional perturbations), VpVs, Vp (km/s), Vp_furlong, VpVs_furlong (starting model), R_Vp, R_VpVs (resolution),
+sd_* / jk_sd_* (formal and jackknife errors), n_catP, n_catS, n_cc (data counts); cb_* / pl_* (checkerboard and patch recovery tests)
+and v_* (variant runs). Only features >= ~6 km are resolved; single blocks are not reportable.
 MD
