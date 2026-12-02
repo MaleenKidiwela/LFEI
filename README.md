@@ -1,94 +1,118 @@
-# LFEI: Low-frequency earthquakes at the Mendocino triple junction
+# Mendocino Project: LFEs, repeating earthquakes and velocity change at the Mendocino triple junction
 
-Code and documentation for an analysis of the 27 low-frequency-earthquake (LFE) families at the southern edge of Cascadia
-(Mendocino triple junction, ~40.03–40.09°N, 22–32 km depth), 2008–2026, built on the USGS LFE catalog version 2
-(Shelly, 2026, doi:[10.5066/P1ZVHNGV](https://doi.org/10.5066/P1ZVHNGV)).
+Code, results tables and documentation for a multi-method study of the southern end of Cascadia (Mendocino triple junction,
+northern California), 2008–2026. It has three linked parts:
 
-The lab notebook with every result, test, null and correction is in [`docs/NOTES.md`](docs/NOTES.md); a rendered summary report
-is in [`docs/report.html`](docs/report.html).
+1. **Low-frequency earthquakes (LFEs).** The 27 LFE families at 22–32 km depth (~40.03–40.09°N), built on the USGS LFE catalogue
+   v2 (Shelly, 2026, doi:[10.5066/P1ZVHNGV](https://doi.org/10.5066/P1ZVHNGV)): locations, patch images, tides, triggering,
+   activity changes and an 18-year LFE-coda dv/v record.
+2. **Repeating earthquakes.** A 2008–2026 repeating-earthquake catalogue for the region, repeater-based slip histories, and
+   velocity change from repeaters (coda dv/v, S−P times).
+3. **The 2022 Mw 6.4 Ferndale earthquake sequence.** hypoDD relocation of 2014–2026 seismicity on and around the Ferndale fault
+   (incl. the 2014 Fortuna swarm and the 2015–16 swarms), slip and stress, Vp/Vs change over time, static 3-D Vp/Vs, and the
+   regional tomography on the fault.
 
-## What is in this repository
+The lab notebook with every result, test, null test and correction is [`docs/NOTES.md`](docs/NOTES.md) (dated entries; later
+entries supersede earlier ones). Analysis plans and the independent reviews of each plan and code are in [`docs/plans/`](docs/plans/).
+
+## Repository layout
 
 | Path | Contents |
 |---|---|
-| `scripts/` | all analysis code (Python 3.11; shell drivers) |
+| `scripts/` | all analysis and figure code (Python 3.11; shell drivers) |
 | `environment.yml` | conda environment (`conda env create -f environment.yml`) |
-| `docs/NOTES.md` | lab notebook: methods, results, null tests, corrections, literature comparison |
-| `docs/report.html` | summary report with figures |
-| `data/stations/` | station/channel inventories used (NCEDC, IRIS/EarthScope) |
-| `data/locations/` | our 3D (and 1D) absolute locations of the 27 families |
-| `data/families/`, `data/catalogs/` | Shelly family locations; ComCat M≥5.5 list used for the quake-response analysis |
-| `data/relocations/station_split_AB.json` | the two azimuth-interleaved station halves used for split-station (A×B) relocation |
-| `data/patches/` | patch tensors, memory, density summaries |
-| `data/patches/sharpened/` | **sharpened (deconvolved) LFE patch images**: `sharpened_images.npz` (B_full and A_het images per family, 81×81, 25 m pixels, along-strike × down-dip) and `sharpened_patches_geo.csv` (every pixel ≥ 5 % of peak with lon, lat, depth, density); made by `scripts/export_sharpened_patches.py` |
-| `results/patch_images/` | per-family image statistics, error models, time-change and synthetic-recovery summaries (overlap events included / excluded) |
-| `docs/figures/` | sharpened-patch figure (`sharpened_patches_all_families.png`, with McCrory 2012, Slab2 and Bloch et al. 2023 slab interfaces), per-family deconvolved images, density maps |
-| `docs/figs/` | figures used by `docs/report.html` |
-| `results/<analysis>/` | summary JSON of each science analysis |
-| `results/dvv_pool/` | per-station-channel dv/v curves (all 27 families pooled; `<NET.STA.LOC.CHA>_curve.csv`: time, segment, dv/v %, error %) and per-channel fit parameters (`params_by_channel.csv`) |
-| `results/dvv_pool_clean/` | **instrument-cleaned** per-station curves (use these): windows with instrument problems removed; channels split at sensor reinstalls into `<chan>__seg<k>_curve.csv`, each segment with its own level (`scripts/dvv_cwire_pool_clean.py`) |
-| `results/dvv_source_receiver/` | joint source–receiver dv/v separation (`scripts/sci_dvv_source_receiver.py`): family source-term table, regressions, bounds on the common deep term and stress sensitivity |
-| `results/scan_quakes/` | own matched-filter scans 30 days around Petrolia, Ferndale and the M7 with injected-LFE detection efficiency (`scripts/scan_quakes_*.py`; start with `summary_three_quakes.csv`) |
-| `results/dvv_deep_shallow/` | deep vs shallow dv/v: direct-S travel-time inversion jointly with coda, borehole tests, station timing checks, repeating-earthquake dv/v (`scripts/sci_dvv_deep_shallow*.py`) |
-| `results/dvv_source_region/` | velocity change within 5–10 km of the LFEs from S−P times with joint location fit (`scripts/sci_dvv_source_region*.py`) |
-| `tools/spotl/LFE_INSTALL.txt` | how SPOTL (ocean-tide loading) was built for the tidal-stress model |
+| `docs/NOTES.md` | lab notebook: methods, results, null tests, corrections |
+| `docs/plans/` | analysis plans, plan reviews and code reviews |
+| `docs/report.html`, `docs/figs/` | LFE summary report and its figures |
+| `docs/figures/` | analysis figures (Ferndale: `fd_*`, `hdd_*`, `sci_fd_*`; LFE dv/v: `sci_dvv_*`, `lull_*`; repeaters, tides, …) |
+| `docs/poster/` | poster figures (Ferndale relocation and slip history, LFE dv/v separation, …) |
+| `docs/paper_figures/`, `docs/dynamics/`, `docs/slip_atlas/` | publication figures, the manuscript page "Dynamics before large earthquake rupture", repeater slip atlas (open `index.html`) |
+| `docs/dvv_model/` | interactive dv/v model viewer (`index.html`) |
+| `docs/patches3d/` | 3-D viewer of the LFE patch images |
+| `data/stations/`, `data/locations/`, `data/families/`, `data/relocations/`, `data/patches/`, `data/maps/` | small inputs: channel inventories, LFE family locations (ours and Shelly's), split-station halves, patch tensors and sharpened patch images, coastline |
+| `results/<analysis>/` | small result tables (CSV/JSON) from each analysis, named as the `data/sci/<analysis>/` folder of the script that made them |
+| `results/dvv_family_curves/` | LFE-coda dv/v curve for every family × channel (`fam<FF>_<NET.STA.LOC.CHA>[_variant].csv`) |
+| `results/dvv_pool/`, `results/dvv_pool_clean/` | LFE-coda dv/v per station channel, all families pooled; `_clean` = instrument problems removed, channels split at sensor reinstalls (use these) |
+| `results/ducellier_srcrcv/` | 27 × 27 separation of LFE-coda dv/v into a common term, one term per LFE family (source side) and one per station (receiver side) |
+| `results/ferndale_hypodd/` | hypoDD relocations of the Ferndale-area catalogue: `reloc_run_main.csv` (catalogue differential times), `reloc_run_cc_v2_main.csv` (catalogue + waveform cross-correlation; reference), plus check metrics |
+| `results/ferndale_*` | Ferndale results: stress (`_stress`), Vp/Vs time-lapse (`_vpvs_cc`, `_vpvs_ts`, `_vpvs_rep`), static 3-D Vp/Vs (`_static3d`), southern clusters (`_south`), repeater coda source/station separation (`_coda_srcrcv`) |
+| `tools/spotl/LFE_INSTALL.txt` | how SPOTL (ocean-tide loading) was built |
 
-Not included (size or licence): raw and continuous waveforms, per-family HDF5 waveform sets, derived intermediate data
-(~10 GB), velocity models and travel-time tables, slab models, the SPOTL build, and the papers. Download routes are listed below.
+## Not included
+
+Raw data are never pushed: waveforms (broadband, borehole, strong motion), phase picks and hypoDD inputs (`phase.pha`, `dt.ct`,
+`dt.cc`), catalogue downloads, station-list downloads, third-party models (velocity models, slip models, slab models), large
+intermediate data (HDF5 waveform sets, ray tables, parquet/npz measurement tables; tens of GB), logs and papers. Download routes
+are below. The ambient-noise dv/v work in this project belongs to a separate effort and is only partly mirrored here.
 
 ## External data needed to reproduce
 
-- LFE catalog: Shelly (2026), USGS data release, doi:10.5066/P1ZVHNGV → `data/shelly2026_MTJ_v2/LFEcatV2_MTJ_2008-2026.csv`
-- Waveforms: NCEDC (NC, BK) and EarthScope/IRIS (PB borehole, strainmeters) FDSN web services. EarthScope access uses a token read at
-  runtime from `~/.earthscope/token` (never stored in code).
-- 3D velocity model: Furlong et al. (2024, Tectonics) → `data/velocity/furlong2024/`; travel-time tables built with `scripts/traveltimes_3d.py`.
-- GNSS: Nevada Geodetic Laboratory daily IGS20 tenv3 series and steps file (fetched by `scripts/sci_gnss.py download`).
-- Ocean tides: NOAA CO-OPS harmonic constituents; SPOTL 3.3.0.2 (Agnew) with the OSU usawest + TPXO7.2 models.
-- Slab models (for figures): McCrory et al. (2012; USGS DS633), Slab2 Cascadia (Hayes et al., 2018; ScienceBase),
-  Bloch, Bostock & Audet (2023; GFZ doi:10.5880/FIDGEO.2023.033) → `data/slab/`.
+- LFE catalogue: Shelly (2026), USGS data release, doi:10.5066/P1ZVHNGV.
+- Earthquake catalogues and picks: NCEDC (double-difference catalogue, phase picks) and USGS ComCat.
+- Waveforms: NCEDC (NC, BK, NP strong motion) and EarthScope/IRIS (PB boreholes, strainmeters) FDSN services. EarthScope access
+  uses a token read at runtime from `~/.earthscope/token` (never stored in code).
+- 3-D velocity model: Furlong et al. (2024, Tectonics); data release Benz (2024), doi:10.5066/P14QGYIY.
+- 2022 Ferndale slip models: Shelly et al. (2024, Science Advances) supplementary finite-fault models.
+- Software: hypoDD 2.1b (Waldhauser; github.com/fwaldhauser/HypoDD, with larger array limits), PyKonal (eikonal ray tracing),
+  cutde (triangular dislocations), SPOTL 3.3.0.2 (Agnew) with OSU usawest + TPXO7.2.
+- GNSS: Nevada Geodetic Laboratory daily tenv3 series. Rain: NOAA GHCN daily (Eureka).
+- Slab models (figures): McCrory et al. (2012), Slab2 (Hayes et al., 2018), Bloch et al. (2023).
 
-## Pipeline (in order)
+## Pipelines
 
-1. **Waveforms and datasets**: `download_windows.py` (per-event windows, −15 to +45 s, stations within 65 km),
-   `availability_and_histogram.py`, `build_all_families.py` (one-pass HDF5 builder for all families; identical to `build_dataset.py`).
-2. **Templates and absolute locations**: `templates.py`, `traveltimes_3d.py`, `locate_family.py` (3D and 1D, earthquake station statics),
-   `validate_location_eq.py`.
-3. **Relative relocation**: `relocate_relative.py` (cross-correlation differential times, 2–8 Hz; 150-event bins and single events,
-   CC ≥ 0.5 for events, 0.3 for bins; weighted LSQ with Huber IRLS), `run_split_reloc.sh` (split-station A×B relocation),
-   `patch_tensors.py` (true patch covariance C = sym⟨(xA−x̄)(xB−x̄)ᵀ⟩, error = cov(A−B)/2), `fault_geometry.py`, `plot_all_clouds.py`,
-   `plot_cloud_density.py`, `sci_patch_images.py` (deconvolved patch images), `plot_sharpened_patches.py`.
-   Drivers: `run_family.sh`, `run_family_full.sh`, `run_all_families.sh`.
-4. **dv/v from repeating LFEs (CWIRE-style)**: `dvv_family.py` (stacks of 50 isolated LFEs aligned on direct S, stretching about S,
-   ±1 % grid, 200 Hz; pair measurements), `dvv_cwire.py` (damped least-squares inversion on control points, 1st/2nd-difference damping with
-   breaks at quakes, λ by leave-channels-out cross-validation, parametric fit, block bootstrap), `dvv_cwire_pool.py` (all families per
-   station channel), `dvv_longterm.py`, `dvv_longterm_model.py`, `sci_dvv_placebo*.py` (random-date placebo calibration),
-   `sci_noise_dvv.py` (independent ambient-noise single-station dv/v check).
-5. **Science analyses** (`scripts/sci_*.py`, outputs in `data/sci/<name>/`, figures `figures/sci_*`):
-   - activity and quakes: `quake_response_catalog.py`, `sci_dose_response.py` (Okada 1992 + undrained pore pressure), `sci_recovery_model.py`
-     (rate-and-state), `sci_moments.py`, `sci_decline*.py`, `silent_period.py`, `scan_matched_filter.py`, `check_reversed.py`
-   - interaction and migration: `burst_cascades*.py`, `sci_cascades2.py`, `sci_patch_dynamics.py`, `sci_centroid_kinematics.py`
-   - tides: `sci_tides.py`, `sci_tidal_stress.py` (body tide), `sci_tidal_stress_ocean.py`, `sci_tidal_ocean_spotl.py` + `sci_tidal_spotl_*`
-     (converged ocean load at depth, poroelastic test)
-   - triggering: `sci_dyn_trigger.py`, `sci_remote_check.py`
-   - geodesy: `sci_strain_stack.py` (PBO strainmeters), `sci_gnss.py`
-   - source and path: `sci_transient_source*.py`, `sci_dvv_depth*.py`, `sci_source_spectra.py`, `sci_sws.py`, `sci_dvv_source_receiver.py` (+ `_analyze`)
-6. **Report**: `build_report_html.py`.
+**LFEs** (see the script docstrings for arguments):
+1. Waveforms and datasets: `download_windows.py`, `build_all_families.py`.
+2. Templates and absolute locations: `templates.py`, `traveltimes_3d.py`, `locate_family.py`.
+3. Relative relocation and patch images: `relocate_relative.py`, `run_split_reloc.sh`, `patch_tensors.py`, `sci_patch_images.py`.
+4. LFE-coda dv/v: `dvv_family.py` (stacks of 50 isolated LFEs, stretching about S), `dvv_cwire.py` (inversion with breaks at
+   quakes), `dvv_cwire_pool.py` / `dvv_cwire_pool_clean.py` (per station channel); source/receiver separation in
+   `sci_dvv_source_receiver.py` and the 27 × 27 scripts; lull tests `sci_lull_*.py`.
+5. Science analyses `sci_*.py` (tides, triggering, quake response, interaction, geodesy, source and path).
 
-Most scripts take `--family F` or stage arguments; see each script's docstring. Paths are relative to the project root.
+**Repeating earthquakes**: `sci_repeaters_2008_2026.py` (catalogue; families `fixed_90`: pairs ≤ 5 km apart, |ΔM| ≤ 0.5,
+1–12 Hz cross-correlation ≥ 0.90 on ≥ 2 and ≥ 50 % of eligible stations, families = connected components; `fixed_95` the same at
+0.95), slip histories (`poster_ferndale_fault_slip.py` and the slip-history scripts), delays and 4-D tests (`sci_repeater_delays.py`,
+`sci_repeater_4d*.py`), coda dv/v (`sci_repeater_coda_joint.py`, `sci_steps_allquakes.py`), tides (`sci_repeater_tides_v2.py`).
 
-## Main results (details, uncertainties and null tests in `docs/NOTES.md`)
+**Ferndale 2022**:
+1. Relocation: `hdd_select.py` → `hdd_inputs.py` → `sci_fd_ccdt.py` (waveform cross-correlation differential times, incl.
+   strong motion via `sci_fd_hn.py`) → `hdd_run.py` (hypoDD) → `hdd_checks.py`.
+2. Slip and stress: `sci_fd_stress.py`, `sci_fd_stress_post.py` (Shelly et al. 2024 slip, cutde, ΔCFS).
+3. Vp/Vs over time: `sci_fd4d_rays.py` (PyKonal rays in the Furlong model), `sci_fd_pair_timelapse.py`, `sci_fd_vpvs_timeseries.py`,
+   repeater S−P tests `sci_fd_vpvs_rep.py`, `sci_fd_vpvs_timesplit.py`, `sci_fd_vpvs_afterslip.py`, `sci_fd_vpvs_straddle.py`.
+4. Static Vp/Vs: `sci_fd_static3d.py`, `sci_fd_eastend.py`.
+5. Repeater coda source/station separation: `sci_fd_coda_srcrcv.py`, `sci_fd_coda_srcrcv_longterm.py`.
+6. Figures: `fig_fd_*.py`, `fig_hdd_*.py`, `poster_ferndale_*.py`; tomography sections `fig_fd_tomo_sections.py`,
+   `fig_fd_tomo_faultplane.py`, `fig_hdd_time_windows_tomo.py`.
 
-- Only the 2024 Mw 7.0 Mendocino earthquake, of 13 M≥5.5 quakes within 200 km since 2008, silenced all 27 families (7–25 days); it is the
-  only one that lowered pore pressure at the LFEs. Our own matched-filter scan with injected LFEs shows Petrolia (2021) and Ferndale (2022) caused at most a marginal 1–2-day deficit; the catalogue Ferndale halving is detection loss (storms, aftershocks).
-- Tides: strong modulation, right-lateral slip on the 293°/40° plane confirmed with a converged ocean load (SPOTL + layered Earth);
-  μ′ ≈ 0.09, aσ ≈ 0.6 kPa; the undrained poroelastic model (B ≈ 1, μ = 0.6) is rejected by the tides, and no single static (B, μ) explains
-  both the tides and the M7 cessation.
-- Patches: resolved, ~560 × 350 m, elongated along strike, flat-topped; no sub-asperities above ~150–200 m; no shape change across the M7.
-- Interaction: ~9× coupling between families at 10 min, stronger along strike; 31–55 % of episodes propagate at 80–100 km/day.
-- dv/v: 18-year record from repeating LFEs; robust annual cycle; a non-recovering velocity decrease since 2021, receiver-side, confirmed
-  independently with ambient noise, confined to the top few hundred metres. A joint source–receiver fit finds no family-specific
-  (source-side) change at any quake or over the decline (scatter < 0.03–0.13 %); direct-S travel times show no change below 1 km (M7 and decline within ±0.02 %), and S−P times show none within 10 km of the LFEs (95% < ~0.3–0.4 %, no Vp/Vs change), so the changes are in the upper crust under each station.
-- Geodesy: no aseismic slip detectable with strainmeters (< Mw 4.4 per episode) or GNSS (< Mw 5.1–5.6).
+Most scripts take stage or option arguments; paths are relative to the project root.
+
+## Main results
+
+Details, uncertainties, null tests and corrections are in `docs/NOTES.md`. Only results that passed an independent review are listed.
+
+**LFEs**
+- Of 13 M ≥ 5.5 quakes within 200 km since 2008, only the 2024 Mw 7.0 silenced all 27 families (7–25 days); it is the only one that
+  lowered pore pressure at the LFEs.
+- Tides strongly modulate LFEs; right-lateral slip on the 293°/40° plane; μ′ ≈ 0.09, aσ ≈ 0.6 kPa.
+- Patches are resolved (~560 × 350 m, elongated along strike) with no shape change across the M7.0.
+- LFE-coda dv/v: robust annual cycle; quake drops; a lasting decrease since 2021 in the shallow crust under the stations, with no
+  family-specific (source-side) change at any quake or with the 2016–19 activity lull.
+
+**Ferndale 2022 sequence**
+- hypoDD (cross-correlation, 1,162 events): the aftershocks define a vertical plane (dip 87–90°, strike ~72°) only ~0.6 km thick;
+  the 2014 Fortuna swarm lies on the same plane at the ENE end of the 2022 slip; the 2015–16 and other "interseismic clusters" lie
+  ~4 km south of it; seismicity stops at ~27 km.
+- Repeaters: no repeating earthquakes on the rupture plane 2008–2022; after the M6.4 new families appear along the whole rupture
+  (afterslip). The Fortuna patch repeated in 2014 bursts and again from the M6.4 on.
+- Stress: the aftershocks do not preferentially occupy areas of Coulomb stress increase; the on-plane pattern depends on how the slip
+  model is registered in depth.
+- Velocity change: repeater S−P times shorten by 1.5 ± 0.5 ms per decade of time after the M6.4 (2.8σ): a velocity drop at the
+  quake that recovers over years, following time since the M6.4 rather than local afterslip. No Vp/Vs step across the M6.4 along rays
+  through the rupture (+0.07 ± 0.25 %); repeater coda shows no extra slowing near the on-fault families at the M7.0
+  (+0.011 ± 0.009 %).
+- Static Vp/Vs: source region 1.755; the slip area equals its surroundings; a robust low Vp/Vs (1.73, −3 %) at 22–28 km in the west.
+- Southern clusters: two resolved planes conjugate to the regional N–S compression; active since ~2015.
 
 ## Licence
 
