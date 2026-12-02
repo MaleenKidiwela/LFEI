@@ -34,6 +34,7 @@ entries supersede earlier ones). Analysis plans and the independent reviews of e
 | `results/<analysis>/` | small result tables (CSV/JSON) from each analysis, named as the `data/sci/<analysis>/` folder of the script that made them |
 | `results/dvv_family_curves/` | LFE-coda dv/v curve for every family × channel (`fam<FF>_<NET.STA.LOC.CHA>[_variant].csv`) |
 | `results/dvv_pool/`, `results/dvv_pool_clean/` | LFE-coda dv/v per station channel, all families pooled; `_clean` = instrument problems removed, channels split at sensor reinstalls (use these) |
+| `results/repeaters_2008_2026/` | **repeating-earthquake catalogue 2008–2026** with family labels for each variant (`repeaters_catalog.csv`), one table of families per variant (`families_fixed_90.csv` etc.), variant definitions (see its README) |
 | `results/ducellier_srcrcv/` | 27 × 27 separation of LFE-coda dv/v into a common term, one term per LFE family (source side) and one per station (receiver side) |
 | `results/ferndale_hypodd/` | hypoDD relocations of the Ferndale-area catalogue: `reloc_run_main.csv` (catalogue differential times), `reloc_run_cc_v2_main.csv` (catalogue + waveform cross-correlation; reference), plus check metrics |
 | `results/ferndale_*` | Ferndale results: stress (`_stress`), Vp/Vs time-lapse (`_vpvs_cc`, `_vpvs_ts`, `_vpvs_rep`), static 3-D Vp/Vs (`_static3d`), southern clusters (`_south`), repeater coda source/station separation (`_coda_srcrcv`) |

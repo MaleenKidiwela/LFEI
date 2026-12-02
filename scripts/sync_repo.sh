@@ -120,3 +120,38 @@ mkdir -p "$DST/results/dvv_family_curves" "$DST/results/ducellier_srcrcv"
 find "$SRC/data/dvv" -maxdepth 1 -name 'fam*.csv' ! -name '*pairs*' -exec cp {} "$DST/results/dvv_family_curves/" \;
 for s in "$SRC"/data/sci/ducellier/srcrcv_*/; do mkdir -p "$DST/results/ducellier_srcrcv/$(basename "$s")"; find "$s" -maxdepth 1 -type f \( -name '*.csv' -o -name '*.txt' \) -size -5M -exec cp {} "$DST/results/ducellier_srcrcv/$(basename "$s")/" \; ; done
 echo "added dv/v curves"; du -sh "$DST" --exclude=.git
+# repeating-earthquake catalogue 2008-2026 with family labels (user 2026-12-02). Only events that belong to a family in at least one
+# variant (non-repeating catalogue rows are not pushed); plus per-family summaries, variant definitions, station quality.
+mkdir -p "$DST/results/repeaters_2008_2026"
+/home/seismic/anaconda3/envs/lfe/bin/python -I - "$SRC/data/sci/repeaters_2008_2026" "$DST/results/repeaters_2008_2026" <<'PY'
+import sys, pandas as pd
+src, dst = sys.argv[1], sys.argv[2]
+C = pd.read_csv(f'{src}/clusters.csv'); V = ['fixed_90', 'fixed_95', 'legacy_90', 'legacy_95', 'all56_90', 'all56_95']
+R = C[(C[V] >= 0).any(axis=1)].copy(); R.to_csv(f'{dst}/repeaters_catalog.csv', index=False)
+for v in V:
+    s = R[R[v] >= 0]
+    s.groupby(v).agg(n_events=('EventID', 'size'), first=('Time', 'min'), last=('Time', 'max'), lat=('Latitude', 'median'),
+                     lon=('Longitude', 'median'), depth_km=('depth', 'median'), mag_median=('Magnitude', 'median')).rename_axis('family') \
+     .to_csv(f'{dst}/families_{v}.csv')
+print(len(R), 'repeating events written')
+PY
+cp "$SRC"/data/sci/repeaters_2008_2026/{cluster_variants.csv,cluster_station_quality.csv,station_snr_summary.csv,pairs_by_year_region.csv} "$DST/results/repeaters_2008_2026/"
+cat > "$DST/results/repeaters_2008_2026/README.md" <<'MD'
+# Repeating-earthquake catalogue, Mendocino triple junction region, 2008-2026
+
+Made by `scripts/sci_repeaters_2008_2026.py` from the NCEDC catalogue and waveforms (catalogue M >= ~1.5 events in the study region).
+
+- `repeaters_catalog.csv`: every event that belongs to a repeating family in at least one variant. Columns: EventID (NCEDC), Time (UTC),
+  Latitude, Longitude, depth (km), Magnitude (catalogue values), then the family label for each variant (-1 = not in a family in that variant).
+- `families_<variant>.csv`: one row per family: number of events, first and last event time, median position and depth, median magnitude.
+- `cluster_variants.csv`: counts per variant. `cluster_station_quality.csv`, `station_snr_summary.csv`: station use and SNR.
+  `pairs_by_year_region.csv`: accepted pairs per year and region.
+
+Variants (pair rule; families = connected components of accepted pairs):
+- `fixed_90` (used for most analyses) / `fixed_95`: candidate pairs <= 5 km apart with |dM| <= 0.5; cross-correlation at 1-12 Hz over a
+  long P-to-after-S window (lag +-1 s); fixed 2008-now station set; a station votes only if both events have the same band and SNR >= 5;
+  accepted with CC >= 0.90 (0.95) on >= 2 stations and >= 50 % of eligible stations.
+- `all56_90` / `all56_95`: the same with all 56 stations.
+- `legacy_90` / `legacy_95`: the earlier 9-station rule without the SNR gate (kept for comparison).
+MD
+echo "added repeating-earthquake catalogue"
