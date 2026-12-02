@@ -1,0 +1,239 @@
+{
+ "params": {
+  "sp": "/home/seismic/LFE/data/sci/ferndale_ccdt",
+  "rays": "/home/seismic/LFE/data/sci/ferndale_4d_all56",
+  "reloc": "",
+  "out": "/home/seismic/LFE/data/sci/ferndale_vpvs_cc",
+  "tag": "cc08",
+  "sel": "sel_main",
+  "min_sta": 5,
+  "max_sep": 1.5,
+  "max_sep_link": 1.5,
+  "err_floor": 0.003,
+  "nboot": 300,
+  "nsyn": 30,
+  "syn_noise": 0.7,
+  "nnull": 80,
+  "path_sta": "BK.JCC",
+  "procs": 8,
+  "quick": false
+ },
+ "checks": {
+  "rows_selected": 11381,
+  "rows_with_rays": 11381,
+  "pairs": 3301,
+  "pairs_ge_min_sta": 804,
+  "corr_sp_vs_eikonal": 0.7592462150958642,
+  "slope_sp_on_eikonal": 0.6258208787877343,
+  "sigma_e_ms": 20.329664897946245,
+  "sigma_e_tt3d_ms": 47.256653149517476,
+  "stations": 36,
+  "rows_XP_gt_0p3": 3739
+ },
+ "epochs": [
+  [
+   "E1a",
+   "2014-01-01"
+  ],
+  [
+   "E1b",
+   "2019-01-01"
+  ],
+  [
+   "E2",
+   "2021-12-20 20:10"
+  ],
+  [
+   "E3a",
+   "2022-12-20 10:34"
+  ],
+  [
+   "E3b",
+   "2023-01-19 10:34"
+  ],
+  [
+   "E5",
+   "2024-12-05 18:44"
+  ]
+ ],
+ "blocks": {
+  "XP": {
+   "x": [
+    0,
+    16
+   ],
+   "y": [
+    -2,
+    2
+   ],
+   "z": [
+    14,
+    22
+   ]
+  },
+  "XC": {
+   "x": [
+    0,
+    16
+   ],
+   "y": [
+    -8,
+    -4
+   ],
+   "z": [
+    14,
+    22
+   ]
+  },
+  "XQ": {
+   "x": [
+    0,
+    24
+   ],
+   "y": [
+    4,
+    8
+   ],
+   "z": [
+    14,
+    22
+   ]
+  },
+  "XN": {
+   "x": [
+    0,
+    16
+   ],
+   "y": [
+    -1,
+    1
+   ],
+   "z": [
+    14,
+    22
+   ]
+  }
+ },
+ "null_periods": {
+  "2014-21": [
+   "2014-01-01",
+   "2021-12-20 20:10"
+  ],
+  "2023-24": [
+   "2023-01-19 10:34",
+   "2024-12-05 18:44"
+  ]
+ },
+ "path_residual": {
+  "station": "BK.JCC",
+  "n_link": 7,
+  "link_res_ms": [
+   13.1,
+   -7.5,
+   15.2,
+   9.7,
+   -1.4,
+   -2.3,
+   11.6
+  ],
+  "link_mean_ms": 5.499133075860122,
+  "link_X_s": 1.4171481330927194,
+  "link_ev_early": 5,
+  "link_ev_late": 4,
+  "late_from": "2023-02-11",
+  "late_to": "2024-01-12",
+  "n_pre": 106,
+  "pre_median_ms": -0.8140930747097983,
+  "pre_sigma_ms": 10.074073537505187,
+  "pre_X_s": 1.4264935595343269,
+  "link_mean_pct": 0.3880422199660289,
+  "pre_sigma_pct_per_row": 0.7062123393528554
+ },
+ "variants": {
+  "main": {},
+  "min4_prior0.3": {
+   "dx_prior": "0.3",
+   "min_sta": "4"
+  },
+  "min4_prior0.1": {
+   "dx_prior": "0.1",
+   "min_sta": "4"
+  },
+  "sel_NE": {
+   "_sel": "sel_NE"
+  },
+  "sel_E": {
+   "_sel": "sel_E"
+  },
+  "sel_N": {
+   "_sel": "sel_N"
+  },
+  "sel_NEZ": {
+   "_sel": "sel_NEZ"
+  },
+  "all_eras+era_terms": {
+   "_same_era": "False",
+   "era_terms": "True"
+  },
+  "sel_NE+min4_prior0.3": {
+   "_sel": "sel_NE",
+   "dx_prior": "0.3",
+   "min_sta": "4"
+  },
+  "most_links": {
+   "_sel": "sel_NEZ",
+   "_same_era": "False",
+   "era_terms": "True",
+   "dx_prior": "0.3",
+   "min_sta": "4"
+  },
+  "min3_prior0.1": {
+   "dx_prior": "0.1",
+   "min_sta": "3"
+  },
+  "most_links_min2_prior0.1": {
+   "_sel": "sel_NEZ",
+   "_same_era": "False",
+   "era_terms": "True",
+   "dx_prior": "0.1",
+   "min_sta": "2"
+  },
+  "path_sta_term": {
+   "sta_terms": "['BK.JCC']"
+  },
+  "sta_bin_terms": {
+   "sta_terms": "all",
+   "controls": "()"
+  },
+  "ctrl_north": {
+   "controls": "('XQ',)"
+  },
+  "ctrl_south+north": {
+   "controls": "('XC', 'XQ')"
+  },
+  "no_control": {
+   "controls": "()"
+  },
+  "sep<=0.5": {
+   "sep": "(0.0, 0.5)"
+  },
+  "sep>0.5": {
+   "sep": "(0.5, 9.0)"
+  },
+  "cc>=0.9": {
+   "cc_min": "0.9"
+  },
+  "dz_fixed": {
+   "dz_fixed": "True"
+  },
+  "link_pairs_only": {
+   "straddle": "True"
+  },
+  "min_sta6": {
+   "min_sta": "6"
+  },
+  "common_term": {
+   "common": "True"
+  }
+ }
+}

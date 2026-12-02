@@ -93,3 +93,30 @@ for n in pre2021_buildup doublet_after radiate m7_locked m7_locked_90 repeater_t
   find "$SRC/data/sci/$n" -maxdepth 1 -type f \( -name '*.csv' -o -name '*.json' \) -size -2M -exec cp {} "$DST/results/$n/" \;
 done
 echo "added dynamics page, atlas, paper figures"; du -sh "$DST" --exclude=.git
+# 2026-11-30 .. 12-02: Ferndale 2022 work, LFE lull, repeater coda separation, tomography figures (user: 'push everything but the raw data').
+# Never: waveforms (ferndale_hn), picks / hypoDD inputs (phase.pha, dt.ct, dt.cc, selected.csv), catalogue downloads, third-party model
+# downloads (data/faults/ffm/shelly2024, data/velocity/furlong2024), rays / parquet / npz, the other agent's ambient-noise files.
+mkdir -p "$DST/docs/plans" "$DST/docs/poster"
+cp "$SRC"/plans/*.md "$DST/docs/plans/"
+find "$SRC/poster" -maxdepth 1 -name '*.png' ! -name 'is_pairs*' ! -name 'sc_stations*' ! -iname '*noise*' -exec cp {} "$DST/docs/poster/" \;
+find "$SRC/figures" -maxdepth 1 -name '*.png' -newermt '2026-11-30 12:00' ! -iname '*noise*' -size -8M -exec cp {} "$DST/docs/figures/" \;
+for d in "$SRC"/data/sci/*/; do
+  n=$(basename "$d")
+  case "$n" in *noise*|ferndale_hn|ferndale_hypodd|ferndale_4d*|ferndale_ccdt*|repeaters_2008_2026|*provisional*) continue;; esac
+  find "$d" -maxdepth 1 -type f \( -name '*.csv' -o -name '*.json' \) -size -2M -newermt '2026-11-30 12:00' \
+       ! -iname '*pick*' ! -iname '*catalog*' ! -iname '*comcat*' ! -iname '*ncedc*' ! -iname '*phase*' ! -iname '*smoke*' \
+       -exec sh -c 'mkdir -p "$0" && cp "$1" "$0/"' "$DST/results/$n" {} \;
+done
+# hypoDD relocations (our product): relocated positions only, catalogue columns dropped
+mkdir -p "$DST/results/ferndale_hypodd"
+for r in run_main run_cc_v2_main; do
+  /home/seismic/anaconda3/envs/lfe/bin/python -I -c "import pandas as pd,sys; R=pd.read_csv(sys.argv[1]); R.drop(columns=[c for c in ('latitude','longitude','depth_cat') if c in R]).to_csv(sys.argv[2],index=False)" \
+    "$SRC/data/sci/ferndale_hypodd/$r/reloc.csv" "$DST/results/ferndale_hypodd/reloc_$r.csv"
+done
+cp "$SRC"/data/sci/ferndale_hypodd/checks_metrics*.csv "$DST/results/ferndale_hypodd/" 2>/dev/null || true
+echo "added Ferndale / lull / coda separation work"; du -sh "$DST" --exclude=.git
+# dv/v curves (user 2026-12-02): per-family x channel LFE-coda dv/v curves (no per-pair files) and the 27x27 source/receiver series
+mkdir -p "$DST/results/dvv_family_curves" "$DST/results/ducellier_srcrcv"
+find "$SRC/data/dvv" -maxdepth 1 -name 'fam*.csv' ! -name '*pairs*' -exec cp {} "$DST/results/dvv_family_curves/" \;
+for s in "$SRC"/data/sci/ducellier/srcrcv_*/; do mkdir -p "$DST/results/ducellier_srcrcv/$(basename "$s")"; find "$s" -maxdepth 1 -type f \( -name '*.csv' -o -name '*.txt' \) -size -5M -exec cp {} "$DST/results/ducellier_srcrcv/$(basename "$s")/" \; ; done
+echo "added dv/v curves"; du -sh "$DST" --exclude=.git

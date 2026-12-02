@@ -1,0 +1,233 @@
+{
+ "params": {
+  "sp": "/home/seismic/LFE/data/sci/ferndale_ccdt",
+  "out": "/home/seismic/LFE/data/sci/ferndale_vpvs_cc",
+  "tag": "cc08",
+  "sel": "sel_main",
+  "all_eras": false,
+  "min_sta": 4,
+  "min_pairs": 10,
+  "min_rows_sta": 8,
+  "max_sep": 1.0,
+  "nboot": 300,
+  "nsyn": 20,
+  "skip_rate": 0.02,
+  "procs": 8,
+  "reloc": "/home/seismic/LFE/data/sci/ferndale_hypodd/run_main/reloc.csv",
+  "verdict_max": 0.03,
+  "quick": false,
+  "max_sep_load": 1.5
+ },
+ "true": 1.78,
+ "epochs": [
+  [
+   "E1a",
+   "2014-01-01"
+  ],
+  [
+   "E1b",
+   "2019-01-01"
+  ],
+  [
+   "E2",
+   "2021-12-20 20:10"
+  ],
+  [
+   "E3a",
+   "2022-12-20 10:34"
+  ],
+  [
+   "E3b",
+   "2023-01-19 10:34"
+  ],
+  [
+   "E5",
+   "2024-12-05 18:44"
+  ]
+ ],
+ "blocks": {
+  "slip_patch": {
+   "x": [
+    0,
+    16
+   ],
+   "y": [
+    -2,
+    2
+   ],
+   "z": [
+    14,
+    22
+   ]
+  },
+  "slip_patch_W": {
+   "x": [
+    0,
+    8
+   ],
+   "y": [
+    -2,
+    2
+   ],
+   "z": [
+    14,
+    22
+   ]
+  },
+  "slip_patch_E": {
+   "x": [
+    8,
+    16
+   ],
+   "y": [
+    -2,
+    2
+   ],
+   "z": [
+    14,
+    22
+   ]
+  },
+  "control_south": {
+   "x": [
+    0,
+    16
+   ],
+   "y": [
+    -8,
+    -4
+   ],
+   "z": [
+    14,
+    22
+   ]
+  },
+  "interseismic_box": {
+   "x": [
+    5,
+    10
+   ],
+   "y": [
+    -7,
+    -4
+   ],
+   "z": [
+    17,
+    20
+   ]
+  },
+  "deep_west": {
+   "x": [
+    -15,
+    3
+   ],
+   "y": [
+    -12,
+    -3
+   ],
+   "z": [
+    22,
+    28
+   ]
+  },
+  "deep_east": {
+   "x": [
+    3,
+    20
+   ],
+   "y": [
+    -12,
+    -3
+   ],
+   "z": [
+    22,
+    28
+   ]
+  }
+ },
+ "verdict": {
+  "slip_patch": {
+   "synth_bias": 0.0011293255903417343,
+   "synth_sd": 0.025657461380301436,
+   "boot_sd": 0.038080424926591964,
+   "synth_ok": true,
+   "sep_spread": 0.23997643819916492,
+   "sep_ok": false,
+   "cc_spread": 0.007416675786794835,
+   "cc_ok": true,
+   "comp_spread": 0.1312055577977398,
+   "comp_ok": false,
+   "absolute_value_usable": false
+  },
+  "slip_patch_W": {
+   "synth_bias": 0.0066694648043232885,
+   "synth_sd": 0.032447699534780564,
+   "boot_sd": 0.039355319036856296,
+   "synth_ok": true,
+   "sep_spread": 0.12145749979424147,
+   "sep_ok": false,
+   "cc_spread": 0.10310710270399337,
+   "cc_ok": false,
+   "comp_spread": 0.13303589822356376,
+   "comp_ok": false,
+   "absolute_value_usable": false
+  },
+  "slip_patch_E": {
+   "synth_bias": 0.015076783840450636,
+   "synth_sd": 0.06551599759270751,
+   "boot_sd": 0.14815884040825722,
+   "synth_ok": true,
+   "sep_spread": 0.41526668797987587,
+   "sep_ok": false,
+   "cc_spread": 0.1952905646108387,
+   "cc_ok": false,
+   "comp_spread": 0.06563346056472419,
+   "comp_ok": false,
+   "absolute_value_usable": false
+  },
+  "control_south": {
+   "synth_bias": 0.00015330222459453147,
+   "synth_sd": 0.012847004905080318,
+   "boot_sd": 0.01710771217127566,
+   "synth_ok": true,
+   "sep_spread": 0.056063039084353505,
+   "sep_ok": false,
+   "cc_spread": 0.11074995894161987,
+   "cc_ok": false,
+   "comp_spread": 0.09005191209533225,
+   "comp_ok": false,
+   "absolute_value_usable": false
+  },
+  "interseismic_box": {
+   "synth_bias": 0.0034454153207226224,
+   "synth_sd": 0.018774339191073873,
+   "boot_sd": 0.017416241949576174,
+   "synth_ok": true,
+   "sep_spread": 0.056063039084353505,
+   "sep_ok": false,
+   "cc_spread": 0.11768463486455327,
+   "cc_ok": false,
+   "comp_spread": 0.08851407840142267,
+   "comp_ok": false,
+   "absolute_value_usable": false
+  },
+  "deep_east": {
+   "comp_spread": 0.15734724795174748,
+   "comp_ok": false,
+   "absolute_value_usable": false
+  },
+  "fortuna_2014": {
+   "synth_bias": 0.005999111284298753,
+   "synth_sd": 0.02295367798989287,
+   "boot_sd": 0.06813046013194501,
+   "synth_ok": true,
+   "sep_spread": 0.15263290884977176,
+   "sep_ok": false,
+   "cc_spread": 0.026059208391676636,
+   "cc_ok": true,
+   "comp_spread": 0.17746951258601817,
+   "comp_ok": false,
+   "absolute_value_usable": false
+  }
+ }
+}

@@ -1,0 +1,18 @@
+# raw catalogue extracts / station downloads (never push raw data, user 2026-11-30 / 12-02)
+results/ferndale2022/fault_events.csv
+results/ferndale_south/events.csv
+results/pgv_*/events_selected.csv
+results/shallow_clusters/events.csv
+data/stations/sta_*_wide.txt
+# the other agent's ambient-noise scripts (not ours to push)
+scripts/*noise*
+scripts/fig_is_path_availability.py
+scripts/fig_sc_quality_matrix.py
+scripts/patch_lp_datacomplete_pbfill.py
+scripts/poster_is_pairs.py
+scripts/poster_sc_stations.py
+scripts/sci_is_resp_full.py
+scripts/sci_pb_eh_gate.py
+scripts/sci_pb_es_cache.py
+scripts/sci_pb_fill_lh.py
+scripts/sci_sc_pbfill_list.py

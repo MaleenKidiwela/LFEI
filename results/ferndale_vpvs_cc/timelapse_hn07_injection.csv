@@ -1,0 +1,27 @@
+injection,model,static,block,contrast,true_pct,recovered_pct,ratio
+unit check -1 % x X,two_bins,links,patch,post-pre,-1.0,-1.0000000000000004,1.0000000000000004
+unit check -1 % x X,two_bins,links,ctrl,post-pre,0.0,-7.589415207398531e-17,
+unit check -1 % x X,refE1,shared,patch,E3b-E1,-1.0,-0.9999999999999991,0.9999999999999991
+unit check -1 % x X,refE1,shared,ctrl,E3b-E1,0.0,1.1275702593849246e-15,
+unit check -1 % x X,refE1,shared,patch,E5-E3b,-0.0,-8.673617379884035e-16,
+unit check -1 % x X,refE1,shared,ctrl,E5-E3b,0.0,3.469446951953614e-16,
+unit check -1 % x X,refE1,shared,patch,E2-E1,-0.0,3.469446951953614e-16,
+unit check -1 % x X,refE1,shared,ctrl,E2-E1,0.0,1.734723475976807e-16,
+unit check -1 % x X,refE1,shared,patch,E3a-E1,-1.0,-0.9999999999999984,0.9999999999999984
+unit check -1 % x X,refE1,shared,ctrl,E3a-E1,0.0,1.8214596497756474e-15,
+unit check -1 % x X,refE1,shared,patch,E5-E1,-1.0,-1.0,1.0
+unit check -1 % x X,refE1,shared,ctrl,E5-E1,0.0,1.474514954580286e-15,
+-3 % in |y|<=1 km,two_bins,links,patch,post-pre,-3.0,-1.842241718013906,0.614080572671302
+-3 % in |y|<=1 km,two_bins,links,ctrl,post-pre,0.0,0.09441654082755986,
+-3 % in |y|<=1 km,two_bins,shared,patch,post-pre,-3.0,-1.8934845446168371,0.631161514872279
+-3 % in |y|<=1 km,two_bins,shared,ctrl,post-pre,0.0,0.021507074265890328,
+-3 % in |y|<=1 km,refE1,shared,patch,E3b-E1,-3.0,-1.8937530120052066,0.6312510040017355
+-3 % in |y|<=1 km,refE1,shared,ctrl,E3b-E1,0.0,0.026822664418363774,
+-3 % in |y|<=1 km,refE1,shared,patch,E5-E3b,-0.0,0.1547501281344007,
+-3 % in |y|<=1 km,refE1,shared,ctrl,E5-E3b,0.0,-0.05337035459586992,
+-3 % in |y|<=1 km,refE1,shared,patch,E2-E1,-0.0,0.009256667618849157,
+-3 % in |y|<=1 km,refE1,shared,ctrl,E2-E1,0.0,-0.0046752072842390704,
+-3 % in |y|<=1 km,refE1,shared,patch,E3a-E1,-3.0,-1.8281702207979176,0.6093900735993059
+-3 % in |y|<=1 km,refE1,shared,ctrl,E3a-E1,0.0,-0.09752178266915269,
+-3 % in |y|<=1 km,refE1,shared,patch,E5-E1,-3.0,-1.739002883870806,0.5796676279569354
+-3 % in |y|<=1 km,refE1,shared,ctrl,E5-E1,0.0,-0.026547690177506147,

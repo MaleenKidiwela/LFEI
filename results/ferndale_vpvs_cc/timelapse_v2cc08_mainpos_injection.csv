@@ -1,0 +1,27 @@
+injection,model,static,block,contrast,true_pct,recovered_pct,ratio
+unit check -1 % x X,two_bins,links,patch,post-pre,-1.0,-0.9999999999999997,0.9999999999999997
+unit check -1 % x X,two_bins,links,ctrl,post-pre,0.0,5.963111948670274e-17,
+unit check -1 % x X,refE1,shared,patch,E3b-E1,-1.0,-0.9999999999999997,0.9999999999999997
+unit check -1 % x X,refE1,shared,ctrl,E3b-E1,0.0,1.4094628242311558e-16,
+unit check -1 % x X,refE1,shared,patch,E5-E3b,-0.0,-1.734723475976807e-16,
+unit check -1 % x X,refE1,shared,ctrl,E5-E3b,0.0,1.0842021724855044e-16,
+unit check -1 % x X,refE1,shared,patch,E2-E1,-0.0,1.8431436932253575e-16,
+unit check -1 % x X,refE1,shared,ctrl,E2-E1,0.0,2.168404344971009e-17,
+unit check -1 % x X,refE1,shared,patch,E3a-E1,-1.0,-0.9999999999999997,0.9999999999999997
+unit check -1 % x X,refE1,shared,ctrl,E3a-E1,0.0,5.421010862427522e-17,
+unit check -1 % x X,refE1,shared,patch,E5-E1,-1.0,-0.9999999999999999,0.9999999999999999
+unit check -1 % x X,refE1,shared,ctrl,E5-E1,0.0,2.49366499671666e-16,
+-3 % in |y|<=1 km,two_bins,links,patch,post-pre,-3.0,-1.4820131954073243,0.4940043984691081
+-3 % in |y|<=1 km,two_bins,links,ctrl,post-pre,0.0,0.026128513480089034,
+-3 % in |y|<=1 km,two_bins,shared,patch,post-pre,-3.0,-1.5591315359407012,0.5197105119802338
+-3 % in |y|<=1 km,two_bins,shared,ctrl,post-pre,0.0,0.016314751570239764,
+-3 % in |y|<=1 km,refE1,shared,patch,E3b-E1,-3.0,-1.5753170191289054,0.5251056730429685
+-3 % in |y|<=1 km,refE1,shared,ctrl,E3b-E1,0.0,0.02478599641496383,
+-3 % in |y|<=1 km,refE1,shared,patch,E5-E3b,-0.0,0.06909178535522073,
+-3 % in |y|<=1 km,refE1,shared,ctrl,E5-E3b,0.0,-0.05877412543781466,
+-3 % in |y|<=1 km,refE1,shared,patch,E2-E1,-0.0,-0.015555164496150046,
+-3 % in |y|<=1 km,refE1,shared,ctrl,E2-E1,0.0,0.009851675459471385,
+-3 % in |y|<=1 km,refE1,shared,patch,E3a-E1,-3.0,-1.6018731869081277,0.5339577289693759
+-3 % in |y|<=1 km,refE1,shared,ctrl,E3a-E1,0.0,0.0028017406125699774,
+-3 % in |y|<=1 km,refE1,shared,patch,E5-E1,-3.0,-1.5062252337736848,0.5020750779245616
+-3 % in |y|<=1 km,refE1,shared,ctrl,E5-E1,0.0,-0.03398812902285083,

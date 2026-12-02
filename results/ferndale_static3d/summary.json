@@ -1,0 +1,1104 @@
+{
+ "grid": {
+  "name": "fault",
+  "ye": [
+   -15,
+   -11,
+   -7,
+   -3,
+   3,
+   7,
+   11
+  ],
+  "plane": [
+   -3,
+   3
+  ],
+  "px": [
+   -16,
+   50,
+   3
+  ],
+  "pz": [
+   8,
+   32,
+   3
+  ],
+  "cb_y": [
+   -11,
+   -3,
+   3,
+   11
+  ]
+ },
+ "cc": {
+  "dir": "/home/seismic/LFE/data/sci/ferndale_ccdt_v2",
+  "dtcc_mtime": "2026-12-01 19:11:28",
+  "rows_dtcc": 193162,
+  "rows_same_era": 172217,
+  "era": "era_major",
+  "ray_dirs": [
+   "/home/seismic/LFE/data/sci/ferndale_4d_all56"
+  ],
+  "gradcorr_check_ms": {
+   "n": 130144,
+   "median": 0.06348543375800375,
+   "robust_sd": 0.2536896837600901,
+   "p1": -0.8811035706228765,
+   "p99": 3.656082707314969
+  }
+ },
+ "params": {
+  "lam_s": 20.0,
+  "lam_d": 10.0,
+  "sigx_km": 0.3,
+  "lam_max_curvature_not_used": 50.0,
+  "fcc": 0.42511836110481294,
+  "minray": 10,
+  "vpvs0": 1.78
+ },
+ "n_cells": 1003,
+ "n_fine": 442,
+ "n_plane": 140,
+ "n_unknowns": 6926,
+ "fit": {
+  "catP": {
+   "n": 27838,
+   "start_robust_sd_s": 0.1634826204407732,
+   "final_sigma_s": 0.036194946952114636,
+   "final_rms_s": 0.118195056639947,
+   "frac_zero_weight": 0.020906674330052447
+  },
+  "catSP": {
+   "n": 10277,
+   "start_robust_sd_s": 0.25439400695782466,
+   "final_sigma_s": 0.05827660872471318,
+   "final_rms_s": 0.14569400212342465,
+   "frac_zero_weight": 0.0078816775323538
+  },
+  "ccP": {
+   "n": 97638,
+   "start_robust_sd_s": 0.09214989150178131,
+   "final_sigma_s": 0.005635875186329891,
+   "final_rms_s": 0.01920795639738712,
+   "frac_zero_weight": 0.019766894037157662
+  },
+  "ccS": {
+   "n": 74518,
+   "start_robust_sd_s": 0.0958956877351175,
+   "final_sigma_s": 0.00858644153460316,
+   "final_rms_s": 0.01664769358525792,
+   "frac_zero_weight": 0.006199844332912853
+  }
+ },
+ "chi2": 73259.61106792476,
+ "main_blocks": {
+  "slip_patch_dlnVp_pct": 1.601232203146715,
+  "slip_patch_dlnVpVs_pct": -1.6070019054367717,
+  "interseismic_box_dlnVp_pct": 2.9031325574267317,
+  "interseismic_box_dlnVpVs_pct": -1.6076401984959459,
+  "fortuna_box_dlnVp_pct": 0.7294571461909333,
+  "fortuna_box_dlnVpVs_pct": -0.25923469597256354,
+  "deep_west_dlnVp_pct": -2.6925110369730993,
+  "deep_west_dlnVpVs_pct": -3.102665650037016,
+  "deep_east_dlnVp_pct": -0.7571756572084596,
+  "deep_east_dlnVpVs_pct": -1.4803948970733207,
+  "control_south_dlnVp_pct": 1.0817270636001468,
+  "control_south_dlnVpVs_pct": -2.085352868988897,
+  "fault_zone_dlnVp_pct": -0.1797972640959129,
+  "fault_zone_dlnVpVs_pct": -1.9194467394971735,
+  "beside_south_dlnVp_pct": -0.2594839962321202,
+  "beside_south_dlnVpVs_pct": -1.562608311742958,
+  "beside_north_dlnVp_pct": -1.6700308892580384,
+  "beside_north_dlnVpVs_pct": -2.7094523031315028,
+  "slip_south_dlnVp_pct": 1.392620668612234,
+  "slip_south_dlnVpVs_pct": -2.020329477781208,
+  "slip_north_dlnVp_pct": 0.8860795614724843,
+  "slip_north_dlnVpVs_pct": -2.5829129181551598,
+  "east_dlnVp_pct": -0.7444060514517287,
+  "east_dlnVpVs_pct": -0.32364836825228077,
+  "west_dlnVp_pct": 1.2304186145351623,
+  "west_dlnVpVs_pct": -2.029182796600573,
+  "east_band_dlnVp_pct": -0.13182588782550522,
+  "east_band_dlnVpVs_pct": -0.9200981729689081,
+  "west_band_dlnVp_pct": 1.7905048531817167,
+  "west_band_dlnVpVs_pct": -1.6031007510630775,
+  "fault_minus_beside_dlnVp_pct": 0.7849601786491665,
+  "fault_minus_beside_dlnVpVs_pct": 0.21658356794005673,
+  "slip_minus_beside_dlnVp_pct": 0.46188208810435594,
+  "slip_minus_beside_dlnVpVs_pct": 0.6946192925314123,
+  "east_minus_west_dlnVp_pct": -1.9748246659868909,
+  "east_minus_west_dlnVpVs_pct": 1.7055344283482923,
+  "east_minus_west_band_dlnVp_pct": -1.922330741007222,
+  "east_minus_west_band_dlnVpVs_pct": 0.6830025780941694
+ },
+ "location_terms": {
+  "rms_E_km": 0.1928323969701291,
+  "rms_N_km": 0.15955497996544568,
+  "rms_Z_km": 0.3606911199815275,
+  "dt0_median_s": -0.23847886335509114,
+  "dt0_robust_sd_s": 0.08937898305364815
+ },
+ "station_terms": {
+  "P": {
+   "n": 154,
+   "sd_s": 0.1456193230328722
+  },
+  "SP": {
+   "n": 118,
+   "sd_s": 0.19973973366378298
+  }
+ },
+ "plane_checker": {
+  "pl_u_3x3km_band": {
+   "n": 140,
+   "corr": 0.8558507070693269,
+   "slope": 0.6471418482663218,
+   "sign_ok": 0.9214285714285714,
+   "leak_rms_pct": 0.801956891733643
+  },
+  "pl_u_3x3km_x-10..45_z11..29": {
+   "n": 106,
+   "corr": 0.913588225121631,
+   "slope": 0.7250544784697349,
+   "sign_ok": 0.9528301886792453,
+   "leak_rms_pct": 0.7520941828832844
+  },
+  "pl_r_3x3km_band": {
+   "n": 140,
+   "corr": 0.810040780544721,
+   "slope": 0.5494741834421275,
+   "sign_ok": 0.8642857142857143,
+   "leak_rms_pct": 0.7232233398905934
+  },
+  "pl_r_3x3km_x-10..45_z11..29": {
+   "n": 106,
+   "corr": 0.8813068176519104,
+   "slope": 0.6437743651426973,
+   "sign_ok": 0.9339622641509434,
+   "leak_rms_pct": 0.6873447429821717
+  },
+  "pl_u_6x6km_band": {
+   "n": 140,
+   "corr": 0.9097378823729185,
+   "slope": 0.7396454701564947,
+   "sign_ok": 0.9428571428571428,
+   "leak_rms_pct": 0.721445933036284
+  },
+  "pl_u_6x6km_x-10..45_z11..29": {
+   "n": 106,
+   "corr": 0.9401464310059171,
+   "slope": 0.8074930602124051,
+   "sign_ok": 0.9716981132075472,
+   "leak_rms_pct": 0.6624721621131369
+  },
+  "pl_r_6x6km_band": {
+   "n": 140,
+   "corr": 0.8871316479901857,
+   "slope": 0.6664496427523261,
+   "sign_ok": 0.9285714285714286,
+   "leak_rms_pct": 0.6898790978468268
+  },
+  "pl_r_6x6km_x-10..45_z11..29": {
+   "n": 106,
+   "corr": 0.9321331477220031,
+   "slope": 0.7504228956295859,
+   "sign_ok": 0.9622641509433962,
+   "leak_rms_pct": 0.6903254134030322
+  },
+  "pl_u_10x8km_band": {
+   "n": 81,
+   "corr": 0.8165819850762424,
+   "slope": 0.6006506815903003,
+   "sign_ok": 0.8888888888888888,
+   "leak_rms_pct": 0.9017391028027985
+  },
+  "pl_u_10x8km_x-10..45_z11..29": {
+   "n": 55,
+   "corr": 0.8481364444983029,
+   "slope": 0.6711398574969892,
+   "sign_ok": 0.9272727272727272,
+   "leak_rms_pct": 0.8996670237346185
+  },
+  "pl_r_10x8km_band": {
+   "n": 81,
+   "corr": 0.839858900962271,
+   "slope": 0.5837162538075723,
+   "sign_ok": 0.8888888888888888,
+   "leak_rms_pct": 0.7854999894830473
+  },
+  "pl_r_10x8km_x-10..45_z11..29": {
+   "n": 55,
+   "corr": 0.864195085266573,
+   "slope": 0.654155971352007,
+   "sign_ok": 0.9272727272727272,
+   "leak_rms_pct": 0.7336046236118539
+  }
+ },
+ "extra_synth": {
+  "x_step_east_2pct": {
+   "true": {
+    "fault_minus_beside": -0.02234665413264947,
+    "slip_minus_beside": -0.050000000000000024,
+    "east_minus_west": 1.9813953488372107,
+    "east_minus_west_band": 2.0000000000000013
+   },
+   "recovered_VpVs": {
+    "fault_minus_beside": -0.036735465709370585,
+    "slip_minus_beside": -0.0293084577611053,
+    "east_minus_west": 2.1726424845883545,
+    "east_minus_west_band": 2.1851970912042225
+   },
+   "recovered_Vp": {
+    "fault_minus_beside": 0.004945067920964323,
+    "slip_minus_beside": 0.01401323886353363,
+    "east_minus_west": 0.04668439382020553,
+    "east_minus_west_band": 0.042083341425563484
+   }
+  },
+  "x_step_east_2pct_Vp": {
+   "true": {
+    "fault_minus_beside": -0.02234665413264947,
+    "slip_minus_beside": -0.050000000000000024,
+    "east_minus_west": 1.9813953488372107,
+    "east_minus_west_band": 2.0000000000000013
+   },
+   "recovered_VpVs": {
+    "fault_minus_beside": 0.013616564776358177,
+    "slip_minus_beside": 0.03914636834899059,
+    "east_minus_west": -0.1272063899671071,
+    "east_minus_west_band": -0.12671052926128837
+   },
+   "recovered_Vp": {
+    "fault_minus_beside": -0.05015504849794905,
+    "slip_minus_beside": 0.044618250679969704,
+    "east_minus_west": 1.6714820604968408,
+    "east_minus_west_band": 1.6582077262393937
+   }
+  },
+  "x_thin_zone_5pct": {
+   "true": {
+    "fault_minus_beside": 1.514763611537805,
+    "slip_minus_beside": 1.6666666666666667,
+    "east_minus_west": -0.06057585825027689,
+    "east_minus_west_band": -0.04444444444444384
+   },
+   "recovered_VpVs": {
+    "fault_minus_beside": 2.4607310740689257,
+    "slip_minus_beside": 2.9255530158006398,
+    "east_minus_west": -0.20230015037889726,
+    "east_minus_west_band": -0.28178200674655773
+   },
+   "recovered_Vp": {
+    "fault_minus_beside": 0.1294955289149034,
+    "slip_minus_beside": 0.46102156991058396,
+    "east_minus_west": -0.10105879818037154,
+    "east_minus_west_band": -0.28649952689793046
+   }
+  },
+  "x_onesided_zone_5pct": {
+   "true": {
+    "fault_minus_beside": 2.2721454173067093,
+    "slip_minus_beside": 2.5000000000000018,
+    "east_minus_west": -0.09086378737541523,
+    "east_minus_west_band": -0.06666666666666643
+   },
+   "recovered_VpVs": {
+    "fault_minus_beside": 2.644305947430335,
+    "slip_minus_beside": 2.480569854682502,
+    "east_minus_west": -0.01267651232741962,
+    "east_minus_west_band": 0.21137441766584963
+   },
+   "recovered_Vp": {
+    "fault_minus_beside": 0.017216687870472987,
+    "slip_minus_beside": 0.2349685002855218,
+    "east_minus_west": -0.18219985043347875,
+    "east_minus_west_band": -0.2857708866528439
+   }
+  }
+ },
+ "location_error_tests": {
+  "loc_east_shallow_deeper": {
+   "slip_patch_dlnVpVs_pct": -0.028662580315974913,
+   "interseismic_box_dlnVpVs_pct": -0.044560978168076755,
+   "fortuna_box_dlnVpVs_pct": 0.028672333295386127,
+   "deep_west_dlnVpVs_pct": -0.014143842203546825,
+   "deep_east_dlnVpVs_pct": -0.10286156029105677,
+   "control_south_dlnVpVs_pct": -0.03657678437530206,
+   "fault_zone_dlnVpVs_pct": -0.02607253018062604,
+   "beside_south_dlnVpVs_pct": -0.011943819207984735,
+   "beside_north_dlnVpVs_pct": -0.04174776430402541,
+   "slip_south_dlnVpVs_pct": -0.031441726315939854,
+   "slip_north_dlnVpVs_pct": -0.021209664405822958,
+   "east_dlnVpVs_pct": 0.03692740563550491,
+   "west_dlnVpVs_pct": -0.025948145505606254,
+   "east_band_dlnVpVs_pct": 0.04018452334038922,
+   "west_band_dlnVpVs_pct": -0.027453471224571573,
+   "fault_minus_beside_dlnVpVs_pct": 0.0007732615753790334,
+   "slip_minus_beside_dlnVpVs_pct": -0.0023368849550935086,
+   "east_minus_west_dlnVpVs_pct": 0.06287555114111117,
+   "east_minus_west_band_dlnVpVs_pct": 0.0676379945649608
+  },
+  "loc_deep_deeper": {
+   "slip_patch_dlnVpVs_pct": -0.08214827436444787,
+   "interseismic_box_dlnVpVs_pct": -0.06732127813212133,
+   "fortuna_box_dlnVpVs_pct": -0.03376981505239581,
+   "deep_west_dlnVpVs_pct": 0.03387793592055311,
+   "deep_east_dlnVpVs_pct": 0.1660636954522312,
+   "control_south_dlnVpVs_pct": -0.061232268369672806,
+   "fault_zone_dlnVpVs_pct": 0.0016275634898037744,
+   "beside_south_dlnVpVs_pct": -0.01413321279543657,
+   "beside_north_dlnVpVs_pct": 0.015435251087601472,
+   "slip_south_dlnVpVs_pct": -0.06168327822044037,
+   "slip_north_dlnVpVs_pct": -0.07287323274830403,
+   "east_dlnVpVs_pct": -0.007733857412018612,
+   "west_dlnVpVs_pct": -0.11983366051227194,
+   "east_band_dlnVpVs_pct": -0.020133528720520513,
+   "west_band_dlnVpVs_pct": -0.1362026728519784,
+   "fault_minus_beside_dlnVpVs_pct": 0.0009765443437213235,
+   "slip_minus_beside_dlnVpVs_pct": -0.014870018880075678,
+   "east_minus_west_dlnVpVs_pct": 0.11209980310025333,
+   "east_minus_west_band_dlnVpVs_pct": 0.11606914413145789
+  },
+  "loc_slipbox_deeper": {
+   "slip_patch_dlnVpVs_pct": 0.14728918492991463,
+   "interseismic_box_dlnVpVs_pct": 0.11853772621486347,
+   "fortuna_box_dlnVpVs_pct": -0.013308783883427601,
+   "deep_west_dlnVpVs_pct": -0.014176532781941885,
+   "deep_east_dlnVpVs_pct": 0.08587429926949364,
+   "control_south_dlnVpVs_pct": 0.11028770873567238,
+   "fault_zone_dlnVpVs_pct": 0.048555687949562026,
+   "beside_south_dlnVpVs_pct": 0.05333268887614295,
+   "beside_north_dlnVpVs_pct": 0.0157886735119459,
+   "slip_south_dlnVpVs_pct": 0.11480445813966762,
+   "slip_north_dlnVpVs_pct": 0.09451353527780416,
+   "east_dlnVpVs_pct": -0.021924732828205663,
+   "west_dlnVpVs_pct": 0.14999737074048566,
+   "east_band_dlnVpVs_pct": -0.02031429784251615,
+   "west_band_dlnVpVs_pct": 0.18543940042551615,
+   "fault_minus_beside_dlnVpVs_pct": 0.013995006755517597,
+   "slip_minus_beside_dlnVpVs_pct": 0.04263018822117874,
+   "east_minus_west_dlnVpVs_pct": -0.17192210356869134,
+   "east_minus_west_band_dlnVpVs_pct": -0.2057536982680323
+  },
+  "loc_random": {
+   "slip_patch_dlnVpVs_pct": -0.01702234202338427,
+   "interseismic_box_dlnVpVs_pct": 0.04352426171852813,
+   "fortuna_box_dlnVpVs_pct": -0.019808363404003743,
+   "deep_west_dlnVpVs_pct": -0.07985787982482032,
+   "deep_east_dlnVpVs_pct": 0.05448437938740526,
+   "control_south_dlnVpVs_pct": 0.06073889298281913,
+   "fault_zone_dlnVpVs_pct": 0.01350889814498763,
+   "beside_south_dlnVpVs_pct": 0.010578647520105391,
+   "beside_north_dlnVpVs_pct": 0.039333206988385994,
+   "slip_south_dlnVpVs_pct": 0.06803517107368094,
+   "slip_north_dlnVpVs_pct": 0.01638049056025872,
+   "east_dlnVpVs_pct": 0.0021959772367704643,
+   "west_dlnVpVs_pct": 0.02361936388270808,
+   "east_band_dlnVpVs_pct": 0.0037786392332347708,
+   "west_band_dlnVpVs_pct": -0.004959901852003944,
+   "fault_minus_beside_dlnVpVs_pct": -0.011447029109258064,
+   "slip_minus_beside_dlnVpVs_pct": -0.059230172840354096,
+   "east_minus_west_dlnVpVs_pct": -0.02142338664593762,
+   "east_minus_west_band_dlnVpVs_pct": 0.008738541085238714
+  }
+ },
+ "noise_only": {
+  "rms_dlnVp_pct_fine": 0.5424240615232713,
+  "rms_dlnVpVs_pct_fine": 0.6043979811238975,
+  "blocks": {
+   "slip_patch_dlnVp_pct": -0.1662381346139384,
+   "slip_patch_dlnVpVs_pct": 0.08269139896538572,
+   "interseismic_box_dlnVp_pct": -0.16447471026134927,
+   "interseismic_box_dlnVpVs_pct": -0.07692540749427135,
+   "fortuna_box_dlnVp_pct": 0.009360578145638215,
+   "fortuna_box_dlnVpVs_pct": -0.023599853109413822,
+   "deep_west_dlnVp_pct": -0.03156266959371725,
+   "deep_west_dlnVpVs_pct": -0.059263240050501605,
+   "deep_east_dlnVp_pct": -0.21617853480197022,
+   "deep_east_dlnVpVs_pct": -0.14911448363774124,
+   "control_south_dlnVp_pct": -0.17898756348943357,
+   "control_south_dlnVpVs_pct": -0.10072401990392715,
+   "fault_zone_dlnVp_pct": -0.11731632091229577,
+   "fault_zone_dlnVpVs_pct": -0.061054198425046946,
+   "beside_south_dlnVp_pct": -0.08017478396694994,
+   "beside_south_dlnVpVs_pct": -0.07689072434407397,
+   "beside_north_dlnVp_pct": -0.24043411951187263,
+   "beside_north_dlnVpVs_pct": -0.2884160340475453,
+   "slip_south_dlnVp_pct": -0.18512963682614303,
+   "slip_south_dlnVpVs_pct": -0.0535489984307042,
+   "slip_north_dlnVp_pct": -0.48415510288406327,
+   "slip_north_dlnVpVs_pct": -0.5330626414131625,
+   "east_dlnVp_pct": -0.09109297106126647,
+   "east_dlnVpVs_pct": -0.03996305723913623,
+   "west_dlnVp_pct": -0.2561454105319195,
+   "west_dlnVpVs_pct": -0.19316739606108688,
+   "east_band_dlnVp_pct": -0.15750890103979331,
+   "east_band_dlnVpVs_pct": -0.020959251197085877,
+   "west_band_dlnVp_pct": -0.16540720061779934,
+   "west_band_dlnVpVs_pct": -0.02906186501247118,
+   "fault_minus_beside_dlnVp_pct": 0.0429881308271155,
+   "fault_minus_beside_dlnVpVs_pct": 0.12159918077076268,
+   "slip_minus_beside_dlnVp_pct": 0.16840423524116474,
+   "slip_minus_beside_dlnVpVs_pct": 0.3759972188873191,
+   "east_minus_west_dlnVp_pct": 0.16505243947065307,
+   "east_minus_west_dlnVpVs_pct": 0.15320433882195064,
+   "east_minus_west_band_dlnVp_pct": 0.00789829957800603,
+   "east_minus_west_band_dlnVpVs_pct": 0.008102613815385303
+  }
+ },
+ "signflip_blocks_rms_pct": {
+  "slip_patch_dlnVp_pct": 0.44034850275274706,
+  "slip_patch_dlnVpVs_pct": 0.418113902562428,
+  "interseismic_box_dlnVp_pct": 0.517807846444998,
+  "interseismic_box_dlnVpVs_pct": 0.5860237484095601,
+  "fortuna_box_dlnVp_pct": 0.5261369232561705,
+  "fortuna_box_dlnVpVs_pct": 0.4900762943222711,
+  "deep_west_dlnVp_pct": 0.5682920878345085,
+  "deep_west_dlnVpVs_pct": 0.4209570461703459,
+  "deep_east_dlnVp_pct": 0.48272811821068884,
+  "deep_east_dlnVpVs_pct": 0.39671269075919363,
+  "control_south_dlnVp_pct": 0.443520911818835,
+  "control_south_dlnVpVs_pct": 0.37171542306925914,
+  "fault_zone_dlnVp_pct": 0.2762491188879156,
+  "fault_zone_dlnVpVs_pct": 0.2247505498158109,
+  "beside_south_dlnVp_pct": 0.2758609435369129,
+  "beside_south_dlnVpVs_pct": 0.19152514910730256,
+  "beside_north_dlnVp_pct": 0.3154098791762287,
+  "beside_north_dlnVpVs_pct": 0.23524993631117827,
+  "slip_south_dlnVp_pct": 0.434061541066523,
+  "slip_south_dlnVpVs_pct": 0.4232306208749612,
+  "slip_north_dlnVp_pct": 0.6305844833890285,
+  "slip_north_dlnVpVs_pct": 0.5868239289035717,
+  "east_dlnVp_pct": 0.23643963455584088,
+  "east_dlnVpVs_pct": 0.20813751871374314,
+  "west_dlnVp_pct": 0.4114620307261518,
+  "west_dlnVpVs_pct": 0.3182464701611805,
+  "east_band_dlnVp_pct": 0.2590976256585711,
+  "east_band_dlnVpVs_pct": 0.3678048000964782,
+  "west_band_dlnVp_pct": 0.4422155816737746,
+  "west_band_dlnVpVs_pct": 0.40553445149807954,
+  "fault_minus_beside_dlnVp_pct": 0.1654539824099812,
+  "fault_minus_beside_dlnVpVs_pct": 0.20423804813106008,
+  "slip_minus_beside_dlnVp_pct": 0.2747668101263088,
+  "slip_minus_beside_dlnVpVs_pct": 0.24236472274327828,
+  "east_minus_west_dlnVp_pct": 0.4600236194909065,
+  "east_minus_west_dlnVpVs_pct": 0.37837710267517466,
+  "east_minus_west_band_dlnVp_pct": 0.4998662030659734,
+  "east_minus_west_band_dlnVpVs_pct": 0.5066082983140058
+ },
+ "signflip_blocks_maxabs_pct": {
+  "slip_patch_dlnVp_pct": 1.1877751776644119,
+  "slip_patch_dlnVpVs_pct": 0.8272178294343051,
+  "interseismic_box_dlnVp_pct": 0.9881155772799638,
+  "interseismic_box_dlnVpVs_pct": 1.7177571912808012,
+  "fortuna_box_dlnVp_pct": 1.0582667629555245,
+  "fortuna_box_dlnVpVs_pct": 1.2170498316315879,
+  "deep_west_dlnVp_pct": 1.555276959733993,
+  "deep_west_dlnVpVs_pct": 0.8753152671995643,
+  "deep_east_dlnVp_pct": 0.8867874333895043,
+  "deep_east_dlnVpVs_pct": 1.05591612855099,
+  "control_south_dlnVp_pct": 1.1836374637305718,
+  "control_south_dlnVpVs_pct": 0.9191623833343149,
+  "fault_zone_dlnVp_pct": 0.6567800674275925,
+  "fault_zone_dlnVpVs_pct": 0.5440666397542357,
+  "beside_south_dlnVp_pct": 0.7377193752990483,
+  "beside_south_dlnVpVs_pct": 0.37904526847462505,
+  "beside_north_dlnVp_pct": 0.633731102095218,
+  "beside_north_dlnVpVs_pct": 0.5504940383024345,
+  "slip_south_dlnVp_pct": 1.1119652585602897,
+  "slip_south_dlnVpVs_pct": 1.0087735315997979,
+  "slip_north_dlnVp_pct": 1.468132101771152,
+  "slip_north_dlnVpVs_pct": 1.0985543275685234,
+  "east_dlnVp_pct": 0.5182822093586562,
+  "east_dlnVpVs_pct": 0.45558883790807225,
+  "west_dlnVp_pct": 0.9972310074483184,
+  "west_dlnVpVs_pct": 0.6954947305607192,
+  "east_band_dlnVp_pct": 0.5793114562426701,
+  "east_band_dlnVpVs_pct": 0.7855147424775906,
+  "west_band_dlnVp_pct": 1.0050296759131143,
+  "west_band_dlnVpVs_pct": 0.8104422628245853,
+  "fault_minus_beside_dlnVp_pct": 0.3632334879924526,
+  "fault_minus_beside_dlnVpVs_pct": 0.4035114785917521,
+  "slip_minus_beside_dlnVp_pct": 0.5219218243822052,
+  "slip_minus_beside_dlnVpVs_pct": 0.48486706101958404,
+  "east_minus_west_dlnVp_pct": 0.8786687730445092,
+  "east_minus_west_dlnVpVs_pct": 0.7515370322173164,
+  "east_minus_west_band_dlnVp_pct": 1.0034135499441803,
+  "east_minus_west_band_dlnVpVs_pct": 1.201554645124946
+ },
+ "checkerboard": {
+  "u_aligned_fine": {
+   "n": 442,
+   "corr": 0.845730949985191,
+   "slope": 0.8388878086648971,
+   "sign_ok": 0.9476439790575916
+  },
+  "u_aligned_R>=0.3": {
+   "n": 417,
+   "corr": 0.8635899691834374,
+   "slope": 0.8767283113769248,
+   "sign_ok": 0.9637883008356546
+  },
+  "u_aligned_R>=0.5": {
+   "n": 382,
+   "corr": 0.8722809600039576,
+   "slope": 0.9076063560905044,
+   "sign_ok": 0.9696048632218845
+  },
+  "u_shifted_fine": {
+   "n": 442,
+   "corr": 0.790758099028275,
+   "slope": 0.8923310877466778,
+   "sign_ok": 0.9216710182767625
+  },
+  "u_shifted_R>=0.3": {
+   "n": 417,
+   "corr": 0.8163087093645709,
+   "slope": 0.9384251638815083,
+   "sign_ok": 0.9390581717451524
+  },
+  "u_shifted_R>=0.5": {
+   "n": 382,
+   "corr": 0.8358360898786195,
+   "slope": 0.9756098818876909,
+   "sign_ok": 0.9525222551928784
+  },
+  "u_aligned_nonoise_fine": {
+   "n": 442,
+   "corr": 0.8582451893178299,
+   "slope": 0.8474016057462684,
+   "sign_ok": 0.9581151832460733
+  },
+  "u_aligned_nonoise_R>=0.3": {
+   "n": 417,
+   "corr": 0.8721086599040718,
+   "slope": 0.8837439865962506,
+   "sign_ok": 0.9693593314763231
+  },
+  "u_aligned_nonoise_R>=0.5": {
+   "n": 382,
+   "corr": 0.8802458240340584,
+   "slope": 0.9147792217378325,
+   "sign_ok": 0.9726443768996961
+  },
+  "r_aligned_fine": {
+   "n": 442,
+   "corr": 0.8476456886078493,
+   "slope": 0.7635274476354782,
+   "sign_ok": 0.9424083769633508
+  },
+  "r_aligned_R>=0.3": {
+   "n": 394,
+   "corr": 0.8746665220437742,
+   "slope": 0.8215905210770671,
+   "sign_ok": 0.961764705882353
+  },
+  "r_aligned_R>=0.5": {
+   "n": 357,
+   "corr": 0.891480981213617,
+   "slope": 0.8543081871591347,
+   "sign_ok": 0.9709677419354839
+  },
+  "r_shifted_fine": {
+   "n": 442,
+   "corr": 0.8019425756996291,
+   "slope": 0.7879033921964625,
+   "sign_ok": 0.9216710182767625
+  },
+  "r_shifted_R>=0.3": {
+   "n": 394,
+   "corr": 0.8494120213393263,
+   "slope": 0.8671843748462222,
+   "sign_ok": 0.9501466275659824
+  },
+  "r_shifted_R>=0.5": {
+   "n": 357,
+   "corr": 0.8623554511521537,
+   "slope": 0.8978655653297427,
+   "sign_ok": 0.9554140127388535
+  },
+  "r_aligned_nonoise_fine": {
+   "n": 442,
+   "corr": 0.8541655237062897,
+   "slope": 0.7515044047527347,
+   "sign_ok": 0.9345549738219895
+  },
+  "r_aligned_nonoise_R>=0.3": {
+   "n": 394,
+   "corr": 0.8828430307549266,
+   "slope": 0.8126477311039133,
+   "sign_ok": 0.9558823529411765
+  },
+  "r_aligned_nonoise_R>=0.5": {
+   "n": 357,
+   "corr": 0.8998185927046932,
+   "slope": 0.8516224640013039,
+   "sign_ok": 0.9709677419354839
+  }
+ },
+ "jackknife_blocks": {
+  "slip_patch_dlnVp_pct": {
+   "main": 1.601232203146715,
+   "jk_sd": 0.9547090265277915,
+   "min": 1.261029951274395,
+   "max": 2.383381873369217,
+   "station_min": "PETL",
+   "station_max": "KCT"
+  },
+  "slip_patch_dlnVpVs_pct": {
+   "main": -1.6070019054367717,
+   "jk_sd": 0.8477643094211316,
+   "min": -1.8640056252479553,
+   "max": -0.9222844615578651,
+   "station_min": "JCC",
+   "station_max": "KCT"
+  },
+  "interseismic_box_dlnVp_pct": {
+   "main": 2.9031325574267317,
+   "jk_sd": 1.0893767188568493,
+   "min": 2.3443004116415977,
+   "max": 3.498004376888275,
+   "station_min": "RBOW",
+   "station_max": "KCT"
+  },
+  "interseismic_box_dlnVpVs_pct": {
+   "main": -1.6076401984959459,
+   "jk_sd": 0.9914552170740201,
+   "min": -2.138306200504303,
+   "max": -1.189119927585125,
+   "station_min": "JCC",
+   "station_max": "KHMB"
+  },
+  "fortuna_box_dlnVp_pct": {
+   "main": 0.7294571461909333,
+   "jk_sd": 0.9710236100158588,
+   "min": 0.2257294487208128,
+   "max": 1.078088954091072,
+   "station_min": "B049",
+   "station_max": "JCC"
+  },
+  "fortuna_box_dlnVpVs_pct": {
+   "main": -0.25923469597256354,
+   "jk_sd": 0.8211007262508419,
+   "min": -0.583020132035017,
+   "max": 0.22903792560100555,
+   "station_min": "B046",
+   "station_max": "KHBB"
+  },
+  "deep_west_dlnVp_pct": {
+   "main": -2.6925110369730993,
+   "jk_sd": 0.9971215921305645,
+   "min": -2.9950622469186783,
+   "max": -1.94502305239439,
+   "station_min": "RBOW",
+   "station_max": "KCT"
+  },
+  "deep_west_dlnVpVs_pct": {
+   "main": -3.102665650037016,
+   "jk_sd": 0.5320610941562417,
+   "min": -3.3434126526117325,
+   "max": -2.9098495841026306,
+   "station_min": "B045",
+   "station_max": "PETL"
+  },
+  "deep_east_dlnVp_pct": {
+   "main": -0.7571756572084596,
+   "jk_sd": 0.7709384135124278,
+   "min": -1.1563540436327457,
+   "max": -0.3160681342706084,
+   "station_min": "PETL",
+   "station_max": "KCT"
+  },
+  "deep_east_dlnVpVs_pct": {
+   "main": -1.4803948970733207,
+   "jk_sd": 0.6942396300190999,
+   "min": -1.8443308770656586,
+   "max": -1.2627213262021542,
+   "station_min": "KCT",
+   "station_max": "KHMB"
+  },
+  "control_south_dlnVp_pct": {
+   "main": 1.0817270636001468,
+   "jk_sd": 0.9244438835859845,
+   "min": 0.7263279519975185,
+   "max": 1.7805194482207298,
+   "station_min": "PETL",
+   "station_max": "KCT"
+  },
+  "control_south_dlnVpVs_pct": {
+   "main": -2.085352868988897,
+   "jk_sd": 0.5090820243425033,
+   "min": -2.329885773360729,
+   "max": -1.8503662198781967,
+   "station_min": "JCC",
+   "station_max": "KHMB"
+  },
+  "fault_zone_dlnVp_pct": {
+   "main": -0.1797972640959129,
+   "jk_sd": 0.5672019196456387,
+   "min": -0.425858935341239,
+   "max": 0.13292469084262848,
+   "station_min": "PETL",
+   "station_max": "KCT"
+  },
+  "fault_zone_dlnVpVs_pct": {
+   "main": -1.9194467394971735,
+   "jk_sd": 0.2880907095888577,
+   "min": -2.010555937886238,
+   "max": -1.803620532155037,
+   "station_min": "JCC",
+   "station_max": "KCT"
+  },
+  "beside_south_dlnVp_pct": {
+   "main": -0.2594839962321202,
+   "jk_sd": 0.6051377107400211,
+   "min": -0.47136014327406883,
+   "max": 0.16775177791714668,
+   "station_min": "PETL",
+   "station_max": "KCT"
+  },
+  "beside_south_dlnVpVs_pct": {
+   "main": -1.562608311742958,
+   "jk_sd": 0.2900451927523014,
+   "min": -1.684662513434887,
+   "max": -1.4423969201743603,
+   "station_min": "JCC",
+   "station_max": "KHMB"
+  },
+  "beside_north_dlnVp_pct": {
+   "main": -1.6700308892580384,
+   "jk_sd": 0.7821290395809798,
+   "min": -2.06003300845623,
+   "max": -1.3098934665322304,
+   "station_min": "1586",
+   "station_max": "KCT"
+  },
+  "beside_north_dlnVpVs_pct": {
+   "main": -2.7094523031315028,
+   "jk_sd": 0.45005640072839287,
+   "min": -2.835584245622158,
+   "max": -2.3952025920152664,
+   "station_min": "DMOR",
+   "station_max": "KHMB"
+  },
+  "slip_south_dlnVp_pct": {
+   "main": 1.392620668612234,
+   "jk_sd": 0.9260854247036525,
+   "min": 1.0438412427902222,
+   "max": 2.0519033074378967,
+   "station_min": "PETL",
+   "station_max": "KCT"
+  },
+  "slip_south_dlnVpVs_pct": {
+   "main": -2.020329477781208,
+   "jk_sd": 0.6380918040502624,
+   "min": -2.3561734706163406,
+   "max": -1.7533885315060616,
+   "station_min": "JCC",
+   "station_max": "KHMB"
+  },
+  "slip_north_dlnVp_pct": {
+   "main": 0.8860795614724843,
+   "jk_sd": 1.5409220454909847,
+   "min": -0.10953769087791443,
+   "max": 1.786131039261818,
+   "station_min": "1586",
+   "station_max": "KCT"
+  },
+  "slip_north_dlnVpVs_pct": {
+   "main": -2.5829129181551598,
+   "jk_sd": 0.8360542695590548,
+   "min": -2.837310917675495,
+   "max": -1.9663233309984207,
+   "station_min": "PETL",
+   "station_max": "KCT"
+  },
+  "east_dlnVp_pct": {
+   "main": -0.7444060514517287,
+   "jk_sd": 0.38569476115584966,
+   "min": -0.9513752534985542,
+   "max": -0.6325836293399334,
+   "station_min": "PETL",
+   "station_max": "LGP"
+  },
+  "east_dlnVpVs_pct": {
+   "main": -0.32364836825228077,
+   "jk_sd": 0.33787825298264124,
+   "min": -0.4261484369635582,
+   "max": -0.1714929472655058,
+   "station_min": "15821",
+   "station_max": "KHBB"
+  },
+  "west_dlnVp_pct": {
+   "main": 1.2304186145351623,
+   "jk_sd": 0.8632686964853108,
+   "min": 1.0383718647062778,
+   "max": 1.9574185833334923,
+   "station_min": "KCR",
+   "station_max": "KCT"
+  },
+  "west_dlnVpVs_pct": {
+   "main": -2.029182796600573,
+   "jk_sd": 0.6257367599903944,
+   "min": -2.3334115743637085,
+   "max": -1.5718454495072365,
+   "station_min": "JCC",
+   "station_max": "KCT"
+  },
+  "east_band_dlnVp_pct": {
+   "main": -0.13182588782550522,
+   "jk_sd": 0.5570052542768883,
+   "min": -0.41164043359458447,
+   "max": 0.0018534859918872826,
+   "station_min": "KCT",
+   "station_max": "LGP"
+  },
+  "east_band_dlnVpVs_pct": {
+   "main": -0.9200981729689081,
+   "jk_sd": 0.549883832826324,
+   "min": -1.1300492100417614,
+   "max": -0.6118358578532934,
+   "station_min": "KNEE",
+   "station_max": "KHBB"
+  },
+  "west_band_dlnVp_pct": {
+   "main": 1.7905048531817167,
+   "jk_sd": 0.7869289839667776,
+   "min": 1.5488531440496445,
+   "max": 2.410985343158245,
+   "station_min": "KCR",
+   "station_max": "KCT"
+  },
+  "west_band_dlnVpVs_pct": {
+   "main": -1.6031007510630775,
+   "jk_sd": 0.7018633576986373,
+   "min": -1.8934864550828934,
+   "max": -1.0836363770067692,
+   "station_min": "JCC",
+   "station_max": "KCT"
+  },
+  "fault_minus_beside_dlnVp_pct": {
+   "main": 0.7849601786491665,
+   "jk_sd": 0.3706348650035461,
+   "min": 0.6176767172291875,
+   "max": 0.9820692299399525,
+   "station_min": "KNEE",
+   "station_max": "1586"
+  },
+  "fault_minus_beside_dlnVpVs_pct": {
+   "main": 0.21658356794005673,
+   "jk_sd": 0.32984022020161613,
+   "min": 0.0566206406801939,
+   "max": 0.37376172840595245,
+   "station_min": "KHMB",
+   "station_max": "DMOR"
+  },
+  "slip_minus_beside_dlnVp_pct": {
+   "main": 0.46188208810435594,
+   "jk_sd": 0.6561416401614439,
+   "min": 0.34111617133021355,
+   "max": 1.0572317522019148,
+   "station_min": "KNEE",
+   "station_max": "1586"
+  },
+  "slip_minus_beside_dlnVpVs_pct": {
+   "main": 0.6946192925314123,
+   "jk_sd": 0.5056694779443182,
+   "min": 0.46433890238404274,
+   "max": 0.9976943954825401,
+   "station_min": "KMPB",
+   "station_max": "KCT"
+  },
+  "east_minus_west_dlnVp_pct": {
+   "main": -1.9748246659868909,
+   "jk_sd": 0.8744414915961843,
+   "min": -2.750557381659746,
+   "max": -1.7418654169887304,
+   "station_min": "KCT",
+   "station_max": "KSM"
+  },
+  "east_minus_west_dlnVpVs_pct": {
+   "main": 1.7055344283482923,
+   "jk_sd": 0.7266447315059271,
+   "min": 1.219859393313527,
+   "max": 2.0653764251619577,
+   "station_min": "KCT",
+   "station_max": "JCC"
+  },
+  "east_minus_west_band_dlnVp_pct": {
+   "main": -1.922330741007222,
+   "jk_sd": 1.0464932381574341,
+   "min": -2.8226257767528296,
+   "max": -1.6700197127647698,
+   "station_min": "KCT",
+   "station_max": "KSM"
+  },
+  "east_minus_west_band_dlnVpVs_pct": {
+   "main": 0.6830025780941694,
+   "jk_sd": 0.8869992709982737,
+   "min": 0.08926400914788246,
+   "max": 1.0114861652255058,
+   "station_min": "KCT",
+   "station_max": "JCC"
+  }
+ },
+ "furlong": {
+  "n": 394,
+  "VpVs_furlong_mean": 1.7769604139851964,
+  "VpVs_furlong_sd": 0.013585889031653073,
+  "VpVs_model_mean": 1.755107580857469,
+  "VpVs_model_sd": 0.04380754302347503,
+  "corr_VpVs": 0.17574506138540294,
+  "blocks": {
+   "slip_patch": {
+    "VpVs_furlong": 1.7833909006612036,
+    "VpVs_model": 1.751680686039161,
+    "R_VpVs": 0.9500830661747244,
+    "jk_sd_pct": 0.8477643094211316
+   },
+   "interseismic_box": {
+    "VpVs_furlong": 1.7810451267114722,
+    "VpVs_model": 1.7516127978913258,
+    "R_VpVs": 0.9949039612142747,
+    "jk_sd_pct": 0.9914552170740201
+   },
+   "fortuna_box": {
+    "VpVs_furlong": 1.7899302768205085,
+    "VpVs_model": 1.7754293511989978,
+    "R_VpVs": 0.9719406714786034,
+    "jk_sd_pct": 0.8211007262508419
+   },
+   "deep_west": {
+    "VpVs_furlong": 1.7797567717074616,
+    "VpVs_model": 1.7259980002821462,
+    "R_VpVs": 0.7814867539014932,
+    "jk_sd_pct": 0.5320610941562417
+   },
+   "deep_east": {
+    "VpVs_furlong": 1.7693045734182618,
+    "VpVs_model": 1.754032211674658,
+    "R_VpVs": 0.9649488243913574,
+    "jk_sd_pct": 0.6942396300190999
+   },
+   "control_south": {
+    "VpVs_furlong": 1.781778928886185,
+    "VpVs_model": 1.7434392372445582,
+    "R_VpVs": 0.9827058780020497,
+    "jk_sd_pct": 0.5090820243425033
+   },
+   "fault_zone": {
+    "VpVs_furlong": 1.7775052569927934,
+    "VpVs_model": 1.7465263074193327,
+    "R_VpVs": 0.7590096507583151,
+    "jk_sd_pct": 0.2880907095888577
+   },
+   "beside_south": {
+    "VpVs_furlong": 1.7760055245986561,
+    "VpVs_model": 1.7528249683807815,
+    "R_VpVs": 0.9151495725980071,
+    "jk_sd_pct": 0.2900451927523014
+   },
+   "beside_north": {
+    "VpVs_furlong": 1.7753813165262184,
+    "VpVs_model": 1.7331907469836878,
+    "R_VpVs": 0.738347399384823,
+    "jk_sd_pct": 0.45005640072839287
+   },
+   "slip_south": {
+    "VpVs_furlong": 1.7824941362001374,
+    "VpVs_model": 1.7445754698561893,
+    "R_VpVs": 0.9830990763205353,
+    "jk_sd_pct": 0.6380918040502624
+   },
+   "slip_north": {
+    "VpVs_furlong": 1.7817675039617014,
+    "VpVs_model": 1.7348016402239748,
+    "R_VpVs": 0.8043414871967807,
+    "jk_sd_pct": 0.8360542695590548
+   },
+   "east": {
+    "VpVs_furlong": 1.7843817652630982,
+    "VpVs_model": 1.7746030586048216,
+    "R_VpVs": 0.824838342035514,
+    "jk_sd_pct": 0.33787825298264124
+   },
+   "west": {
+    "VpVs_furlong": 1.7817292158255378,
+    "VpVs_model": 1.7443616106851463,
+    "R_VpVs": 0.8424398929212354,
+    "jk_sd_pct": 0.6257367599903944
+   },
+   "east_band": {
+    "VpVs_furlong": 1.7863054398797833,
+    "VpVs_model": 1.7640060108867317,
+    "R_VpVs": 0.7653471403127021,
+    "jk_sd_pct": 0.549883832826324
+   },
+   "west_band": {
+    "VpVs_furlong": 1.7820557495172595,
+    "VpVs_model": 1.7517347647000872,
+    "R_VpVs": 0.8390057508674132,
+    "jk_sd_pct": 0.7018633576986373
+   }
+  }
+ },
+ "insitu_absolute_value_usable": {
+  "insitu_cc07.json": {
+   "slip_patch": false,
+   "slip_patch_W": false,
+   "slip_patch_E": false,
+   "control_south": false,
+   "interseismic_box": false,
+   "deep_east": false,
+   "fortuna_2014": false
+  },
+  "insitu_cc07_ccpos.json": {
+   "slip_patch": false,
+   "slip_patch_W": false,
+   "slip_patch_E": false,
+   "control_south": false,
+   "interseismic_box": false,
+   "deep_east": false,
+   "fortuna_2014": false
+  },
+  "insitu_cc08.json": {
+   "slip_patch": false,
+   "slip_patch_W": false,
+   "slip_patch_E": false,
+   "control_south": false,
+   "interseismic_box": false,
+   "deep_east": false,
+   "fortuna_2014": false
+  },
+  "insitu_cc08_ccpos.json": {
+   "slip_patch": false,
+   "slip_patch_W": false,
+   "slip_patch_E": false,
+   "control_south": false,
+   "interseismic_box": false,
+   "deep_east": false,
+   "fortuna_2014": false
+  }
+ },
+ "insitu_note": "no in-situ block has a usable absolute Vp/Vs: no independent check of the level",
+ "plane_cells": {
+  "n_plane": 140,
+  "n_resolved": 122,
+  "n_jk_lt_2pct": 101,
+  "VpVs_p05": 1.6755265816763785,
+  "VpVs_p50": 1.7470998974434053,
+  "VpVs_p95": 1.7959842205480603,
+  "jk_sd_median_pct": 1.3119026087224483,
+  "jk_sd_max_pct": 4.154034331440926,
+  "signflip_sd_median_pct": 0.8130590159014687
+ },
+ "source_region": {
+  "mean_VpVs_resolved": 1.755107580857469,
+  "range_over_variants": [
+   1.753513872207604,
+   1.763821534587597
+  ]
+ },
+ "runtime_s": 97.22203159332275
+}

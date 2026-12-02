@@ -1,0 +1,422 @@
+{
+ "params": {
+  "rays": "/home/seismic/LFE/data/sci/ferndale_4d_all56_cc",
+  "reloc": "/home/seismic/LFE/data/sci/ferndale_hypodd/run_cc_main/reloc.csv",
+  "out": "/home/seismic/LFE/data/sci/ferndale_vpvs_ts",
+  "tag": "v2_ccpos_f",
+  "regions": [
+   "aftershock",
+   "faultcross"
+  ],
+  "max_sep": 1.5,
+  "err_floor": 0.003,
+  "nboot": 300,
+  "nsyn": 30,
+  "nshuffle": 150,
+  "syn_noise": 0.7,
+  "procs": 14,
+  "hn_sp": "",
+  "sp_base": "ferndale_ccdt_v2",
+  "hn_era_major": "column",
+  "hn_rays": "",
+  "quick": false,
+  "min_sta": 5,
+  "max_sep_link": 1.5,
+  "sp": "",
+  "sel": "sel_main"
+ },
+ "regions": {
+  "aftershock": {
+   "cc08": {
+    "rows": 6428,
+    "stations_fixed": [
+     "BK.HAYF",
+     "BK.KNEE",
+     "BK.PRDS",
+     "NC.KCT",
+     "NC.KHBB",
+     "NC.KHMB",
+     "NC.KMPB",
+     "NC.KMR",
+     "PB.B045",
+     "PB.B046",
+     "PB.B047",
+     "PB.B049",
+     "PB.B932",
+     "PB.B935"
+    ],
+    "stations_all": 34,
+    "pairs_ge5": 338,
+    "labels": [
+     "A",
+     "B",
+     "D",
+     "E",
+     "F",
+     "HI"
+    ],
+    "edges": [
+     "2022-12-20T10:34",
+     "2022-12-23T10:34",
+     "2023-01-19T10:34",
+     "2023-03-20T10:34",
+     "2023-12-20T10:34",
+     "2024-12-05T18:44",
+     "2027-01-01T00:00"
+    ],
+    "ref": [
+     "E"
+    ],
+    "declared": [
+     "recovery: E minus A",
+     "M7.0 step: HI minus F"
+    ],
+    "floors": [
+     "floor: F late minus F early"
+    ]
+   },
+   "cc07": {
+    "rows": 8682,
+    "stations_fixed": [
+     "BK.HAYF",
+     "BK.KNEE",
+     "BK.PRDS",
+     "NC.KCT",
+     "NC.KHBB",
+     "NC.KHMB",
+     "NC.KMPB",
+     "NC.KMR",
+     "PB.B045",
+     "PB.B046",
+     "PB.B047",
+     "PB.B049",
+     "PB.B932",
+     "PB.B935"
+    ],
+    "stations_all": 35,
+    "pairs_ge5": 443,
+    "labels": [
+     "A",
+     "B",
+     "D",
+     "E",
+     "F",
+     "HI"
+    ],
+    "edges": [
+     "2022-12-20T10:34",
+     "2022-12-23T10:34",
+     "2023-01-19T10:34",
+     "2023-03-20T10:34",
+     "2023-12-20T10:34",
+     "2024-12-05T18:44",
+     "2027-01-01T00:00"
+    ],
+    "ref": [
+     "E"
+    ],
+    "declared": [
+     "recovery: E minus A",
+     "M7.0 step: HI minus F"
+    ],
+    "floors": [
+     "floor: F late minus F early"
+    ]
+   },
+   "wide": {
+    "rows": 15279,
+    "stations_fixed": [
+     "BK.HAYF",
+     "BK.KNEE",
+     "BK.PRDS",
+     "BK.RBOW",
+     "NC.KHBB",
+     "NC.KHMB",
+     "NC.KMPB",
+     "PB.B046",
+     "PB.B049",
+     "PB.B932",
+     "PB.B935"
+    ],
+    "stations_all": 35,
+    "pairs_ge5": 640,
+    "labels": [
+     "A1",
+     "A2",
+     "B",
+     "D",
+     "E",
+     "F",
+     "H",
+     "I"
+    ],
+    "edges": [
+     "2022-12-20T10:34",
+     "2022-12-20T17:46",
+     "2022-12-23T10:34",
+     "2023-01-19T10:34",
+     "2023-03-20T10:34",
+     "2023-12-20T10:34",
+     "2024-12-05T18:44",
+     "2025-12-05T18:44",
+     "2027-01-01T00:00"
+    ],
+    "ref": [
+     "E"
+    ],
+    "declared": [
+     "recovery: E minus A1",
+     "M7.0 step: H minus F"
+    ],
+    "floors": [
+     "floor: F late minus F early"
+    ]
+   }
+  },
+  "faultcross": {
+   "cc08": {
+    "rows": 4158,
+    "stations_fixed": [
+     "BK.BJES",
+     "BK.BLAS",
+     "BK.BRIC",
+     "BK.DLIK",
+     "BK.DMOR",
+     "BK.GHOP",
+     "BK.HAYF",
+     "BK.HUNT",
+     "BK.JCC",
+     "BK.KNEE",
+     "BK.PETL",
+     "BK.PRDS",
+     "BK.RBOW",
+     "BK.RVIT",
+     "BK.WEAV",
+     "BK.WLKR",
+     "NC.KCPB",
+     "NC.KCT",
+     "NC.KHBB",
+     "NC.KHMB",
+     "NC.KMPB",
+     "NC.KMR",
+     "NC.KRP",
+     "PB.B045",
+     "PB.B046",
+     "PB.B047",
+     "PB.B049",
+     "PB.B932",
+     "PB.B933",
+     "PB.B935"
+    ],
+    "stations_all": 31,
+    "pairs_ge5": 361,
+    "labels": [
+     "P1",
+     "_gap2017",
+     "P2",
+     "P3a",
+     "P3b",
+     "P4",
+     "P5"
+    ],
+    "edges": [
+     "2015-01-01T00:00",
+     "2017-01-01T00:00",
+     "2018-01-01T00:00",
+     "2021-12-20T20:10",
+     "2022-01-27T00:00",
+     "2022-12-20T10:34",
+     "2024-12-05T18:44",
+     "2027-01-01T00:00"
+    ],
+    "ref": [
+     "P2"
+    ],
+    "declared": [
+     "across the M6.4: P4 minus P3b",
+     "across the M7.0: P5 minus P4"
+    ],
+    "floors": [
+     "floor: P3b minus P3a",
+     "floor: P3a minus P2",
+     "floor: P2 minus P1"
+    ]
+   },
+   "cc07": {
+    "rows": 5416,
+    "stations_fixed": [
+     "BK.BJES",
+     "BK.BLAS",
+     "BK.BRIC",
+     "BK.DLIK",
+     "BK.DMOR",
+     "BK.GHOP",
+     "BK.HAYF",
+     "BK.HUNT",
+     "BK.JCC",
+     "BK.KNEE",
+     "BK.PETL",
+     "BK.PRDS",
+     "BK.RBOW",
+     "BK.RVIT",
+     "BK.WEAV",
+     "BK.WLKR",
+     "NC.KCPB",
+     "NC.KCT",
+     "NC.KHBB",
+     "NC.KHMB",
+     "NC.KMPB",
+     "NC.KMR",
+     "NC.KRP",
+     "PB.B045",
+     "PB.B046",
+     "PB.B047",
+     "PB.B049",
+     "PB.B932",
+     "PB.B933",
+     "PB.B935"
+    ],
+    "stations_all": 31,
+    "pairs_ge5": 489,
+    "labels": [
+     "P1",
+     "_gap2017",
+     "P2",
+     "P3a",
+     "P3b",
+     "P4",
+     "P5"
+    ],
+    "edges": [
+     "2015-01-01T00:00",
+     "2017-01-01T00:00",
+     "2018-01-01T00:00",
+     "2021-12-20T20:10",
+     "2022-01-27T00:00",
+     "2022-12-20T10:34",
+     "2024-12-05T18:44",
+     "2027-01-01T00:00"
+    ],
+    "ref": [
+     "P2"
+    ],
+    "declared": [
+     "across the M6.4: P4 minus P3b",
+     "across the M7.0: P5 minus P4"
+    ],
+    "floors": [
+     "floor: P3b minus P3a",
+     "floor: P3a minus P2",
+     "floor: P2 minus P1"
+    ]
+   },
+   "wide": {
+    "rows": 7910,
+    "stations_fixed": [
+     "BK.BJES",
+     "BK.BLAS",
+     "BK.BRIC",
+     "BK.DLIK",
+     "BK.DMOR",
+     "BK.GHOP",
+     "BK.HAYF",
+     "BK.HUNT",
+     "BK.JCC",
+     "BK.KNEE",
+     "BK.PETL",
+     "BK.PRDS",
+     "BK.RBOW",
+     "BK.RVIT",
+     "BK.WEAV",
+     "BK.WLKR",
+     "NC.KCPB",
+     "NC.KCT",
+     "NC.KHBB",
+     "NC.KHMB",
+     "NC.KMPB",
+     "NC.KMR",
+     "NC.KRP",
+     "PB.B045",
+     "PB.B046",
+     "PB.B047",
+     "PB.B049",
+     "PB.B932",
+     "PB.B933",
+     "PB.B934",
+     "PB.B935"
+    ],
+    "stations_all": 31,
+    "pairs_ge5": 746,
+    "labels": [
+     "P1",
+     "_gap2017",
+     "P2",
+     "P3a",
+     "P3b",
+     "P4",
+     "P5"
+    ],
+    "edges": [
+     "2015-01-01T00:00",
+     "2017-01-01T00:00",
+     "2018-01-01T00:00",
+     "2021-12-20T20:10",
+     "2022-01-27T00:00",
+     "2022-12-20T10:34",
+     "2024-12-05T18:44",
+     "2027-01-01T00:00"
+    ],
+    "ref": [
+     "P2"
+    ],
+    "declared": [
+     "across the M6.4: P4 minus P3b",
+     "across the M7.0: P5 minus P4"
+    ],
+    "floors": [
+     "floor: P3b minus P3a",
+     "floor: P3a minus P2",
+     "floor: P2 minus P1"
+    ]
+   }
+  }
+ },
+ "blocks": {
+  "aftershock": {
+   "x": [
+    -10,
+    35
+   ],
+   "y": [
+    -3,
+    3
+   ],
+   "z": [
+    14,
+    24
+   ]
+  },
+  "faultcross": {
+   "x": [
+    -10,
+    35
+   ],
+   "y": [
+    -3,
+    3
+   ],
+   "z": [
+    12,
+    24
+   ]
+  }
+ },
+ "main": {
+  "aftershock": "wide",
+  "faultcross": "wide"
+ },
+ "main_kind": {
+  "aftershock": "ms",
+  "faultcross": "pct"
+ }
+}

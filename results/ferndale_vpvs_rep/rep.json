@@ -1,0 +1,102 @@
+{
+ "params": {
+  "procs": 14,
+  "prior": 0.03,
+  "min_sta": 4,
+  "nboot": 300,
+  "nshuffle": 150,
+  "nsyn": 30,
+  "npseudo": 100,
+  "quick": false
+ },
+ "on_fault": {
+  "x": [
+   -10,
+   35
+  ],
+  "y": [
+   -3,
+   3
+  ],
+  "z": [
+   12,
+   28
+  ]
+ },
+ "near": {
+  "x": [
+   -15,
+   40
+  ],
+  "y": [
+   -12,
+   12
+  ],
+  "z": [
+   12,
+   28
+  ]
+ },
+ "products": {
+  "hn_NE_major": [
+   "ferndale_ccdt_hn_v2_s07",
+   "sel_NE",
+   false,
+   "column"
+  ],
+  "NE_noHN": [
+   "ferndale_ccdt_v2_s07",
+   "sel_NE",
+   false,
+   ""
+  ],
+  "main_sameera_cc07": [
+   "ferndale_ccdt_v2_s07",
+   "sel_main",
+   true,
+   ""
+  ],
+  "main_sameera_cc08": [
+   "ferndale_ccdt_v2",
+   "sel_main",
+   true,
+   ""
+  ],
+  "hn_NE_strict": [
+   "ferndale_ccdt_hn_v2_s07",
+   "sel_NE",
+   false,
+   ""
+  ]
+ },
+ "main": [
+  "hn_NE_major",
+  "fixed_90"
+ ],
+ "n_pairs": 212,
+ "n_fam": 41,
+ "ms_per_pct": 13.457336930979626,
+ "near_stations": [
+  "BK.WLKR",
+  "CE.89255",
+  "CE.89462",
+  "NC.KCT",
+  "NC.KMPB",
+  "NP.1023",
+  "NP.15820",
+  "NP.15821",
+  "NP.1586",
+  "NP.1725",
+  "PB.B046"
+ ],
+ "hn_stations": [
+  "CE.89255",
+  "CE.89462",
+  "CE.89781",
+  "NP.1023",
+  "NP.15820",
+  "NP.15821",
+  "NP.1586",
+  "NP.1725"
+ ]
+}

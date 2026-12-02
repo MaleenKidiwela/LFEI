@@ -1,0 +1,237 @@
+{
+ "params": {
+  "sp": "data/sci/ferndale_ccdt_s07",
+  "out": "/home/seismic/LFE/data/sci/ferndale_vpvs_cc",
+  "tag": "cc07_ccpos",
+  "sel": "sel_main",
+  "all_eras": false,
+  "min_sta": 4,
+  "min_pairs": 10,
+  "min_rows_sta": 8,
+  "max_sep": 1.0,
+  "nboot": 300,
+  "nsyn": 20,
+  "skip_rate": 0.02,
+  "procs": 8,
+  "reloc": "data/sci/ferndale_hypodd/run_cc_main/reloc.csv",
+  "verdict_max": 0.03,
+  "quick": false,
+  "max_sep_load": 1.5
+ },
+ "true": 1.78,
+ "epochs": [
+  [
+   "E1a",
+   "2014-01-01"
+  ],
+  [
+   "E1b",
+   "2019-01-01"
+  ],
+  [
+   "E2",
+   "2021-12-20 20:10"
+  ],
+  [
+   "E3a",
+   "2022-12-20 10:34"
+  ],
+  [
+   "E3b",
+   "2023-01-19 10:34"
+  ],
+  [
+   "E5",
+   "2024-12-05 18:44"
+  ]
+ ],
+ "blocks": {
+  "slip_patch": {
+   "x": [
+    0,
+    16
+   ],
+   "y": [
+    -2,
+    2
+   ],
+   "z": [
+    14,
+    22
+   ]
+  },
+  "slip_patch_W": {
+   "x": [
+    0,
+    8
+   ],
+   "y": [
+    -2,
+    2
+   ],
+   "z": [
+    14,
+    22
+   ]
+  },
+  "slip_patch_E": {
+   "x": [
+    8,
+    16
+   ],
+   "y": [
+    -2,
+    2
+   ],
+   "z": [
+    14,
+    22
+   ]
+  },
+  "control_south": {
+   "x": [
+    0,
+    16
+   ],
+   "y": [
+    -8,
+    -4
+   ],
+   "z": [
+    14,
+    22
+   ]
+  },
+  "interseismic_box": {
+   "x": [
+    5,
+    10
+   ],
+   "y": [
+    -7,
+    -4
+   ],
+   "z": [
+    17,
+    20
+   ]
+  },
+  "deep_west": {
+   "x": [
+    -15,
+    3
+   ],
+   "y": [
+    -12,
+    -3
+   ],
+   "z": [
+    22,
+    28
+   ]
+  },
+  "deep_east": {
+   "x": [
+    3,
+    20
+   ],
+   "y": [
+    -12,
+    -3
+   ],
+   "z": [
+    22,
+    28
+   ]
+  }
+ },
+ "verdict": {
+  "slip_patch": {
+   "synth_bias": 0.00752346350966393,
+   "synth_sd": 0.02221338690647022,
+   "boot_sd": 0.02030264163699299,
+   "synth_ok": true,
+   "sep_spread": 0.06685615845914805,
+   "sep_ok": false,
+   "cc_spread": 0.07040821120139351,
+   "cc_ok": false,
+   "comp_spread": 0.11526285496476629,
+   "comp_ok": false,
+   "absolute_value_usable": false
+  },
+  "slip_patch_W": {
+   "synth_bias": 0.006308847744391333,
+   "synth_sd": 0.02201863768265428,
+   "boot_sd": 0.019515405866373972,
+   "synth_ok": true,
+   "sep_spread": 0.12328586344098169,
+   "sep_ok": false,
+   "cc_spread": 0.0743030167825669,
+   "cc_ok": false,
+   "comp_spread": 0.10664851660262209,
+   "comp_ok": false,
+   "absolute_value_usable": false
+  },
+  "slip_patch_E": {
+   "synth_bias": 0.004747591703566645,
+   "synth_sd": 0.025745625611290495,
+   "boot_sd": 0.1340354222239204,
+   "synth_ok": true,
+   "sep_spread": 0.3030452949370199,
+   "sep_ok": false,
+   "cc_spread": 0.12515386778381155,
+   "cc_ok": false,
+   "comp_spread": 0.11039603532634978,
+   "comp_ok": false,
+   "absolute_value_usable": false
+  },
+  "control_south": {
+   "synth_bias": 0.000961359956580754,
+   "synth_sd": 0.013033685056985572,
+   "boot_sd": 0.02526149554152837,
+   "synth_ok": true,
+   "sep_spread": 0.08188271979214123,
+   "sep_ok": false,
+   "cc_spread": 0.061251676689418666,
+   "cc_ok": false,
+   "comp_spread": 0.04622695857017112,
+   "comp_ok": false,
+   "absolute_value_usable": false
+  },
+  "interseismic_box": {
+   "synth_bias": -0.0003964229065782643,
+   "synth_sd": 0.013099446871878846,
+   "boot_sd": 0.01994046475891351,
+   "synth_ok": true,
+   "sep_spread": 0.08223863991413105,
+   "sep_ok": false,
+   "cc_spread": 0.03733442386355579,
+   "cc_ok": false,
+   "comp_spread": 0.04157116932081917,
+   "comp_ok": false,
+   "absolute_value_usable": false
+  },
+  "deep_east": {
+   "synth_bias": 0.009649760037519828,
+   "synth_sd": 0.0508895659789971,
+   "boot_sd": 0.046781328590109784,
+   "synth_ok": true,
+   "comp_spread": 0.2663400760433512,
+   "comp_ok": false,
+   "absolute_value_usable": false
+  },
+  "fortuna_2014": {
+   "synth_bias": 0.0023403378525075347,
+   "synth_sd": 0.011830387073253726,
+   "boot_sd": 0.01854348943061127,
+   "synth_ok": true,
+   "sep_spread": 0.18408899794845413,
+   "sep_ok": false,
+   "cc_spread": 0.10306157121671444,
+   "cc_ok": false,
+   "comp_spread": 0.13172461925002765,
+   "comp_ok": false,
+   "absolute_value_usable": false
+  }
+ }
+}

@@ -1,0 +1,233 @@
+{
+ "params": {
+  "sp": "/home/seismic/LFE/data/sci/ferndale_ccdt",
+  "out": "/home/seismic/LFE/data/sci/ferndale_vpvs_cc",
+  "tag": "cc08_ccpos",
+  "sel": "sel_main",
+  "all_eras": false,
+  "min_sta": 4,
+  "min_pairs": 10,
+  "min_rows_sta": 8,
+  "max_sep": 1.0,
+  "nboot": 300,
+  "nsyn": 20,
+  "skip_rate": 0.02,
+  "procs": 8,
+  "reloc": "data/sci/ferndale_hypodd/run_cc_main/reloc.csv",
+  "verdict_max": 0.03,
+  "quick": false,
+  "max_sep_load": 1.5
+ },
+ "true": 1.78,
+ "epochs": [
+  [
+   "E1a",
+   "2014-01-01"
+  ],
+  [
+   "E1b",
+   "2019-01-01"
+  ],
+  [
+   "E2",
+   "2021-12-20 20:10"
+  ],
+  [
+   "E3a",
+   "2022-12-20 10:34"
+  ],
+  [
+   "E3b",
+   "2023-01-19 10:34"
+  ],
+  [
+   "E5",
+   "2024-12-05 18:44"
+  ]
+ ],
+ "blocks": {
+  "slip_patch": {
+   "x": [
+    0,
+    16
+   ],
+   "y": [
+    -2,
+    2
+   ],
+   "z": [
+    14,
+    22
+   ]
+  },
+  "slip_patch_W": {
+   "x": [
+    0,
+    8
+   ],
+   "y": [
+    -2,
+    2
+   ],
+   "z": [
+    14,
+    22
+   ]
+  },
+  "slip_patch_E": {
+   "x": [
+    8,
+    16
+   ],
+   "y": [
+    -2,
+    2
+   ],
+   "z": [
+    14,
+    22
+   ]
+  },
+  "control_south": {
+   "x": [
+    0,
+    16
+   ],
+   "y": [
+    -8,
+    -4
+   ],
+   "z": [
+    14,
+    22
+   ]
+  },
+  "interseismic_box": {
+   "x": [
+    5,
+    10
+   ],
+   "y": [
+    -7,
+    -4
+   ],
+   "z": [
+    17,
+    20
+   ]
+  },
+  "deep_west": {
+   "x": [
+    -15,
+    3
+   ],
+   "y": [
+    -12,
+    -3
+   ],
+   "z": [
+    22,
+    28
+   ]
+  },
+  "deep_east": {
+   "x": [
+    3,
+    20
+   ],
+   "y": [
+    -12,
+    -3
+   ],
+   "z": [
+    22,
+    28
+   ]
+  }
+ },
+ "verdict": {
+  "slip_patch": {
+   "synth_bias": -0.00015221136302590033,
+   "synth_sd": 0.01957554614640999,
+   "boot_sd": 0.03551983697398553,
+   "synth_ok": true,
+   "sep_spread": 0.10215625563910247,
+   "sep_ok": false,
+   "cc_spread": 0.045220689725282925,
+   "cc_ok": false,
+   "comp_spread": 0.13358572761148046,
+   "comp_ok": false,
+   "absolute_value_usable": false
+  },
+  "slip_patch_W": {
+   "synth_bias": 0.0012441671721732384,
+   "synth_sd": 0.0293777253987278,
+   "boot_sd": 0.03086597633548434,
+   "synth_ok": true,
+   "sep_spread": 0.06322837073238086,
+   "sep_ok": false,
+   "cc_spread": 0.05611233513792757,
+   "cc_ok": false,
+   "comp_spread": 0.14530743721719097,
+   "comp_ok": false,
+   "absolute_value_usable": false
+  },
+  "slip_patch_E": {
+   "synth_bias": 0.00832957876110818,
+   "synth_sd": 0.03223762522042858,
+   "boot_sd": 0.13780940528649654,
+   "synth_ok": true,
+   "sep_spread": 0.29961274482437017,
+   "sep_ok": false,
+   "cc_spread": 0.148999951789754,
+   "cc_ok": false,
+   "comp_spread": 0.07559757589984772,
+   "comp_ok": false,
+   "absolute_value_usable": false
+  },
+  "control_south": {
+   "synth_bias": 0.0023871763859124595,
+   "synth_sd": 0.017451522513958564,
+   "boot_sd": 0.025240689817193324,
+   "synth_ok": true,
+   "sep_spread": 0.048351984037818374,
+   "sep_ok": false,
+   "cc_spread": 0.05365139858742807,
+   "cc_ok": false,
+   "comp_spread": 0.09873806525633122,
+   "comp_ok": false,
+   "absolute_value_usable": false
+  },
+  "interseismic_box": {
+   "synth_bias": 0.0014878554842556735,
+   "synth_sd": 0.015131101945177172,
+   "boot_sd": 0.022582891980356807,
+   "synth_ok": true,
+   "sep_spread": 0.048351984037818374,
+   "sep_ok": false,
+   "cc_spread": 0.09385926802741662,
+   "cc_ok": false,
+   "comp_spread": 0.09577956426290313,
+   "comp_ok": false,
+   "absolute_value_usable": false
+  },
+  "deep_east": {
+   "comp_spread": 0.23005558844834173,
+   "comp_ok": false,
+   "absolute_value_usable": false
+  },
+  "fortuna_2014": {
+   "synth_bias": 0.0009397058646543055,
+   "synth_sd": 0.01652161747034202,
+   "boot_sd": 0.0648882307589339,
+   "synth_ok": true,
+   "sep_spread": 0.16909523769349555,
+   "sep_ok": false,
+   "cc_spread": 0.02946148490300171,
+   "cc_ok": true,
+   "comp_spread": 0.12183296498221186,
+   "comp_ok": false,
+   "absolute_value_usable": false
+  }
+ }
+}

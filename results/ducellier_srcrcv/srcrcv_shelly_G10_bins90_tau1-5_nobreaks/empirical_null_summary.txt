@@ -1,0 +1,9 @@
+COMMON: empirical-null sd 0.021% (n=55); Petrolia -0.056% (z -2.7), Ferndale -0.043% (z -2.1), M7 -0.082% (z -3.9)
+SOURCE: 27 terms with >=6 placebo steps; median null sd 0.055%
+  Petrolia: |z|>2: 4/27 (chance ~1.4); median step +0.010%; largest: 18 -0.07% (z -2.1), 22 -0.13% (z -2.1), 23 -0.09% (z -2.1), 26 +0.14% (z +2.0), 19 -0.09% (z -2.0)
+  Ferndale: |z|>2: 1/27 (chance ~1.4); median step +0.005%; largest: 04 -0.16% (z -2.6), 19 +0.09% (z +2.0), 08 +0.04% (z +1.4), 01 -0.06% (z -1.3), 07 +0.05% (z +1.2)
+  M7: |z|>2: 0/26 (chance ~1.3); median step -0.007%; largest: 11 -0.11% (z -1.9), 26 +0.10% (z +1.5), 03 -0.09% (z -1.5), 18 +0.05% (z +1.4), 14 -0.12% (z -1.3)
+RECEIVER: 19 terms with >=6 placebo steps; median null sd 0.041%
+  Petrolia: |z|>2: 2/15 (chance ~0.8); median step +0.012%; largest: KMPB -0.16% (z -2.4), B934 -0.09% (z -2.2), B047 +0.05% (z +1.7), HAYF +0.06% (z +1.3), B045 -0.05% (z -1.3)
+  Ferndale: |z|>2: 3/19 (chance ~1.0); median step +0.005%; largest: GHOP -0.21% (z -4.4), PRDS -0.06% (z -3.6), HUNT +0.06% (z +3.1), B046 +0.07% (z +2.0), B934 +0.06% (z +1.5)
+  M7: |z|>2: 4/19 (chance ~1.0); median step +0.005%; largest: BRIC -0.27% (z -3.5), BJES +0.14% (z +3.3), KMPB -0.16% (z -2.4), B047 +0.07% (z +2.4), HAYF +0.07% (z +1.6)
