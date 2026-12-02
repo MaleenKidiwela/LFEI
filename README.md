@@ -5,13 +5,17 @@ northern California), 2008–2026. It has three sections:
 
 1. **dv/v of LFEs.** An 18-year seismic velocity-change (dv/v) record from the coda of the 27 low-frequency-earthquake (LFE)
    families at 22–32 km depth (~40.03–40.09°N), built on the USGS LFE catalogue v2 (Shelly, 2026,
-   doi:[10.5066/P1ZVHNGV](https://doi.org/10.5066/P1ZVHNGV)), with its separation into a common, a per-family (source-side) and a
-   per-station (receiver-side) part; plus the LFE work it rests on (locations, patch images, tides, triggering, activity changes).
+   doi:[10.5066/P1ZVHNGV](https://doi.org/10.5066/P1ZVHNGV)), and its **separation into a common term, one term per LFE family
+   (source side, deep) and one term per station (receiver side, shallow)**; the **S-wave timing-shift investigation** (borehole vs
+   surface stations); plus the LFE work it rests on (locations, patch images, tides, triggering, activity changes).
 2. **dv/v in Mendocino.** Region-wide velocity change from repeating earthquakes: a 2008–2026 repeating-earthquake catalogue,
    coda dv/v of repeat pairs (steps at every large quake, continuous curves), direct-wave delays and repeater slip histories.
 3. **Work on the Ferndale fault.** The 2022 Mw 6.4 Ferndale sequence: hypoDD relocation of 2014–2026 seismicity on and around the
    fault (incl. the 2014 Fortuna swarm and the 2015–16 swarms), repeating families, slip and stress, Vp/Vs change over time and
-   static 3-D Vp/Vs, repeater-coda dv/v near the fault, and the regional tomography on the fault plane.
+   static 3-D Vp/Vs, repeater-coda dv/v near the fault, the regional tomography on the fault plane, the **PGV investigation**
+   (measured shaking at the near-fault stations for the 2014, 2016 and 2022 periods), and **geodesy**: changes in GNSS velocity
+   (arrows) and areal strain rate (triangles) after the 2021, 2022 and 2024 quakes, and the coseismic surface areal strain of the
+   2022 M6.4 from the Shelly et al. (2024) slip models, checked against GNSS.
 
 The lab notebook with every result, test, null test and correction is [`docs/NOTES.md`](docs/NOTES.md) (dated entries; later
 entries supersede earlier ones). Analysis plans and the independent reviews of each plan and code are in [`docs/plans/`](docs/plans/).
@@ -35,8 +39,12 @@ entries supersede earlier ones). Analysis plans and the independent reviews of e
 | `results/dvv_family_curves/` | LFE-coda dv/v curve for every family × channel (`fam<FF>_<NET.STA.LOC.CHA>[_variant].csv`) |
 | `results/dvv_pool/`, `results/dvv_pool_clean/` | LFE-coda dv/v per station channel, all families pooled; `_clean` = instrument problems removed, channels split at sensor reinstalls (use these) |
 | `results/repeaters_2008_2026/` | **repeating-earthquake catalogue 2008–2026** with family labels for each variant (`repeaters_catalog.csv`), one table of families per variant (`families_fixed_90.csv` etc.), variant definitions (see its README) |
-| `results/ducellier_srcrcv/` | 27 × 27 separation of LFE-coda dv/v into a common term, one term per LFE family (source side) and one per station (receiver side) |
+| `results/ducellier_srcrcv/` | **LFE dv/v separation**: 27 × 27 inversion of LFE-coda dv/v into a common term, one term per LFE family (source side) and one per station (receiver side); main run `srcrcv_shelly_G10_bins60_tau3-7_align_nobreaks/` (`common.csv`, `source_series.csv`, `receiver_series.csv`, step tables and random-date nulls; see its README). Earlier joint separation: `results/dvv_source_receiver/`. Poster figures: `docs/poster/lfe_dvv_separation.png`, `lfe_separation_method.png` |
+| `results/S_shift/` | **S-wave timing shifts** of the LFE stacks (S-window cross-correlation of 60-day stacks with the all-time stack): `diffs.csv` (station-group differences per family and bin, drift-corrected `lag_dc`), `drift.csv` (station timing drifts), 2016 tests, S−P short-period tables, per-station S-window dv/v series in `swave_dvv/`; poster `docs/poster/S_shift_borehole_surface.png` (`scripts/poster_S_shift.py`, `sci_Stiming_shortperiod.py`) |
 | `results/ferndale_hypodd/` | hypoDD relocations of the Ferndale-area catalogue: `reloc_run_main.csv` (catalogue differential times), `reloc_run_cc_v2_main.csv` (catalogue + waveform cross-correlation; reference), with the catalogue locations alongside, plus check metrics |
+| `results/pgv_2014/`, `pgv_2016/`, `pgv_2022/` | **PGV investigation**: measured peak ground velocity (`pgv_measured.csv`; larger horizontal, response removed; upper/lower bounds for low SNR / clipping) at the stations near the Fortuna swarm and Ferndale fault for every local/regional event and large teleseism (`scripts/sci_pgv_2014.py --ep`); figures `docs/figures/pgv_timeseries_*.png`, `fortuna2014_pgv_vs_dvv.png` |
+| `results/gnss/` | GNSS: `rate_change_2022.csv` = change of each station's east/north velocity (mm/yr) and each triangle's areal strain rate (nstrain/yr) after the 2021 M6.2, 2022 M6.4 and 2024 M7.0, vs 2009–2021, with random-window 1σ (figure `docs/figures/gnss_rate_change_2022.png`); earlier GNSS summaries `q*_summary.json` |
+| `results/ferndale_stress/coseismic_areal_2022.csv` | coseismic surface areal strain of the 2022 M6.4 at the dv/v stations and GNSS triangles from both Shelly et al. (2024) slip models, with the GNSS check (figure `docs/figures/coseismic_areal_2022.png`) |
 | `results/velocity_models/` | 3-D velocity volumes of the Ferndale region: subset of the Furlong et al. (2024) Vp/Vs model with fault coordinates and anomalies, and our static 3-D Vp, Vp/Vs inversion around the fault (see its README) |
 | `results/ferndale_*` | Ferndale results: stress (`_stress`), Vp/Vs time-lapse (`_vpvs_cc`, `_vpvs_ts`, `_vpvs_rep`), static 3-D Vp/Vs (`_static3d`), southern clusters (`_south`), repeater coda source/station separation (`_coda_srcrcv`) |
 | `tools/spotl/LFE_INSTALL.txt` | how SPOTL (ocean-tide loading) was built |
@@ -85,7 +93,11 @@ are below. The ambient-noise dv/v work in this project belongs to a separate eff
    repeater S−P tests `sci_fd_vpvs_rep.py`, `sci_fd_vpvs_timesplit.py`, `sci_fd_vpvs_afterslip.py`, `sci_fd_vpvs_straddle.py`.
 4. Static Vp/Vs: `sci_fd_static3d.py`, `sci_fd_eastend.py`.
 5. Repeater coda source/station separation: `sci_fd_coda_srcrcv.py`, `sci_fd_coda_srcrcv_longterm.py`.
-6. Figures: `fig_fd_*.py`, `fig_hdd_*.py`, `poster_ferndale_*.py`; tomography sections `fig_fd_tomo_sections.py`,
+6. PGV: `sci_pgv_2014.py --ep 2014|2016|2022` (event selection, waveforms, measured PGV), `fig_fortuna2014_pgv.py`, `fig_fortuna2014_pgv_vs_dvv.py`.
+7. Geodesy: `sci_gnss.py` (download, common-mode removal), `sci_gnss_areal_strain.py` (triangle areal strain), `fig_gnss_rate_change_2022.py`
+   (velocity and areal-strain-rate change after the 2021/2022/2024 quakes, random-window null), `sci_coseismic_areal_2022.py`
+   (coseismic areal strain from the Shelly slip models with cutde, compared with GNSS triangles), `fig_areal_strain_2014.py`.
+8. Figures: `fig_fd_*.py`, `fig_hdd_*.py`, `poster_ferndale_*.py`; tomography sections `fig_fd_tomo_sections.py`,
    `fig_fd_tomo_faultplane.py`, `fig_hdd_time_windows_tomo.py`.
 
 Most scripts take stage or option arguments; paths are relative to the project root.
@@ -99,8 +111,13 @@ Details, uncertainties, null tests and corrections are in `docs/NOTES.md`. Only 
   lowered pore pressure at the LFEs.
 - Tides strongly modulate LFEs; right-lateral slip on the 293°/40° plane; μ′ ≈ 0.09, aσ ≈ 0.6 kPa.
 - Patches are resolved (~560 × 350 m, elongated along strike) with no shape change across the M7.0.
-- LFE-coda dv/v: robust annual cycle; quake drops; a lasting decrease since 2021 in the shallow crust under the stations, with no
-  family-specific (source-side) change at any quake or with the 2016–19 activity lull.
+- LFE-coda dv/v: robust annual cycle; quake drops; a lasting decrease since 2021 in the shallow crust under the stations.
+- LFE dv/v separation (common / per-family / per-station): the quake drops and the decline sit in the common and station (shallow)
+  terms; the per-family (deep, source-side) terms show no common change at any quake or with the 2016–19 activity lull; at the M7.0 a
+  few families step (5 of 25 beyond 2σ of their random-date nulls, ~1 expected), with mixed signs.
+- S-wave timing: at the 2022 M6.4 the S arrival at the borehole (PB) stations moved earlier relative to the catalogue by 3.3 ± 0.5 ms
+  while the surface groups stayed flat; the M7.0 and 2021 steps are not robust across station groups. S timing alone cannot say
+  whether the borehole paths changed or the catalogue times moved with an equal surface change.
 
 **2. dv/v in Mendocino**
 - Repeater coda (2–4 Hz, 652 families): a region-wide slowdown at the 2024 Mw 7.0 of −0.042 ± 0.014 % (outside all 119 random-date
@@ -120,6 +137,16 @@ Details, uncertainties, null tests and corrections are in `docs/NOTES.md`. Only 
   (+0.011 ± 0.009 %).
 - Static Vp/Vs: source region 1.755; the slip area equals its surroundings; a robust low Vp/Vs (1.73, −3 %) at 22–28 km in the west.
 - Southern clusters: two resolved planes conjugate to the regional N–S compression; active since ~2015.
+
+First looks, not yet independently reviewed:
+- PGV: the 2014 M6.8 shook the Fortuna-area stations at 0.5–2.3 cm/s and the 2015 M5.7 up to 3 cm/s; the swarm quakes themselves
+  < ~0.1 cm/s. At the M6.8 all stations slowed (−0.01 to −0.15 %) with no dependence on their PGV (single windows, no null test yet).
+- GNSS: from Dec 2022 to Dec 2024 all 13 stations near Ferndale moved faster west than in 2009–2021 (−1.1 to −2.5 mm/yr, largest
+  nearest the M6.4, fading by ~60–110 km); after the M7.0, north-east motion and strong areal contraction in the triangles around
+  P159–P161 (up to −243 nstrain/yr). Long-lived postseismic motion or reduced interface coupling; not yet separated.
+- Coseismic areal strain of the M6.4: a four-lobed pattern (±1000–3000 nstrain within ~10 km of the fault). GNSS triangles without P161
+  roughly follow it; the three triangles with P161 do not (Shelly et al.'s unexplained P161 offset). Station-level values depend on the
+  slip model except near KCT.
 
 ## Licence
 

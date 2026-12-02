@@ -7,7 +7,8 @@ relative to the 2009-2021 baseline:
 Rates by least squares (offset + slope + annual/semiannual) per window on near_clean.csv.gz (CME removed; scripts/sci_gnss.py)
 and on areal_strain_triangles.csv.gz (scripts/sci_gnss_areal_strain.py).
 Noise: the same rate difference for random windows of the same length inside 2009-2021 (no quake within 30 d of a window start)
--> 1 sd per station/component and per triangle (random-date null test). Output figures/gnss_rate_change_2022.png."""
+-> 1 sd per station/component and per triangle (random-date null test). Output figures/gnss_rate_change_2022.png and data/sci/gnss/rate_change_2022.csv (one row per station component e/n or triangle a,
+per period: change vs the 2009-2021 baseline and the random-window 1-sd; mm/yr for e/n, nstrain/yr for areal)."""
 import numpy as np
 import pandas as pd
 import matplotlib
@@ -56,6 +57,9 @@ for key, s in ser.items():
         nn[(a, b)] = np.nanstd(d)
     null[key] = [nn[(a, b)] for a, b, _ in P]
 
+pd.DataFrame([dict(item=k[0], component={'e': 'east_mm_yr', 'n': 'north_mm_yr', 'a': 'areal_nstrain_yr'}[k[1]], period=P[i][2],
+                   start=P[i][0], end=P[i][1], change=res[k][i], null_sd=null[k][i]) for k in res for i in range(len(P))]
+             ).to_csv(f'{R0}/data/sci/gnss/rate_change_2022.csv', index=False)
 kx = 111.195 * np.cos(np.radians(40.5))
 xy = {s: (S.lon[s] * kx, S.lat[s] * 111.195) for s in STA}
 fig, axs = plt.subplots(1, 3, figsize=(19, 7.6))

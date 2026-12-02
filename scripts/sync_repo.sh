@@ -227,3 +227,10 @@ on S, nobreaks = no free steps at quakes, placebo = random-date control, mc200 =
 `srcrcv_smoketest`, `srcrcv_test3fam` are test runs. Results and their interpretation: `docs/NOTES.md`; poster figures
 `docs/poster/lfe_dvv_separation.png`, `lfe_separation_method.png`.
 MD
+# GNSS velocity / areal-strain-rate changes after the 2021, 2022, 2024 quakes (table behind figures/gnss_rate_change_2022.png)
+mkdir -p "$DST/results/gnss"; cp "$SRC/data/sci/gnss/rate_change_2022.csv" "$DST/results/gnss/" 2>/dev/null || true
+# S-wave timing shift investigation (LFE stacks; borehole vs surface): tables behind poster/S_shift_borehole_surface.png
+mkdir -p "$DST/results/S_shift"
+mkdir -p "$DST/results/S_shift/swave_dvv"
+find "$SRC/data/sci/ducellier/timelapse_Sall" -maxdepth 1 -type f -name '*.csv' ! -name 'swave_dvv_*' -size -5120k -exec cp {} "$DST/results/S_shift/" \;
+find "$SRC/data/sci/ducellier/timelapse_Sall" -maxdepth 1 -type f -name 'swave_dvv_*.csv' -size -5120k -exec cp {} "$DST/results/S_shift/swave_dvv/" \;
