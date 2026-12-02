@@ -19,7 +19,7 @@ rsync -a "$SRC/data/patches/" "$DST/data/patches/"
 # small result summaries (json) from each science investigation
 for d in "$SRC"/data/sci/*/; do
   n=$(basename "$d")
-  find "$d" -maxdepth 2 -name '*summary*.json' -size -2M | while read -r f; do
+  find "$d" -maxdepth 2 -name '*summary*.json' -size -2048k | while read -r f; do
     mkdir -p "$DST/results/$n"; cp "$f" "$DST/results/$n/"
   done
 done
@@ -61,7 +61,7 @@ mkdir -p "$DST/results/noise_dvv_bands_ondisk"; cp "$SRC"/data/sci/noise_dvv_ban
 for n in noise_lp noise_lp/check2022 noise_dvv_sc_full restart_polarity restart_polarity_delay7d rf_lvz rf_timelapse eq_above extras/codaq extras/quakes2 extras/rf_aniso extras/trigger ducellier lfe_phases; do
   [ -d "$SRC/data/sci/$n" ] || continue
   mkdir -p "$DST/results/$n"
-  find "$SRC/data/sci/$n" -maxdepth 1 -type f \( -name '*.csv' -o -name '*.json' \) -size -2M -exec cp {} "$DST/results/$n/" \;
+  find "$SRC/data/sci/$n" -maxdepth 1 -type f \( -name '*.csv' -o -name '*.json' \) -size -2048k -exec cp {} "$DST/results/$n/" \;
 done
 cp "$SRC"/data/sci/depth_summary.csv "$DST/results/"
 cp "$SRC"/figures/sci_depth_summary.png "$SRC"/figures/sci_noise_lp_*.png "$SRC"/figures/sci_noise_dvv_sc_full_all.png "$SRC"/figures/sci_noise_dvv_sc_5back_all.png "$SRC"/figures/sci_noise_dvv_sc_5back_m7.png "$SRC"/figures/sci_noise_dvv_sc_10back_all.png "$SRC"/figures/sci_noise_dvv_sc_10back_m7.png "$SRC"/figures/sci_noise_dvv_sc_30back_all.png "$SRC"/figures/sci_noise_dvv_sc_30back_m7.png "$SRC"/figures/sci_restart_polarity*.png \
@@ -72,13 +72,13 @@ echo "added deep-change tests"; du -sh "$DST" --exclude=.git
 for n in dvv_3d dvv_attr noise_lp/check2022; do
   [ -d "$SRC/data/sci/$n" ] || continue
   mkdir -p "$DST/results/$n"
-  find "$SRC/data/sci/$n" -maxdepth 1 -type f \( -name '*.csv' -o -name '*.json' -o -name '*.md' \) -size -5M -exec cp {} "$DST/results/$n/" \;
+  find "$SRC/data/sci/$n" -maxdepth 1 -type f \( -name '*.csv' -o -name '*.json' -o -name '*.md' \) -size -5120k -exec cp {} "$DST/results/$n/" \;
 done
 cp "$SRC"/figures/sci_dvv_3d_*.png "$SRC"/figures/sci_dvv_attr_*.png "$DST/docs/figures/" 2>/dev/null || true
 # 2026-11-25 stage 3 unified model + viewer, LFE-vs-noise, repeater tides, Ducellier tides
 for n in dvv_3d/stage3 lfe_vs_noise repeater_tides; do
   [ -d "$SRC/data/sci/$n" ] || continue; mkdir -p "$DST/results/$n"
-  find "$SRC/data/sci/$n" -maxdepth 1 -type f \( -name '*.csv' -o -name '*.json' -o -name '*.md' \) ! -name '*_smoke*' -size -5M -exec cp {} "$DST/results/$n/" \;
+  find "$SRC/data/sci/$n" -maxdepth 1 -type f \( -name '*.csv' -o -name '*.json' -o -name '*.md' \) ! -name '*_smoke*' -size -5120k -exec cp {} "$DST/results/$n/" \;
 done
 mkdir -p "$DST/docs/dvv_model"; cp "$SRC"/report/dvv_model/* "$DST/docs/dvv_model/"
 cp "$SRC"/figures/sci_dvv_3d_s3_*.png "$SRC"/figures/sci_lfe_vs_noise_*.png "$SRC"/figures/sci_ducellier_tides_time.png "$DST/docs/figures/" 2>/dev/null || true
@@ -90,7 +90,7 @@ rsync -a --delete "$SRC/figures/paper/" "$DST/docs/paper_figures/"
 cp "$SRC"/papers/lit_creep_repeaters_MTJ_2026-11-29.md "$DST/docs/" 2>/dev/null || true
 for n in pre2021_buildup doublet_after radiate m7_locked m7_locked_90 repeater_tides_v2; do
   [ -d "$SRC/data/sci/$n" ] || continue; mkdir -p "$DST/results/$n"
-  find "$SRC/data/sci/$n" -maxdepth 1 -type f \( -name '*.csv' -o -name '*.json' \) -size -2M -exec cp {} "$DST/results/$n/" \;
+  find "$SRC/data/sci/$n" -maxdepth 1 -type f \( -name '*.csv' -o -name '*.json' \) -size -2048k -exec cp {} "$DST/results/$n/" \;
 done
 echo "added dynamics page, atlas, paper figures"; du -sh "$DST" --exclude=.git
 # 2026-11-30 .. 12-02: Ferndale 2022 work, LFE lull, repeater coda separation, tomography figures (user: 'push everything but the raw data').
@@ -103,7 +103,7 @@ find "$SRC/figures" -maxdepth 1 -name '*.png' -newermt '2026-11-30 12:00' ! -ina
 for d in "$SRC"/data/sci/*/; do
   n=$(basename "$d")
   case "$n" in *noise*|ferndale_hn|ferndale_hypodd|ferndale_4d*|ferndale_ccdt*|repeaters_2008_2026|*provisional*) continue;; esac
-  find "$d" -maxdepth 1 -type f \( -name '*.csv' -o -name '*.json' \) -size -2M -newermt '2026-11-30 12:00' \
+  find "$d" -maxdepth 1 -type f \( -name '*.csv' -o -name '*.json' \) -size -2048k -newermt '2026-11-30 12:00' \
        ! -iname '*pick*' ! -iname '*catalog*' ! -iname '*comcat*' ! -iname '*ncedc*' ! -iname '*phase*' ! -iname '*smoke*' \
        -exec sh -c 'mkdir -p "$0" && cp "$1" "$0/"' "$DST/results/$n" {} \;
 done
@@ -115,7 +115,7 @@ echo "added Ferndale / lull / coda separation work"; du -sh "$DST" --exclude=.gi
 # dv/v curves (user 2026-12-02): per-family x channel LFE-coda dv/v curves (no per-pair files) and the 27x27 source/receiver series
 mkdir -p "$DST/results/dvv_family_curves" "$DST/results/ducellier_srcrcv"
 find "$SRC/data/dvv" -maxdepth 1 -name 'fam*.csv' ! -name '*pairs*' -exec cp {} "$DST/results/dvv_family_curves/" \;
-for s in "$SRC"/data/sci/ducellier/srcrcv_*/; do mkdir -p "$DST/results/ducellier_srcrcv/$(basename "$s")"; find "$s" -maxdepth 1 -type f \( -name '*.csv' -o -name '*.txt' \) -size -5M -exec cp {} "$DST/results/ducellier_srcrcv/$(basename "$s")/" \; ; done
+for s in "$SRC"/data/sci/ducellier/srcrcv_*/; do mkdir -p "$DST/results/ducellier_srcrcv/$(basename "$s")"; find "$s" -maxdepth 1 -type f \( -name '*.csv' -o -name '*.txt' \) -size -5120k -exec cp {} "$DST/results/ducellier_srcrcv/$(basename "$s")/" \; ; done
 echo "added dv/v curves"; du -sh "$DST" --exclude=.git
 # repeating-earthquake catalogue 2008-2026 with family labels (user 2026-12-02). Only events that belong to a family in at least one
 # variant (non-repeating catalogue rows are not pushed); plus per-family summaries, variant definitions, station quality.

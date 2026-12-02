@@ -16,3 +16,4 @@ scripts/sci_pb_eh_gate.py
 scripts/sci_pb_es_cache.py
 scripts/sci_pb_fill_lh.py
 scripts/sci_sc_pbfill_list.py
+results/rf_timelapse/usgs_raw.csv
